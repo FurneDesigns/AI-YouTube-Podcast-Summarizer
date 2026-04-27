@@ -70,7 +70,7 @@ export const summarizer: Record<string, string> = {
   "subtitles.download_hint": "Usa Descargar → Solo Subtítulos para SRT/VTT/TXT",
   "subtitles.source.approx": "tiempos aproximados",
   "subtitles.approx.body":
-    "No pudimos extraer subtítulos sincronizados, así que generamos las líneas a partir de la línea temporal del resumen de IA. Los tiempos son aproximados (cada línea marcada con ~).",
+    "No pudimos extraer subtítulos sincronizados de la fuente. Hemos troceado el transcript completo en líneas legibles y repartido los timestamps proporcionalmente a lo largo del vídeo — la cobertura es completa, pero cada tiempo es aproximado (cada línea va marcada con ~).",
   "subtitles.empty.body":
     "No pudimos extraer subtítulos sincronizados y la IA tampoco devolvió línea temporal, así que las líneas con timestamps no están disponibles. Puedes descargar el transcript plano desde la pestaña Transcript o el menú Descargar.",
   "download.option.markdown.label": "Markdown",

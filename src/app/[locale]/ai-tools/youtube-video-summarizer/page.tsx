@@ -20,6 +20,7 @@ import { NavServer } from "@/components/landing/nav-server";
 import { ToolSidebar } from "@/components/layout/tool-sidebar";
 import { Hero } from "@/components/landing/hero";
 import { SummarizerSection } from "@/components/landing/summarizer-section";
+import { StartAttention } from "@/components/account/start-attention";
 import { UsageStripServer } from "@/components/landing/usage-strip-server";
 import { HeroStatsBand } from "@/components/landing/hero-stats-band";
 import { TrustMarquee } from "@/components/landing/trust-marquee";
@@ -83,7 +84,11 @@ export default async function YoutubeSummarizerPage() {
       <div className={SIDEBAR_OFFSET_CLASS}>
         <Hero />
         <UsageStripServer />
-        <SummarizerSection />
+        <section id="start" className="scroll-mt-24">
+          <StartAttention>
+            <SummarizerSection />
+          </StartAttention>
+        </section>
         <HeroStatsBand />
         <TrustMarquee />
         <CompressionViz />

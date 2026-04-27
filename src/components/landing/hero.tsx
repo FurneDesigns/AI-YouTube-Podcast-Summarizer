@@ -17,8 +17,9 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Sparkles } from "lucide-react";
+import { ArrowDown, Sparkles } from "lucide-react";
 import { PreviewCard } from "./preview-card";
+import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/provider";
 
 export function Hero() {
@@ -72,6 +73,24 @@ export function Hero() {
           >
             {t("hero.subtitle")}
           </motion.p>
+
+          {/* CTA → scrolls to the URL input section. The
+              StartAttention wrapper picks up the #start anchor click
+              and triggers the gradient-border attention animation. */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.25 }}
+            className="mt-6"
+          >
+            <a href="#start">
+              <Button variant="acid" size="lg">
+                <Sparkles className="h-4 w-4" />
+                {t("hero.cta.start")}
+                <ArrowDown className="h-4 w-4" />
+              </Button>
+            </a>
+          </motion.div>
         </div>
 
         {/* Right column — preview card */}

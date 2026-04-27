@@ -14,6 +14,7 @@ export const home: Record<string, string> = {
   "hero.title.line2.d": "insight.",
   "hero.subtitle":
     "Paste any YouTube URL — podcast, interview, tutorial, or talk — and get a structured summary, key takeaways, chapters, quotes and action items in seconds.",
+  "hero.cta.start": "Paste a URL to begin",
   "hero.input.placeholder": "Paste a YouTube URL…",
   "hero.input.cta": "Summarize",
   "hero.trust": "Used by curious minds at Notion, Vercel, Stripe, Loom and more.",

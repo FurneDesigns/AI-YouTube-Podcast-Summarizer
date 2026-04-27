@@ -70,9 +70,9 @@ export const summarizer: Record<string, string> = {
   "download.scope.current.hint": "Only the section you're viewing",
   "subtitles.cue_count": "cues",
   "subtitles.download_hint": "Use Download → Just Subtitles for SRT/VTT/TXT",
-  "subtitles.source.approx": "approximate",
+  "subtitles.source.approx": "approximate timing",
   "subtitles.approx.body":
-    "No timed captions were extracted, so we generated subtitles from the AI summary timeline. Times are approximate (each cue marked with ~).",
+    "No timed captions were extracted from the source. We chunked the full transcript into readable cues and distributed the timestamps proportionally across the video duration — coverage is complete, but each timing is best-effort (every cue is marked with ~).",
   "subtitles.empty.body":
     "We couldn't extract timestamped captions and the AI didn't return a timeline either, so per-cue subtitles aren't available. You can still download the plain transcript via the Transcript tab or the Download menu.",
   "download.option.markdown.label": "Markdown",

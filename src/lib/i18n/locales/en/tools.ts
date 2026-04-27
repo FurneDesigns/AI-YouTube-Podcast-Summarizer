@@ -20,13 +20,90 @@ export const tools: Record<string, string> = {
 
   /* ----- /ai-tools landing ----- */
   "tools_index.eyebrow": "AI Tools",
-  "tools_index.number": "T · 01",
-  "tools_index.title.a": "Every AI tool you need.",
-  "tools_index.title.b": "One workflow.",
+  "tools_index.number": "01 — AI Tools",
+  "tools_index.title.line1": "Every AI tool to",
+  "tools_index.title.line2.a": "summarize,",
+  "tools_index.title.line2.b": "transcribe",
+  "tools_index.title.line2.c": "and",
+  "tools_index.title.line2.d": "create.",
   "tools_index.subtitle":
-    "Hubly bundles purpose-built AI tools for makers, teams and creators — summarize long YouTube videos, transcribe audio, distill PDFs, draft outlines, generate notes and ship more in less time.",
+    "Hubly bundles purpose-built AI tools for makers, researchers, teams and creators. Summarize long YouTube videos and podcasts, transcribe audio, distill PDFs, draft outlines, extract key points, generate notes and ship more in less time — all under a single editorial design system.",
   "tools_index.cta.start": "Start with the YouTube summarizer",
   "tools_index.cta.pricing": "See pricing",
+  "tools_index.kpi.tools": "AI tools",
+  "tools_index.kpi.live": "Live today",
+  "tools_index.kpi.langs": "Languages",
+  "tools_index.kpi.export": "Export formats",
+
+  "tools_index.jump.label": "Jump to a tool",
+
+  "tools_index.title.a": "Every AI tool you need.",
+  "tools_index.title.b": "One workflow.",
+
+  /* Catalog / index identity (distinct from the home masthead) */
+  "tools_index.catalog.label": "The Catalog",
+  "tools_index.catalog.issue": "Vol. 01 · Issue 10",
+  "tools_index.catalog.title": "The toolkit.",
+  "tools_index.catalog.lede":
+    "Purpose-built AI tools across three meters, one workspace. This index lists every entry in the hub — what it does, how it counts and where to open it.",
+  "tools_index.catalog.stat.entries": "Entries",
+  "tools_index.catalog.stat.live": "Live now",
+  "tools_index.catalog.stat.meters": "Meters",
+  "tools_index.catalog.stat.langs": "Languages",
+
+  "tools_index.index.label": "Index",
+  "tools_index.index.hint": "Numbered, sorted by category.",
+  "tools_index.index.col.no": "Nº",
+  "tools_index.index.col.tool": "Tool",
+  "tools_index.index.col.meter": "Meter",
+  "tools_index.index.col.status": "Status",
+  "tools_index.index.row.cta": "Open",
+
+  "tools_index.meters.label": "The meters",
+  "tools_index.meters.title.a": "Three buckets,",
+  "tools_index.meters.title.b": "one plan.",
+  "tools_index.meters.body":
+    "Every tool in the hub draws from one of three meters. Pick a plan once and the same allowance powers every workflow — videos, text, and generated media.",
+  "tools_index.meters.cta": "See tools in the index",
+
+  "tools_index.meters.video.label": "Video & audio",
+  "tools_index.meters.video.unit": "minutes / month",
+  "tools_index.meters.video.body":
+    "The video meter powers every long-form audio and video workflow on the hub. Drop a YouTube URL, paste a podcast feed, upload a recorded interview or a lecture and Hubly fetches captions when they exist, falls back to Whisper when they don't, and returns a structured editorial summary with timestamps, chapters, action items and exportable subtitles. Every minute of source material is billed once — translations, exports and reopening saved summaries are free.",
+  "tools_index.meters.video.kw":
+    "Best for: YouTube creators distilling reference videos, podcast listeners, journalists transcribing interviews, students reviewing lectures, teams running async knowledge sharing.",
+  "tools_index.meters.video.audience.label": "Best for",
+  "tools_index.meters.video.audience.1": "Creators distilling reference videos",
+  "tools_index.meters.video.audience.2": "Podcast listeners catching up fast",
+  "tools_index.meters.video.audience.3": "Journalists transcribing interviews",
+  "tools_index.meters.video.audience.4": "Students reviewing lectures",
+  "tools_index.meters.video.audience.5": "Teams running async knowledge sharing",
+
+  "tools_index.meters.text.label": "Text & knowledge",
+  "tools_index.meters.text.unit": "tokens / month",
+  "tools_index.meters.text.body":
+    "The text meter is the workhorse of the hub. Articles, research papers, PDFs, contracts, transcripts, threads and brain-dumped notes all flow through it — coming out as short summaries, detailed reports, key-points lists, structured outlines, study notes or polished drafts. Tokens scale with the volume of source you feed in (not with the length of the answer), so dense documents and long-form content stay predictable to budget.",
+  "tools_index.meters.text.kw":
+    "Best for: researchers chewing through papers, makers turning notes into outlines, writers polishing drafts, analysts compressing long reports, anyone who reads more than they have time to.",
+  "tools_index.meters.text.audience.label": "Best for",
+  "tools_index.meters.text.audience.1": "Researchers chewing through papers",
+  "tools_index.meters.text.audience.2": "Makers turning notes into outlines",
+  "tools_index.meters.text.audience.3": "Writers polishing drafts",
+  "tools_index.meters.text.audience.4": "Analysts compressing long reports",
+  "tools_index.meters.text.audience.5": "Anyone who reads more than they have time for",
+
+  "tools_index.meters.media.label": "Create",
+  "tools_index.meters.media.unit": "images / month",
+  "tools_index.meters.media.body":
+    "The media meter covers everything visual the hub generates. Cover images, social cards, quote graphics, hero illustrations and thumbnail variants — all rendered in your saved brand palette so they ship without a separate trip to a designer. Each generation counts as one image; outputs download as PNG and JPEG and remember the style settings of your last run so you can iterate without re-prompting from scratch.",
+  "tools_index.meters.media.kw":
+    "Best for: solo creators publishing on social, writers needing post images, marketers churning out variants, anyone who wants on-brand visuals without opening a design tool.",
+  "tools_index.meters.media.audience.label": "Best for",
+  "tools_index.meters.media.audience.1": "Solo creators publishing on social",
+  "tools_index.meters.media.audience.2": "Writers needing post images",
+  "tools_index.meters.media.audience.3": "Marketers churning out variants",
+  "tools_index.meters.media.audience.4": "On-brand visuals without a design tool",
+  "tools_index.meters.media.audience.5": "Teams without an in-house designer",
 
   "tools_index.section.label": "Browse the hub",
   "tools_index.section.title": "Pick the tool that fits the moment.",
@@ -53,6 +130,26 @@ export const tools: Record<string, string> = {
   "tools_index.cta_band.primary": "Try free",
   "tools_index.cta_band.primary_logged": "Open dashboard",
   "tools_index.cta_band.secondary": "See plans",
+
+  /* FAQ */
+  "tools_index.faq.eyebrow": "FAQ",
+  "tools_index.faq.title.a": "Tools, plainly",
+  "tools_index.faq.title.b": "answered.",
+  "tools_index.faq.q1": "Can I use every tool on the Free tier?",
+  "tools_index.faq.a1":
+    "Yes — every plan ships with the full hub. The Free tier caps total volume at 2 hours of video, 50k tokens and 10 images (lifetime). Upgrade only when one of those caps is in your way.",
+  "tools_index.faq.q2": "Do tools share a quota or are they separate?",
+  "tools_index.faq.a2":
+    "Tools are grouped into three meters: video minutes (YouTube + Transcript), text tokens (everything text/AI) and media images (the AI Media generator). Each meter has its own bucket — burning through one doesn't block the others.",
+  "tools_index.faq.q3": "Which tools are live today?",
+  "tools_index.faq.q4": "Will my saved work follow me between tools?",
+  "tools_index.faq.q5": "Can I translate the output?",
+  "tools_index.faq.a3":
+    "The YouTube Video Summarizer is fully live. The other tools are in private beta — you can join the waitlist on each tool's page; they unlock progressively on every plan at once.",
+  "tools_index.faq.a4":
+    "Yes. Saved summaries, projects, translations and subtitle exports live on your account, accessible from any tool's view inside /dashboard.",
+  "tools_index.faq.a5":
+    "Every text output translates to twelve languages with one click. Translations are cached against your account so re-opening a saved summary in another language doesn't re-cost.",
 
   /* ----- Home (hub landing) ----- */
 

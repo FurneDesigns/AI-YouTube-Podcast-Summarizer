@@ -11,6 +11,7 @@ export const home: Record<string, string> = {
   "hero.title.line2.d": "claridad.",
   "hero.subtitle":
     "Pega cualquier URL de YouTube — podcast, entrevista, tutorial o charla — y obtén un resumen estructurado, ideas clave, capítulos, citas y acciones en segundos.",
+  "hero.cta.start": "Pega una URL para empezar",
   "hero.input.placeholder": "Pega una URL de YouTube…",
   "hero.input.cta": "Resumir",
   "hero.trust": "Usado por mentes curiosas en Notion, Vercel, Stripe, Loom y más.",
