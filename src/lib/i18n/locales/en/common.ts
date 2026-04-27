@@ -24,8 +24,9 @@ export const common: Record<string, string> = {
   "footer.links.privacy": "Privacy",
   "footer.links.terms": "Terms",
   "footer.links.contact": "Contact",
-  "footer.col.product": "Product",
-  "footer.col.company": "Company",
+  "footer.col.tools": "AI Tools",
+  "footer.col.product": "Hub",
+  "footer.col.company": "Legal",
   "footer.col.resources": "Resources",
   "footer.note": "◦ Crafted with serif & gradient",
 
