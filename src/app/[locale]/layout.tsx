@@ -112,6 +112,13 @@ export default async function LocaleLayout({
         <LocaleProvider locale={locale}>
           <div className="relative flex flex-1 flex-col">{children}</div>
         </LocaleProvider>
+        {/* FurneDesigns widget — loaded after-interactive so it doesn't
+            block the LCP. */}
+        <script
+          async
+          src="https://app.furnedesigns.com/fd-widget.js"
+          data-key="fd_hzshlpljusk"
+        />
       </body>
     </html>
   );

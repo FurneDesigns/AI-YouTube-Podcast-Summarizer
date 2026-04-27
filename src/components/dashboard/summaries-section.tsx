@@ -51,6 +51,23 @@ export function SummariesSection({
   const [showArchived, setShowArchived] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
+  /* Re-sync local state from props when the server pushes new data —
+   * fires after the dashboard `router.refresh()` that follows a fresh
+   * /api/summarize success, so the new summary appears in "Tus
+   * resúmenes" without a manual reload. Render-time setState (with a
+   * tracked-prev guard) is the pattern React recommends for "reset
+   * when the input changes". */
+  const [seenSummaries, setSeenSummaries] = useState(initialSummaries);
+  if (seenSummaries !== initialSummaries) {
+    setSeenSummaries(initialSummaries);
+    setSummaries(initialSummaries);
+  }
+  const [seenProjects, setSeenProjects] = useState(initialProjects);
+  if (seenProjects !== initialProjects) {
+    setSeenProjects(initialProjects);
+    setProjects(initialProjects);
+  }
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return summaries.filter((s) => {

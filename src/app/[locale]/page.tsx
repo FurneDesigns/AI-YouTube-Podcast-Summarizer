@@ -112,7 +112,7 @@ export default async function HubHomePage() {
             {/* Editorial title — same recipe as the YouTube hero
                 (sans + serif italic + paper-color highlight + gradient
                 last word). Reads as one big balanced paragraph. */}
-            <h1 className="mt-6 text-balance text-[44px] leading-[1.02] tracking-tight md:text-[64px] lg:text-[76px] font-medium">
+            <h1 className="mt-6 max-w-[800px] text-balance text-[44px] leading-[1.02] tracking-tight md:text-[64px] lg:text-[76px] font-medium">
               <span className="block">{t("home.hero.title.line1")}</span>
               <span className="mt-1 block">
                 <span className="display italic text-foreground/90">
