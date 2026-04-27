@@ -151,7 +151,7 @@ function demoSummary(title: string, transcript: string): StructuredSummary {
     shortSummary:
       "This is a demo summary generated locally because no OPENAI_API_KEY is set. Add a key to .env.local to see real AI output. The content below is a structural placeholder reflecting the real schema.",
     detailedSummary:
-      "Lumeo would normally chunk the transcript, summarize each section, and merge the parts into a structured response covering the main arguments, frameworks, and standout moments. " +
+      "Scripty would normally chunk the transcript, summarize each section, and merge the parts into a structured response covering the main arguments, frameworks, and standout moments. " +
       "In demo mode we surface the first portion of the transcript so the UI is fully populated and styled. Connect an OpenAI key to unlock production-quality summaries with real takeaways, chapters, quotes, and action items. " +
       "Sample of the transcript: " +
       sample +

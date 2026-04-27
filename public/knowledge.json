@@ -1,6 +1,6 @@
 {
-  "system": "Lumeo",
-  "summary": "Lumeo summarizes YouTube videos and podcasts into structured AI output.",
+  "system": "Scripty",
+  "summary": "Scripty summarizes YouTube videos and podcasts into structured AI output.",
   "pipeline": [
     {
       "step": 1,

@@ -24,17 +24,17 @@ const instrumentSerif = Instrument_Serif({
   style: ["normal", "italic"],
 });
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lumeo.app";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://scripty.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Lumeo · AI YouTube & Podcast Summarizer",
-    template: "%s · Lumeo",
+    default: "Scripty · AI YouTube & Podcast Summarizer",
+    template: "%s · Scripty",
   },
   description:
     "Turn long YouTube videos, podcasts, interviews, tutorials and talks into structured summaries, key takeaways, chapters, quotes and action items in seconds.",
-  applicationName: "Lumeo",
+  applicationName: "Scripty",
   keywords: [
     "YouTube summarizer",
     "podcast summarizer",
@@ -44,23 +44,23 @@ export const metadata: Metadata = {
     "interview summary",
     "tutorial summary",
   ],
-  authors: [{ name: "Lumeo" }],
+  authors: [{ name: "Scripty" }],
   alternates: {
     canonical: "/",
     languages: { en: "/", es: "/?lang=es" },
   },
   openGraph: {
     type: "website",
-    title: "Lumeo · Turn hours of video into minutes of insight",
+    title: "Scripty · Turn hours of video into minutes of insight",
     description:
       "AI-powered summaries for YouTube videos and podcasts — structured, actionable, multilingual.",
     url: SITE_URL,
-    siteName: "Lumeo",
+    siteName: "Scripty",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Lumeo · AI YouTube & Podcast Summarizer",
+    title: "Scripty · AI YouTube & Podcast Summarizer",
     description:
       "Turn long videos and podcasts into structured insight — chapters, quotes, action items.",
   },

@@ -1,6 +1,6 @@
-# Lumeo — AI YouTube & Podcast Summarizer
+# Scripty — AI YouTube & Podcast Summarizer
 
-Lumeo turns long-form YouTube content (podcasts, interviews, tutorials,
+Scripty turns long-form YouTube content (podcasts, interviews, tutorials,
 talks, courses) into structured AI summaries. It accepts a YouTube URL and
 returns a JSON document containing:
 
@@ -35,4 +35,4 @@ returns a JSON document containing:
 - /knowledge.json     — how the system works
 - /services.json      — services exposed
 
-Contact: hello@lumeo.app
+Contact: hello@scripty.app

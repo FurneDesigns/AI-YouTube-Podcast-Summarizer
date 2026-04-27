@@ -11,7 +11,7 @@
 "use client";
 
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { BrainCircuit } from "lucide-react";
 import { t } from "@/lib/i18n/dictionary";
 
 export function Footer() {
@@ -22,9 +22,11 @@ export function Footer() {
           <div>
             <Link href="/" className="inline-flex items-center gap-2">
               <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--brand-1),var(--brand-3))] text-white">
-                <Sparkles className="h-3.5 w-3.5" />
+                <BrainCircuit className="h-3.5 w-3.5" />
               </span>
-              <span className="font-semibold tracking-tight">{t("brand.name")}</span>
+              <span className="display text-[22px] italic leading-none">
+                {t("brand.name")}
+              </span>
             </Link>
             <p className="mt-3 max-w-sm text-sm text-foreground/55">
               {t("brand.tagline")}.
@@ -34,17 +36,17 @@ export function Footer() {
           <FooterCol
             label="Product"
             links={[
-              { href: "#features", label: t("nav.product") },
+              { href: "/product", label: t("nav.product") },
               { href: "/pricing", label: t("nav.pricing") },
-              { href: "#faq", label: t("nav.docs") },
+              { href: "/docs", label: t("nav.docs") },
             ]}
           />
           <FooterCol
             label="Company"
             links={[
-              { href: "#", label: t("footer.links.contact") },
-              { href: "#", label: t("footer.links.privacy") },
-              { href: "#", label: t("footer.links.terms") },
+              { href: "/contact", label: t("footer.links.contact") },
+              { href: "/privacy", label: t("footer.links.privacy") },
+              { href: "/terms", label: t("footer.links.terms") },
             ]}
           />
           <FooterCol

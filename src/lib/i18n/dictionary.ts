@@ -17,7 +17,7 @@ type Dict = Record<string, string>;
 export const dictionary: Record<Locale, Dict> = {
   en: {
     // Brand
-    "brand.name": "Lumeo",
+    "brand.name": "Scripty",
     "brand.tagline": "AI YouTube & Podcast Summarizer",
 
     // Nav
@@ -59,7 +59,7 @@ export const dictionary: Record<Locale, Dict> = {
     "section.compression.title.a": "From",
     "section.compression.title.b": "two hours",
     "section.compression.title.c": "to a coffee break.",
-    "section.compression.subtitle": "Long-form audio is rich — but slow. Lumeo turns dense transcripts into structured insight you can actually skim.",
+    "section.compression.subtitle": "Long-form audio is rich — but slow. Scripty turns dense transcripts into structured insight you can actually skim.",
     "section.compression.in.label": "Input",
     "section.compression.out.label": "Output",
     "section.compression.in.value": "2h 14m",
@@ -219,14 +219,37 @@ export const dictionary: Record<Locale, Dict> = {
     "pricing.feature.history": "Limited history",
     "pricing.feature.history_full": "Full history",
 
+    "pricing.toggle.monthly": "Monthly",
+    "pricing.toggle.yearly": "Yearly",
+    "pricing.toggle.save": "save 20%",
+
+    "pricing.trust.cancel": "Cancel anytime",
+    "pricing.trust.refund": "14-day refund",
+    "pricing.trust.secure": "Stripe-secured",
+    "pricing.trust.vat": "VAT included",
+
+    "pricing.compare.title": "Compare plans",
+    "pricing.compare.subtitle": "Every feature, every tier — no fine-print surprises.",
+    "pricing.compare.feature": "Feature",
+
+    "pricing.faq.title": "Billing questions",
+    "pricing.faq.q1": "Can I switch plans?",
+    "pricing.faq.a1": "Yes, anytime. Upgrades are prorated; downgrades take effect at the end of the current period.",
+    "pricing.faq.q2": "What if I exceed my hours?",
+    "pricing.faq.a2": "We pause new summaries and prompt you to upgrade — we never auto-charge for overage.",
+    "pricing.faq.q3": "Do you offer team or annual discounts?",
+    "pricing.faq.a3": "Yearly billing saves 20%. Teams of 5+ can email sales for a custom plan.",
+    "pricing.faq.q4": "Is there a free trial of paid plans?",
+    "pricing.faq.a4": "The Free tier (2 hours total) lets you test everything. Upgrade only when you’re ready.",
+
     // Footer
-    "footer.copyright": "© 2026 Lumeo. Crafted for curious minds.",
+    "footer.copyright": "© 2026 Scripty. Crafted for curious minds.",
     "footer.links.privacy": "Privacy",
     "footer.links.terms": "Terms",
     "footer.links.contact": "Contact",
   },
   es: {
-    "brand.name": "Lumeo",
+    "brand.name": "Scripty",
     "brand.tagline": "Resumidor de YouTube y Podcasts con IA",
 
     "nav.product": "Producto",
@@ -266,7 +289,7 @@ export const dictionary: Record<Locale, Dict> = {
     "section.compression.title.a": "De",
     "section.compression.title.b": "dos horas",
     "section.compression.title.c": "a un café.",
-    "section.compression.subtitle": "El audio largo es rico — pero lento. Lumeo convierte transcripts densos en insight estructurado que sí puedes ojear.",
+    "section.compression.subtitle": "El audio largo es rico — pero lento. Scripty convierte transcripts densos en insight estructurado que sí puedes ojear.",
     "section.compression.in.label": "Entrada",
     "section.compression.out.label": "Salida",
     "section.compression.in.value": "2h 14m",
@@ -420,7 +443,30 @@ export const dictionary: Record<Locale, Dict> = {
     "pricing.feature.history": "Historial limitado",
     "pricing.feature.history_full": "Historial completo",
 
-    "footer.copyright": "© 2026 Lumeo. Hecho para mentes curiosas.",
+    "pricing.toggle.monthly": "Mensual",
+    "pricing.toggle.yearly": "Anual",
+    "pricing.toggle.save": "ahorra 20%",
+
+    "pricing.trust.cancel": "Cancela cuando quieras",
+    "pricing.trust.refund": "14 días para reembolsar",
+    "pricing.trust.secure": "Pago vía Stripe",
+    "pricing.trust.vat": "IVA incluido",
+
+    "pricing.compare.title": "Compara planes",
+    "pricing.compare.subtitle": "Todas las funciones, todos los planes — sin letra pequeña.",
+    "pricing.compare.feature": "Función",
+
+    "pricing.faq.title": "Preguntas de facturación",
+    "pricing.faq.q1": "¿Puedo cambiar de plan?",
+    "pricing.faq.a1": "Sí, cuando quieras. Las subidas se prorratean; las bajadas se aplican al final del periodo.",
+    "pricing.faq.q2": "¿Qué pasa si supero mis horas?",
+    "pricing.faq.a2": "Pausamos los nuevos resúmenes y te pedimos confirmación — nunca cobramos extra automáticamente.",
+    "pricing.faq.q3": "¿Hay descuentos para equipos o anuales?",
+    "pricing.faq.a3": "El plan anual ahorra 20%. Equipos de 5+ pueden escribir a sales para un plan a medida.",
+    "pricing.faq.q4": "¿Hay prueba gratis de los planes de pago?",
+    "pricing.faq.a4": "El plan Free (2 horas) te deja probarlo todo. Sube de plan solo cuando lo necesites.",
+
+    "footer.copyright": "© 2026 Scripty. Hecho para mentes curiosas.",
     "footer.links.privacy": "Privacidad",
     "footer.links.terms": "Términos",
     "footer.links.contact": "Contacto",

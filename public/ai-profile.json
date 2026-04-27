@@ -1,7 +1,7 @@
 {
-  "name": "Lumeo",
+  "name": "Scripty",
   "description": "AI YouTube & Podcast Summarizer — turn long videos into structured insight.",
-  "url": "https://lumeo.app",
+  "url": "https://scripty.app",
   "version": "1.0.0",
   "license": "MIT",
   "languages": ["en", "es"],
