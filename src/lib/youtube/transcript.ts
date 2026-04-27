@@ -256,11 +256,36 @@ async function fetchViaWhisper(videoId: string): Promise<TranscriptResult | null
   // instance can't reuse the lightweight one above.
   const yt = await Innertube.create({ generate_session_locally: true });
 
-  const stream = await yt.download(videoId, {
-    type: "audio",
-    quality: "bestefficiency",
-    format: "any",
-  });
+  // YouTube's WEB client triggers "login required" / "age-restricted"
+  // on Vercel IPs. The TV / mobile clients fall under different
+  // bot-detection rules and almost always work without auth. We try
+  // them in order of best audio-bitrate trade-off.
+  const CLIENTS = ["IOS", "TV_EMBEDDED", "ANDROID", "WEB"] as const;
+  let stream: ReadableStream<Uint8Array> | undefined;
+  let lastErr: unknown;
+  for (const client of CLIENTS) {
+    try {
+      stream = (await yt.download(videoId, {
+        type: "audio",
+        quality: "bestefficiency",
+        format: "any",
+        client,
+      })) as ReadableStream<Uint8Array>;
+      break;
+    } catch (err) {
+      lastErr = err;
+      console.warn("[transcript] whisper download client failed", {
+        videoId,
+        client,
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+  if (!stream) {
+    throw lastErr instanceof Error
+      ? lastErr
+      : new Error(`whisper download failed: ${String(lastErr)}`);
+  }
 
   const MAX_BYTES = 24 * 1024 * 1024; // Whisper hard limit is 25 MB.
   const chunks: Uint8Array[] = [];
