@@ -73,6 +73,49 @@ export async function syncFromStripe(userId: string): Promise<PlanId | null> {
   return plan;
 }
 
+/**
+ * Read the live cancellation state for the user's subscription. Used
+ * by the dashboard to show "Your plan ends on X" copy in the billing
+ * modal. Returns null when the user has no Stripe subscription on
+ * file or Stripe isn't configured.
+ */
+export interface BillingStatus {
+  /** Stripe subscription id (echoed for client-side debugging). */
+  subscriptionId: string;
+  /** True when a downgrade-at-period-end is queued. */
+  cancelAtPeriodEnd: boolean;
+  /** Epoch ms when access will end (only meaningful when cancelAtPeriodEnd). */
+  cancelAt: number | null;
+  /** Epoch ms of the next renewal date for active subs. */
+  currentPeriodEnd: number | null;
+}
+
+export async function getBillingStatus(
+  userId: string
+): Promise<BillingStatus | null> {
+  const stripe = getStripe();
+  if (!stripe) return null;
+  const local = await getSubscription(userId);
+  if (!local?.stripeSubscriptionId) return null;
+
+  try {
+    const sub = await stripe.subscriptions.retrieve(local.stripeSubscriptionId);
+    const periodEndSec =
+      sub.items.data[0]?.current_period_end ??
+      (sub as unknown as { current_period_end?: number }).current_period_end ??
+      null;
+    return {
+      subscriptionId: sub.id,
+      cancelAtPeriodEnd: Boolean(sub.cancel_at_period_end),
+      cancelAt: sub.cancel_at ? sub.cancel_at * 1000 : null,
+      currentPeriodEnd: periodEndSec ? periodEndSec * 1000 : null,
+    };
+  } catch (err) {
+    console.warn("[stripe] getBillingStatus failed", err);
+    return null;
+  }
+}
+
 /** Webhook variant: resolve user via customer id (or metadata fallback). */
 export async function syncFromSubscriptionEvent(
   sub: Stripe.Subscription

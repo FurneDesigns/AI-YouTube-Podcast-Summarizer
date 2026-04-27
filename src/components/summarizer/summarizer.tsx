@@ -39,6 +39,9 @@ interface RateLimitUsage {
   usedSeconds: number;
   allowanceSeconds: number;
   plan: string;
+  /** Duration of the video that tripped the limit (used by the modal
+   *  to show "this 10-min video would put you 30s over"). */
+  requestedSeconds?: number;
 }
 
 type Status = "idle" | "loading" | "success" | "error";
@@ -117,37 +120,115 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
           body: JSON.stringify({ url: value }),
           signal: abortRef.current.signal,
         });
-        const json = (await res.json()) as SummarizeResponse & {
-          usage?: RateLimitUsage;
-        };
-        stopStageTimers();
-        if (!json.ok) {
-          if (usageStartedRef.current) {
-            emitUsage({ type: "cancel" });
-            usageStartedRef.current = false;
-          }
-          if (json.error === "RATE_LIMIT") {
-            setUpgradeUsage(json.usage ?? null);
-            setStatus("idle");
+        // Pre-stream JSON error path (validation failures): the route
+        // returns a regular JSON body instead of an NDJSON stream.
+        const ctype = res.headers.get("content-type") ?? "";
+        if (!ctype.startsWith("application/x-ndjson")) {
+          const json = (await res.json()) as SummarizeResponse & {
+            usage?: RateLimitUsage;
+          };
+          stopStageTimers();
+          if (!json.ok) {
+            if (usageStartedRef.current) {
+              emitUsage({ type: "cancel" });
+              usageStartedRef.current = false;
+            }
+            if (json.error === "RATE_LIMIT") {
+              setUpgradeUsage(json.usage ?? null);
+              setStatus("idle");
+              return;
+            }
+            setError(mapError(t, json.error));
+            setStatus("error");
             return;
           }
-          setError(mapError(t, json.error));
-          setStatus("error");
+        } else {
+          // Streamed NDJSON: each line is one event.
+          const reader = res.body!.getReader();
+          const decoder = new TextDecoder();
+          let buffer = "";
+          let final: (SummarizeResponse & { usage?: RateLimitUsage }) | null = null;
+          let aborted = false;
+          while (!aborted) {
+            const { done, value: chunk } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(chunk, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop() ?? "";
+            for (const line of lines) {
+              if (!line.trim()) continue;
+              let evt: {
+                type: string;
+                durationSeconds?: number;
+                error?: SummarizeResponse extends { error: infer E } ? E : string;
+                message?: string;
+                usage?: RateLimitUsage;
+                ok?: boolean;
+                meta?: SummarizeSuccess["meta"];
+                summary?: SummarizeSuccess["summary"];
+                transcript?: string;
+              };
+              try {
+                evt = JSON.parse(line);
+              } catch {
+                continue;
+              }
+              if (evt.type === "duration" && typeof evt.durationSeconds === "number") {
+                emitUsage({
+                  type: "calibrate",
+                  actualSeconds: evt.durationSeconds,
+                });
+              } else if (evt.type === "result" && evt.meta && evt.summary) {
+                final = {
+                  ok: true,
+                  meta: evt.meta,
+                  summary: evt.summary,
+                  transcript: evt.transcript ?? "",
+                } as SummarizeSuccess;
+              } else if (evt.type === "error") {
+                final = {
+                  ok: false,
+                  error: (evt.error ?? "UNKNOWN") as never,
+                  message: evt.message ?? "",
+                  usage: evt.usage,
+                } as SummarizeResponse & { usage?: RateLimitUsage };
+                aborted = true;
+                break;
+              }
+            }
+          }
+          stopStageTimers();
+          if (!final || !final.ok) {
+            if (usageStartedRef.current) {
+              emitUsage({ type: "cancel" });
+              usageStartedRef.current = false;
+            }
+            if (final && !final.ok) {
+              if (final.error === "RATE_LIMIT") {
+                setUpgradeUsage(final.usage ?? null);
+                setStatus("idle");
+                return;
+              }
+              setError(mapError(t, final.error));
+            } else {
+              setError(t("error.generic"));
+            }
+            setStatus("error");
+            return;
+          }
+          // Lock the live tick to the real video duration, then refresh the
+          // server data so the bar lands on the canonical post-AI value.
+          emitUsage({
+            type: "finish",
+            actualSeconds: final.meta.durationSeconds ?? 0,
+          });
+          usageStartedRef.current = false;
+          setStage(3);
+          setData(final);
+          setStatus("success");
+          setTimeout(() => router.refresh(), 1200);
           return;
         }
-        // Lock the live tick to the real video duration, then refresh the
-        // server data so the bar lands on the canonical post-AI value.
-        emitUsage({
-          type: "finish",
-          actualSeconds: json.meta.durationSeconds ?? 0,
-        });
-        usageStartedRef.current = false;
-        setStage(3);
-        setData(json);
-        setStatus("success");
-        // Refresh server components (dashboard plan card, history, etc.)
-        // a touch after the finish-tick so the visual transition reads.
-        setTimeout(() => router.refresh(), 1200);
       } catch (e) {
         if ((e as Error)?.name === "AbortError") return;
         if (usageStartedRef.current) {

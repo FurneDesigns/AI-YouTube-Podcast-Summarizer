@@ -102,7 +102,7 @@ export async function POST(req: Request) {
     customer: customerId,
     line_items: [{ price: priceId, quantity: 1 }],
     success_url: `${base}/dashboard?upgrade=success&plan=${body.plan}`,
-    cancel_url: `${base}/pricing?upgrade=cancel`,
+    cancel_url: `${base}/dashboard?upgrade=cancel`,
     allow_promotion_codes: true,
     automatic_tax: { enabled: false },
     metadata: { userId: user.id, plan: body.plan },

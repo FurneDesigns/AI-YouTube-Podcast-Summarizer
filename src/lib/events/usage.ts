@@ -6,9 +6,12 @@
  * without touching React Context or a state library.
  *
  * Event lifecycle:
- *   - start  → fired when the user submits a URL (estimated duration)
- *   - finish → fired when the API returns success (actualSeconds known)
- *   - cancel → fired on error / abort (revert the live preview)
+ *   - start     → fired when the user submits a URL (estimated duration)
+ *   - calibrate → fired the moment the server reports the real video
+ *                 duration (mid-flight, before the AI finishes). The bar
+ *                 retargets so it never overshoots the real number.
+ *   - finish    → fired when the API returns success (actualSeconds known)
+ *   - cancel    → fired on error / abort (revert the live preview)
  *
  * Inputs: emitUsage / onUsage helpers.
  * Outputs: side effects on the global event bus.
@@ -17,6 +20,7 @@
 
 export type UsageEvent =
   | { type: "start"; estimatedSeconds: number }
+  | { type: "calibrate"; actualSeconds: number }
   | { type: "finish"; actualSeconds: number }
   | { type: "cancel" };
 

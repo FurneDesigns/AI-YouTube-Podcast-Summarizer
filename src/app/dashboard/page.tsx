@@ -32,9 +32,10 @@ import { listProjects } from "@/lib/db/store";
 import { getSubscription, listSummaries } from "@/lib/db/store";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getUsageSnapshot } from "@/lib/auth/usage";
-import { syncFromStripe } from "@/lib/stripe/sync";
+import { syncFromStripe, getBillingStatus } from "@/lib/stripe/sync";
 import { getServerT } from "@/lib/i18n/server";
 import { formatDuration } from "@/lib/utils";
+import { PLANS, type PlanId } from "@/types/account";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -57,7 +58,12 @@ export default async function DashboardPage({ searchParams }: PageProps) {
   // rendering — covers the case where the webhook is slow or hasn't been
   // configured yet (so users always see the right plan post-payment).
   const sp = await searchParams;
+  let prevPlanId: PlanId | null = null;
   if (sp.upgrade === "success") {
+    // Capture the previous plan BEFORE syncing so we can hand it to
+    // <UsageBar> as `prevAllowanceSeconds` for the grow-animation.
+    const preSync = await getSubscription(user.id);
+    prevPlanId = (preSync?.plan as PlanId | undefined) ?? "free";
     try {
       await syncFromStripe(user.id);
     } catch (err) {
@@ -82,6 +88,9 @@ export default async function DashboardPage({ searchParams }: PageProps) {
     listProjects(user.id),
   ]);
   const isPaying = Boolean(subscription?.stripeCustomerId && snapshot.plan.id !== "free");
+  // Live cancel-at-period-end / next-renewal info for the BillingModal.
+  // Cheap (one Stripe API call) and only fires for paying users.
+  const billingStatus = isPaying ? await getBillingStatus(user.id) : null;
 
   const totalSeconds = summaries.reduce(
     (acc, s) => acc + (s.meta.durationSeconds ?? 0),
@@ -157,7 +166,14 @@ export default async function DashboardPage({ searchParams }: PageProps) {
                 </p>
               </div>
               {isPaying ? (
-                <ManageBillingButton />
+                <ManageBillingButton
+                  usage={{
+                    usedSeconds: snapshot.usedSeconds,
+                    allowanceSeconds: snapshot.plan.allowanceSeconds,
+                    plan: snapshot.plan.id,
+                  }}
+                  billingStatus={billingStatus}
+                />
               ) : (
                 <Link href="/pricing">
                   <Button variant="secondary" size="sm">
@@ -172,6 +188,13 @@ export default async function DashboardPage({ searchParams }: PageProps) {
                 allowanceSeconds={snapshot.plan.allowanceSeconds}
                 scope={snapshot.plan.scope}
                 compact
+                prevAllowanceSeconds={
+                  prevPlanId &&
+                  PLANS[prevPlanId].allowanceSeconds !==
+                    snapshot.plan.allowanceSeconds
+                    ? PLANS[prevPlanId].allowanceSeconds
+                    : undefined
+                }
               />
             </div>
           </div>

@@ -5,20 +5,19 @@
  * works on a laptop will fail reliably on Vercel/Lambda/etc. We try
  * strategies in order, cheapest first:
  *
- *   1. Supadata API (if SUPADATA_API_KEY is set) — managed third
+ *   1. `youtube-transcript` — scrapes the watch page. Fastest when
+ *      it works (i.e. on residential IPs / locally). Free.
+ *   2. `youtubei.js` getTranscript — talks to YouTube's internal
+ *      InnerTube API. More resilient than scraping the page. Free.
+ *   3. OpenAI Whisper (if OPENAI_API_KEY is set) — download the
+ *      audio via youtubei.js and transcribe it. Works on videos
+ *      with captions disabled when the deployment IP isn't already
+ *      blocked from youtubei.js downloads. Costs ~$0.006/min and is
+ *      subject to Whisper's 25 MB upload limit (~50 min of Opus).
+ *   4. Supadata API (if SUPADATA_API_KEY is set) — managed third
  *      party service that returns transcripts from a residential IP
- *      pool. The most reliable text-based option. Has a free tier.
- *   2. `youtube-transcript` — scrapes the watch page. Fastest when it
- *      works (i.e. on residential IPs / locally).
- *   3. `youtubei.js` getTranscript — talks to YouTube's internal
- *      InnerTube API. More resilient than scraping the page, but
- *      YouTube increasingly blocks cloud-IP InnerTube traffic too.
- *   4. OpenAI Whisper (if OPENAI_API_KEY is set) — last resort:
- *      download the audio via youtubei.js and transcribe it. Works
- *      even on videos with captions disabled, and uses Google's
- *      googlevideo.com CDN which is less aggressively IP-filtered.
- *      Costs ~$0.006/min. Subject to Whisper's 25 MB upload limit
- *      (~50 min of low-bitrate Opus audio).
+ *      pool. Reliable last-resort when everything direct is blocked.
+ *      Costs against your Supadata quota.
  *
  * If all fail we throw `TranscriptUnavailableError`. A diagnostic
  * `[transcript] …` log line is emitted on every failure so the cause
@@ -47,21 +46,6 @@ export interface TranscriptResult {
 }
 
 export async function fetchTranscript(videoId: string): Promise<TranscriptResult> {
-  // ----- Strategy 0: Supadata API (only when configured) -----
-  // This is the only strategy that reliably works from Vercel IPs.
-  if (process.env.SUPADATA_API_KEY) {
-    try {
-      const fromSupadata = await fetchViaSupadata(videoId);
-      if (fromSupadata) return fromSupadata;
-      console.warn("[transcript] supadata returned empty result", { videoId });
-    } catch (err) {
-      console.warn("[transcript] supadata failed", {
-        videoId,
-        message: err instanceof Error ? err.message : String(err),
-      });
-    }
-  }
-
   // ----- Strategy 1: youtube-transcript -----
   try {
     const raw = await YoutubeTranscript.fetchTranscript(videoId);
@@ -102,7 +86,9 @@ export async function fetchTranscript(videoId: string): Promise<TranscriptResult
   }
 
   // ----- Strategy 3: OpenAI Whisper (audio transcription) -----
-  // Last resort. Works even when captions are disabled / blocked.
+  // Tried before Supadata because we already pay for OpenAI; Whisper
+  // costs scale linearly per minute, but it's cheaper than burning
+  // through a finite Supadata quota when the audio download works.
   if (process.env.OPENAI_API_KEY) {
     try {
       const fromWhisper = await fetchViaWhisper(videoId);
@@ -110,6 +96,23 @@ export async function fetchTranscript(videoId: string): Promise<TranscriptResult
       console.warn("[transcript] whisper returned empty result", { videoId });
     } catch (err) {
       console.error("[transcript] whisper failed", {
+        videoId,
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
+  // ----- Strategy 4: Supadata API (last resort, when configured) -----
+  // Reliable from cloud IPs even when YouTube blocks the deployment
+  // entirely. Counts against the Supadata quota, so we only reach
+  // this when every direct path failed.
+  if (process.env.SUPADATA_API_KEY) {
+    try {
+      const fromSupadata = await fetchViaSupadata(videoId);
+      if (fromSupadata) return fromSupadata;
+      console.warn("[transcript] supadata returned empty result", { videoId });
+    } catch (err) {
+      console.warn("[transcript] supadata failed", {
         videoId,
         message: err instanceof Error ? err.message : String(err),
       });
