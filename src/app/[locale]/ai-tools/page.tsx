@@ -28,6 +28,7 @@ import { CtaBanner } from "@/components/landing/cta-banner";
 import { SIDEBAR_OFFSET_CLASS } from "@/components/page/shell";
 import { TOOLS } from "@/lib/tools/registry";
 import { getServerT } from "@/lib/i18n/server";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { cn } from "@/lib/utils";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
@@ -63,6 +64,12 @@ export const metadata: Metadata = {
 
 export default async function AiToolsLanding() {
   const t = await getServerT();
+  // Auth-aware closing CTA — anon → /sign-up, signed-in → /dashboard.
+  const user = await getCurrentUser();
+  const startHref = user ? "/dashboard" : "/sign-up";
+  const startLabel = user
+    ? t("tools_index.cta_band.primary_logged")
+    : t("tools_index.cta_band.primary");
 
   /* ItemList schema → Google may render this as a "List" rich result. */
   const itemListLd = {
@@ -324,10 +331,10 @@ export default async function AiToolsLanding() {
                 </p>
               </div>
               <div className="flex flex-wrap items-center justify-end gap-3">
-                <Link href="/sign-up">
+                <Link href={startHref}>
                   <Button variant="acid" size="lg">
                     <Sparkles className="h-4 w-4" />
-                    {t("tools_index.cta_band.primary")}
+                    {startLabel}
                     <ArrowRight className="h-4 w-4" />
                   </Button>
                 </Link>

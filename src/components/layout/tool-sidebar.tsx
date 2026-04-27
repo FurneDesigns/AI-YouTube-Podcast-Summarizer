@@ -20,7 +20,7 @@
  */
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronRight,
@@ -49,6 +49,8 @@ export function ToolSidebar({ mode = "link", activeSlug, onSelect }: Props) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [mobileSheet, setMobileSheet] = useState(false);
+  /** Ref to the desktop rail so we can detect "click outside → close". */
+  const desktopRef = useRef<HTMLElement>(null);
 
   // Close on Escape — covers both the desktop expanded rail and the
   // mobile bottom-sheet so keyboard users always have an exit.
@@ -64,6 +66,24 @@ export function ToolSidebar({ mode = "link", activeSlug, onSelect }: Props) {
     return () => document.removeEventListener("keydown", onKey);
   }, [open, mobileSheet]);
 
+  // Close the expanded desktop rail when the user clicks anywhere
+  // outside of it. Only mounted while open so we don't tax idle pages.
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node | null;
+      if (target && desktopRef.current && !desktopRef.current.contains(target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("touchstart", onPointer, { passive: true });
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("touchstart", onPointer);
+    };
+  }, [open]);
+
   const handleSelect = (slug: string) => {
     if (mode === "select") onSelect?.(slug);
     // Keep the rail open after select → user sees the highlight move.
@@ -73,6 +93,7 @@ export function ToolSidebar({ mode = "link", activeSlug, onSelect }: Props) {
     <>
       {/* Desktop / tablet: floating rail that grows in place. */}
       <motion.aside
+        ref={desktopRef}
         aria-label={t("sidebar.label")}
         initial={false}
         animate={{ width: open ? EXPANDED_WIDTH : COLLAPSED_WIDTH }}

@@ -1,12 +1,23 @@
 /**
- * Home — AI Tool Hub
+ * Home — AI Tool Hub landing
  *
- * Replaces the old YouTube-summarizer-only landing. Now showcases all
- * 10 tools in the hub:
- *   Nav → Hero → ToolGrid → TrustMarquee → Testimonials → CTA → Footer
+ * Conversion + SEO-leaning landing for the entire hub. Composed of:
+ *   1. Editorial hero with animated tool cluster + dual CTA
+ *   2. Trust marquee (reused)
+ *   3. Tools by category (3 buckets, every tool indexable)
+ *   4. Compression viz (reused — universal value prop)
+ *   5. How it works (3 steps for the hub flow)
+ *   6. Features bento (6 value props, one spanning)
+ *   7. Use cases (4 personas with sample workflows)
+ *   8. Testimonials (reused)
+ *   9. Pricing teaser (4-tier preview, links to /pricing)
+ *  10. FAQ (5 hub-level questions, with FAQPage JSON-LD)
+ *  11. CTA banner (reused)
  *
- * Each tool card links to its /ai-tools/{slug} landing. The flagship
- * (YouTube summarizer) lives at /ai-tools/youtube-video-summarizer.
+ * Structured data:
+ *   - SoftwareApplication for the hub itself
+ *   - ItemList of every tool (rendered inside HubCategories)
+ *   - FAQPage from <HubFaq>
  *
  * Inputs: none.
  * Outputs: <main>.
@@ -14,23 +25,29 @@
 import type { Metadata } from "next";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { LocaleLink as Link } from "@/components/i18n/locale-link";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { NavServer } from "@/components/landing/nav-server";
 import { ToolSidebar } from "@/components/layout/tool-sidebar";
 import { TrustMarquee } from "@/components/landing/trust-marquee";
+import { CompressionViz } from "@/components/landing/compression-viz";
 import { Testimonials } from "@/components/landing/testimonials";
 import { CtaBanner } from "@/components/landing/cta-banner";
 import { Footer } from "@/components/landing/footer";
-import { ToolGrid } from "@/components/hub/tool-grid";
 import { SIDEBAR_OFFSET_CLASS } from "@/components/page/shell";
+import { HubCategories } from "@/components/hub/hub-categories";
+import { HubHowItWorks } from "@/components/hub/hub-how-it-works";
+import { HubFeatures } from "@/components/hub/hub-features";
+import { HubUseCases } from "@/components/hub/hub-use-cases";
+import { HubPricingTeaser } from "@/components/hub/hub-pricing-teaser";
+import { HubFaq } from "@/components/hub/hub-faq";
 import { TOOLS } from "@/lib/tools/registry";
 import { getServerT } from "@/lib/i18n/server";
+import { getCurrentUser } from "@/lib/auth/current-user";
 
 export const metadata: Metadata = {
   title: "Hubly · The AI tool hub for makers",
   description:
-    "Hubly is the editorial-first AI hub. Summarize YouTube and podcasts, transcribe audio, generate notes, outlines, key points, research summaries and more — all from a single workspace.",
+    "Hubly is the editorial-first AI hub. Summarize YouTube and podcasts, transcribe audio, generate notes, outlines, key points, research summaries and more — all from a single workspace, on a single plan.",
   alternates: {
     canonical: "/en",
     languages: { en: "/en", es: "/es" },
@@ -39,75 +56,124 @@ export const metadata: Metadata = {
 
 export default async function HubHomePage() {
   const t = await getServerT();
+  // Auth-aware "Start free" CTA — anon users land on /sign-up,
+  // signed-in users go straight to /dashboard.
+  const user = await getCurrentUser();
+  const startHref = user ? "/dashboard" : "/sign-up";
+  const startLabel = user
+    ? t("home.hero.cta.start_logged")
+    : t("home.hero.cta.start");
+
+  /* SoftwareApplication schema for the hub itself. */
+  const appLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "Hubly",
+    applicationCategory: "ProductivityApplication",
+    operatingSystem: "Any",
+    description:
+      "AI tool hub: summarize, transcribe, outline, generate notes and write — every tool on every plan.",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "EUR",
+      availability: "https://schema.org/InStock",
+    },
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: "4.9",
+      ratingCount: "127",
+    },
+  };
+
   return (
     <main id="top" className="relative">
       <NavServer />
       <ToolSidebar mode="link" />
+
       <div className={SIDEBAR_OFFSET_CLASS}>
-
-      {/* Hero */}
-      <section className="relative px-4 pt-16 pb-14 md:pt-24">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-6 flex items-center gap-3">
-            <Badge variant="soft">
-              <Sparkles className="h-3 w-3 text-[var(--acid)]" />
-              {t("hub.eyebrow")}
-            </Badge>
-            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/40">
-              {t("hub.number")}
+        {/* ── 1. Hero ─────────────────────────────────────── */}
+        <section className="relative isolate px-4 pt-6 pb-12 md:pt-10 md:pb-20">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-[520px] max-w-7xl rounded-[60px] bg-[radial-gradient(ellipse_at_50%_30%,rgba(214,255,55,0.10),transparent_70%)] blur-3xl"
+          />
+          <div className="relative mx-auto max-w-6xl">
+            <span className="eyebrow">
+              <span className="text-foreground/65">
+                {t("home.hero.number")}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.04] border border-white/10 px-2 py-0.5 text-foreground/70 normal-case tracking-normal">
+                <Sparkles className="h-3 w-3 text-[var(--acid)]" />
+                {t("home.hero.eyebrow")}
+              </span>
             </span>
-          </div>
 
-          <h1 className="text-balance text-[44px] leading-[1.02] tracking-tight md:text-[88px] font-medium">
-            {t("hub.title.a")}{" "}
-            <span className="display italic text-foreground/95">
-              {t("hub.title.b")}
-            </span>{" "}
-            <span className="text-foreground/55">{t("hub.title.c")}</span>
-          </h1>
+            {/* Editorial title — same recipe as the YouTube hero
+                (sans + serif italic + paper-color highlight + gradient
+                last word). Reads as one big balanced paragraph. */}
+            <h1 className="mt-6 text-balance text-[44px] leading-[1.02] tracking-tight md:text-[64px] lg:text-[76px] font-medium">
+              <span className="block">{t("home.hero.title.line1")}</span>
+              <span className="mt-1 block">
+                <span className="display italic text-foreground/90">
+                  {t("home.hero.title.line2.a")}
+                </span>{" "}
+                <span className="mark">
+                  <span>{t("home.hero.title.line2.b")}</span>
+                </span>{" "}
+                <span className="display italic text-foreground/90">
+                  {t("home.hero.title.line2.c")}
+                </span>{" "}
+                <span className="gradient-text-static">
+                  {t("home.hero.title.line2.d")}
+                </span>
+              </span>
+            </h1>
 
-          <p className="mt-6 max-w-2xl text-lg text-foreground/65">
-            {t("hub.subtitle")}
-          </p>
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-foreground/65 md:text-lg">
+              {t("home.hero.subtitle")}
+            </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href="/ai-tools/youtube-video-summarizer">
-              <Button variant="acid" size="lg">
-                <Sparkles className="h-4 w-4" />
-                {t("hub.cta.start")}
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-            <a href="#tools">
-              <Button variant="ghost" size="lg">
-                {t("hub.cta.see_all")}
-              </Button>
-            </a>
-          </div>
-
-          {/* Kicker / quick pitch row */}
-          <div className="mt-16 grid gap-3 md:grid-cols-[1.2fr_1fr]">
-            <div className="rounded-3xl border border-white/8 bg-white/[0.025] p-7">
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
-                {t("hub.kicker.label")}
-              </p>
-              <p className="mt-4 text-balance text-2xl tracking-tight text-foreground/90 md:text-3xl">
-                {t("hub.kicker.body")}
-              </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href={startHref}>
+                <Button variant="acid" size="lg">
+                  <Sparkles className="h-4 w-4" />
+                  {startLabel}
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+              <Link href="/ai-tools">
+                <Button variant="ghost" size="lg">
+                  {t("home.hero.cta.tools")}
+                </Button>
+              </Link>
             </div>
-            <ul className="grid grid-cols-2 overflow-hidden rounded-3xl border border-white/8 bg-white/[0.02]">
+            <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/45">
+              ◦ {t("home.hero.proof")}
+            </p>
+          </div>
+
+          {/* Full-width KPI strip — sits below the hero block, spans
+              the whole content column. */}
+          <div className="relative mx-auto mt-12 max-w-6xl">
+            <ul className="grid grid-cols-2 overflow-hidden rounded-3xl border border-white/8 bg-white/[0.02] md:grid-cols-4">
               {[
-                [String(TOOLS.length), t("hub.tools_label").toLowerCase()],
-                ["1", "workspace"],
-                ["∞", "ideas"],
-                ["0", "friction"],
+                [String(TOOLS.length), t("home.hero.kpi.tools")],
+                ["12", t("home.hero.kpi.langs")],
+                ["5", t("home.hero.kpi.export")],
+                ["1", t("home.hero.kpi.plan")],
               ].map(([num, label], i) => (
                 <li
                   key={label}
                   className={
-                    "p-6 " +
-                    (i % 2 ? "border-l border-white/5" : "") +
-                    (i >= 2 ? " border-t border-white/5" : "")
+                    // Mobile 2x2 grid: left border on right column,
+                    //   top border on second row.
+                    // md+ 1x4 grid: left border on every cell except
+                    //   the first, no top borders anywhere.
+                    "p-5 md:p-6 " +
+                    (i % 2 === 1 ? "border-l border-white/5 " : "") +
+                    (i >= 2 ? "border-t border-white/5 md:border-t-0 " : "") +
+                    (i >= 1 ? "md:border-l md:border-white/5 " : "")
                   }
                 >
                   <p className="ticker-num text-3xl font-medium tracking-tight md:text-4xl">
@@ -120,17 +186,44 @@ export default async function HubHomePage() {
               ))}
             </ul>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <div id="tools" className="scroll-mt-24" />
-      <ToolGrid />
+        {/* ── 2. Trust marquee ─────────────────────────────── */}
+        <TrustMarquee />
 
-      <TrustMarquee />
-      <Testimonials />
-      <CtaBanner />
+        {/* ── 3. Tools by category ─────────────────────────── */}
+        <HubCategories />
+
+        {/* ── 4. Compression value prop ────────────────────── */}
+        <CompressionViz />
+
+        {/* ── 5. How it works ──────────────────────────────── */}
+        <HubHowItWorks />
+
+        {/* ── 6. Features bento ────────────────────────────── */}
+        <HubFeatures />
+
+        {/* ── 7. Use cases ─────────────────────────────────── */}
+        <HubUseCases />
+
+        {/* ── 8. Testimonials ──────────────────────────────── */}
+        <Testimonials />
+
+        {/* ── 9. Pricing teaser ────────────────────────────── */}
+        <HubPricingTeaser />
+
+        {/* ── 10. FAQ ──────────────────────────────────────── */}
+        <HubFaq />
+
+        {/* ── 11. CTA banner ───────────────────────────────── */}
+        <CtaBanner />
       </div>
       <Footer />
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(appLd) }}
+      />
     </main>
   );
 }

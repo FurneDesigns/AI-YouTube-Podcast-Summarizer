@@ -51,7 +51,145 @@ export const tools: Record<string, string> = {
   "tools_index.cta_band.body":
     "The Free tier ships with the same hub as Business — try every tool, decide later.",
   "tools_index.cta_band.primary": "Try free",
+  "tools_index.cta_band.primary_logged": "Open dashboard",
   "tools_index.cta_band.secondary": "See plans",
+
+  /* ----- Home (hub landing) ----- */
+
+  /* Hero */
+  "home.hero.eyebrow": "AI Tool Hub",
+  "home.hero.number": "00 — AI Tools",
+  "home.hero.title.line1": "One AI hub to",
+  "home.hero.title.line2.a": "summarize,",
+  "home.hero.title.line2.b": "transcribe",
+  "home.hero.title.line2.c": "and",
+  "home.hero.title.line2.d": "create.",
+  "home.hero.subtitle":
+    "Hubly is the editorial-first AI hub for makers, teams and creators. Summarize YouTube, podcasts and PDFs, transcribe audio, generate notes, outlines, key points and more — all from one workspace, on one plan.",
+  "home.hero.cta.start": "Start free",
+  "home.hero.cta.start_logged": "Open dashboard",
+  "home.hero.cta.tools": "Browse every tool",
+  "home.hero.proof": "No card needed · 2 hours of video on the house",
+  "home.hero.kpi.tools": "AI tools",
+  "home.hero.kpi.langs": "Languages",
+  "home.hero.kpi.export": "Export formats",
+  "home.hero.kpi.plan": "Plan to learn",
+
+  /* Categories */
+  "home.cat.eyebrow": "Categories",
+  "home.cat.title.a": "Pick by what you're building.",
+  "home.cat.title.b": "Or just browse.",
+  "home.cat.subtitle":
+    "Tools are grouped by what they consume — minutes of video, tokens of text, images of media — so you can read your plan at a glance.",
+  "home.cat.cta": "Open tool",
+  "home.cat.video.label": "Video & audio",
+  "home.cat.video.tagline":
+    "Long content in. Structured insight out. Counts against minutes.",
+  "home.cat.text.label": "Text & knowledge",
+  "home.cat.text.tagline":
+    "Articles, PDFs, papers, threads — distilled. Counts against tokens.",
+  "home.cat.create.label": "Create",
+  "home.cat.create.tagline":
+    "Outlines, drafts and cover art for whatever you ship next.",
+
+  /* Features bento */
+  "home.feat.eyebrow": "Why a hub",
+  "home.feat.title.a": "Built like a magazine.",
+  "home.feat.title.b": "Priced like a single tool.",
+  "home.feat.subtitle":
+    "Hubly bundles purpose-built AI tools under one editorial design system — so the output looks intentional and the bill doesn't multiply.",
+  "home.feat.plan.title": "One plan, every tool",
+  "home.feat.plan.body":
+    "Free, Starter, Pro and Business all ship with the full hub. What scales between plans is the volume — minutes for video, tokens for text, images for media. New tools land on every tier automatically.",
+  "home.feat.editorial.title": "Editorial-first by default",
+  "home.feat.editorial.body":
+    "Every output is structured — headings, tables, citations, timestamps — and ready to drop into a doc or a deck.",
+  "home.feat.lang.title": "Multilingual everywhere",
+  "home.feat.lang.body":
+    "Generate in the source language and translate to twelve more in one click. Translations are cached so you only pay once.",
+  "home.feat.cache.title": "Cached by design",
+  "home.feat.cache.body":
+    "Translations, transcripts and segments are saved to your account — re-open a summary tomorrow without re-paying for the AI call.",
+  "home.feat.export.title": "Export anywhere",
+  "home.feat.export.body":
+    "Markdown, plain text, JSON, HTML and SRT/VTT subtitles — every artifact downloads with one tap.",
+  "home.feat.fast.title": "Fast pipeline",
+  "home.feat.fast.body":
+    "Streaming responses, parallel chunking and a residential-IP fallback for blocked sources keep latency low.",
+
+  /* How it works */
+  "home.how.eyebrow": "How it works",
+  "home.how.title.a": "Three moves,",
+  "home.how.title.b": "every tool.",
+  "home.how.subtitle":
+    "We hide the AI plumbing. You drop something in, you get something publishable out — same shape across the whole hub.",
+  "home.how.step1.title": "Pick a tool",
+  "home.how.step1.body":
+    "Open the hub, scan the categories and pick the one that fits the moment. Sidebar follows you everywhere.",
+  "home.how.step2.title": "Drop your input",
+  "home.how.step2.body":
+    "A YouTube URL, a PDF, a stack of notes, a topic, a transcript. Hubly handles the rest in seconds.",
+  "home.how.step3.title": "Ship the output",
+  "home.how.step3.body":
+    "Translate, export, copy a section — or just save it. It's already structured for the next stop in your workflow.",
+
+  /* Use cases */
+  "home.use.eyebrow": "Who's it for",
+  "home.use.title.a": "Built for the people",
+  "home.use.title.b": "who ship things.",
+  "home.use.creators.title": "Creators",
+  "home.use.creators.body":
+    "Summarize podcasts, pull quotes, draft show notes — from a 90-minute interview in three minutes.",
+  "home.use.creators.flow":
+    "YouTube → Outline → Writing assistant",
+  "home.use.researchers.title": "Researchers",
+  "home.use.researchers.body":
+    "Distill papers, extract key points, generate study notes and run Q&A across long PDFs without re-reading.",
+  "home.use.researchers.flow":
+    "PDF → Key points → Notes",
+  "home.use.teams.title": "Teams",
+  "home.use.teams.body":
+    "Turn meetings, briefs and recordings into shareable summaries with timestamped chapters and action items.",
+  "home.use.teams.flow":
+    "Transcript → Summary → Notes",
+  "home.use.writers.title": "Writers",
+  "home.use.writers.body":
+    "Outline a piece, draft sections, polish the tone, generate cover art — all in one editorial surface.",
+  "home.use.writers.flow":
+    "Outline → Writing → Media",
+
+  /* Pricing teaser */
+  "home.price.eyebrow": "Pricing",
+  "home.price.title.a": "Start free.",
+  "home.price.title.b": "Upgrade when you outgrow it.",
+  "home.price.subtitle":
+    "Same tools across every plan. The volume scales — and only the volume.",
+  "home.price.cta_full": "See the full breakdown",
+  "home.price.scope.total": "of video · lifetime",
+  "home.price.scope.monthly": "of video / month",
+  "home.price.forever": "forever",
+  "home.price.fineprint":
+    "+ tokens & images — see all meters on /pricing.",
+
+  /* FAQ */
+  "home.faq.eyebrow": "FAQ",
+  "home.faq.title.a": "Quick answers",
+  "home.faq.title.b": "before you start.",
+  "home.faq.q1": "What's actually included in the Free tier?",
+  "home.faq.a1":
+    "Every tool. The Free plan caps total volume — 2 hours of video, 50k tokens, 10 images, lifetime — but every feature (translations, exports, history) is unlocked from day one.",
+  "home.faq.q2": "Do my tokens / minutes / images carry over?",
+  "home.faq.a2":
+    "Paid tiers reset on the billing date. Free is a lifetime cap. We never auto-charge for overage — when you hit a meter we pause that tool and ask first.",
+  "home.faq.q3": "Will more tools land later?",
+  "home.faq.a3":
+    "Yes. New tools always release on every plan at the same time, with the same volume the existing meters already cover.",
+  "home.faq.q4": "What languages does the hub support?",
+  "home.faq.a4":
+    "Generation runs in the source language of your input. Translation covers English, Spanish, French, German, Italian, Portuguese, Dutch, Japanese, Chinese (Simplified), Korean, Arabic and Russian.",
+  "home.faq.q5": "How do you handle privacy?",
+  "home.faq.a5":
+    "We don't train on your content. Saved summaries live on your account; you can delete them anytime. Translations are cached only against the saved row, never shared.",
 
   /* ----- Sidebar ----- */
   "sidebar.label": "Tools",
