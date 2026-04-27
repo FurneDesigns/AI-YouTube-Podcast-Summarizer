@@ -34,24 +34,27 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Hubly · 10 AI tools, one workspace",
+    default: "Hubly · The AI tool hub for makers",
     template: "%s · Hubly",
   },
   description:
-    "Hubly is a hub of focused AI tools — summarize YouTube, podcasts, PDFs and text; generate notes, outlines, transcripts and more.",
+    "Hubly is the editorial-first AI hub. Summarize YouTube and podcasts, transcribe audio, generate notes, outlines, key points and more — all from a single workspace.",
   applicationName: "Hubly",
   keywords: [
     "AI tools",
     "AI hub",
+    "AI workspace",
     "YouTube summarizer",
     "podcast summarizer",
     "PDF summarizer",
     "text summarizer",
     "transcript generator",
-    "AI notes",
+    "AI notes generator",
     "key points extractor",
-    "content outline",
+    "content outline generator",
+    "research summary tool",
     "AI writing assistant",
+    "AI media generator",
   ],
   authors: [{ name: "Hubly" }],
   alternates: {
@@ -60,18 +63,18 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    title: "Hubly · 10 AI tools, one workspace",
+    title: "Hubly · The AI tool hub for makers",
     description:
-      "A hub of AI tools for summarizing, transcribing, outlining and writing — built editorial-first.",
+      "Every AI tool in one editorial-first workspace. Summarize, transcribe, outline, write — from a single hub.",
     url: SITE_URL,
     siteName: "Hubly",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hubly · 10 AI tools, one workspace",
+    title: "Hubly · The AI tool hub for makers",
     description:
-      "Summarize YouTube, podcasts, PDFs and text. Generate notes, outlines, transcripts and more.",
+      "Summarize YouTube, podcasts, PDFs and text. Generate notes, outlines, transcripts and more — from a single AI hub.",
   },
   robots: { index: true, follow: true },
   category: "technology",

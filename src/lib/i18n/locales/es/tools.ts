@@ -5,24 +5,61 @@ export const tools: Record<string, string> = {
   /* ----- Hub home ----- */
   "hub.eyebrow": "Herramientas IA",
   "hub.number": "T · 00",
-  "hub.title.a": "Diez herramientas.",
-  "hub.title.b": "Un solo workspace.",
+  "hub.title.a": "Todas las herramientas IA.",
+  "hub.title.b": "Un mismo hub.",
   "hub.title.c": "Cero fricción.",
   "hub.subtitle":
-    "Hubly es un hub de herramientas de IA enfocadas — resumir, transcribir, esquematizar, escribir — conectadas para que todo el trabajo viva en un solo sitio.",
+    "Hubly es el hub editorial-first de IA para makers. Resume YouTube y podcasts, transcribe audio, genera apuntes, outlines, puntos clave y más — todo desde un único workspace.",
   "hub.kicker.label": "Qué incluye",
   "hub.kicker.body":
     "Cada herramienta usa el mismo sistema de diseño, el mismo plan y el mismo workspace. Eliges una y las demás están a un click.",
   "hub.cta.start": "Probar el resumidor de YouTube",
   "hub.cta.see_all": "Ver todas las herramientas",
   "hub.tools_label": "Las herramientas",
-  "hub.tools_count": "10 — y subiendo.",
+  "hub.tools_count": "Y subiendo.",
+
+  /* ----- /ai-tools landing ----- */
+  "tools_index.eyebrow": "Herramientas IA",
+  "tools_index.number": "T · 01",
+  "tools_index.title.a": "Todas las herramientas IA que necesitas.",
+  "tools_index.title.b": "Un solo flujo.",
+  "tools_index.subtitle":
+    "Hubly reúne herramientas de IA pensadas para makers, equipos y creadores — resume vídeos de YouTube largos, transcribe audio, destila PDFs, monta outlines, genera apuntes y entrega más en menos tiempo.",
+  "tools_index.cta.start": "Empieza por el resumidor de YouTube",
+  "tools_index.cta.pricing": "Ver precios",
+
+  "tools_index.section.label": "Explora el hub",
+  "tools_index.section.title": "Elige la herramienta que toca en cada momento.",
+
+  "tools_index.benefits.label": "Por qué un hub",
+  "tools_index.benefits.1.title": "Una suscripción, todas las herramientas",
+  "tools_index.benefits.1.body":
+    "Paga una sola vez al mes y desbloquea el hub entero. Cambia de herramienta sin malabares con pestañas, cuentas ni facturas.",
+  "tools_index.benefits.2.title": "Diseño editorial por defecto",
+  "tools_index.benefits.2.body":
+    "Cada output viene estructurado, citable y listo para pegar en un doc, una slide o un post. Sin parrafones crudos.",
+  "tools_index.benefits.3.title": "Multilingüe en cada herramienta",
+  "tools_index.benefits.3.body":
+    "Genera en el idioma original y traduce a una docena más — tu audiencia lee en el suyo.",
+
+  "tools_index.tool.cta": "Abrir la herramienta",
+  "tools_index.tool.coming_soon": "Apuntarme a la waitlist",
+  "tools_index.tool.section_eyebrow": "Herramienta",
+
+  "tools_index.cta_band.title.a": "Empieza en segundos.",
+  "tools_index.cta_band.title.b": "Sube de plan cuando quieras.",
+  "tools_index.cta_band.body":
+    "El plan Free incluye el mismo hub que Business — prueba todas las herramientas y decide después.",
+  "tools_index.cta_band.primary": "Probar gratis",
+  "tools_index.cta_band.secondary": "Ver planes",
 
   /* ----- Sidebar ----- */
   "sidebar.label": "Herramientas",
   "sidebar.expand": "Expandir",
   "sidebar.collapse": "Cerrar",
   "sidebar.coming_soon": "Próximamente",
+  "sidebar.dashboard": "Dashboard",
+  "sidebar.dashboard.tagline": "Inicio del hub, plan y actividad",
 
   /* ----- Badges de estado ----- */
   "tool.status.live": "Disponible",

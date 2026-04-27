@@ -104,7 +104,7 @@ export const secondary: Record<string, string> = {
   "anon.cta.signup": "Crear cuenta gratis",
 
   /* Modal de gestión de facturación (usuarios de pago) */
-  "billing.badge": "Gestionar facturación",
+  "billing.badge": "Gestionar plan",
   "billing.title.a": "Tu",
   "billing.title.b": "plan",
   "billing.body.renews": "Se renueva automáticamente el",

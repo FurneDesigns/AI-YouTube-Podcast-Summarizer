@@ -14,7 +14,7 @@ export const dashboard: Record<string, string> = {
   "dashboard.plan.scope.monthly": "Monthly",
   "dashboard.plan.free_desc": "Free tier · 2 hours of summarization total",
   "dashboard.plan.cta.upgrade": "Upgrade",
-  "dashboard.plan.cta.manage": "Manage billing",
+  "dashboard.plan.cta.manage": "Manage plan",
 
   "dashboard.stats.summaries": "Summaries",
   "dashboard.stats.summaries.hint": "Saved across your history",
@@ -29,6 +29,54 @@ export const dashboard: Record<string, string> = {
   "dashboard.stats.top_lang.hint.empty": "Run a summary to see it",
   "dashboard.stats.minutes": "Minutes saved",
   "dashboard.stats.account": "Account",
+
+  /* Meter labels (plan card) */
+  "meter.label.video": "Video & audio",
+  "meter.label.tokens": "Text generation",
+  "meter.label.images": "AI media",
+  "meter.unit.video": "h:mm:ss",
+  "meter.unit.tokens": "tokens",
+  "meter.unit.images": "images",
+  "meter.scope.total": "lifetime",
+  "meter.scope.monthly": "monthly",
+  "meter.left": "left",
+
+  /* Activity log (hub D·03) */
+  "dashboard.activity.label": "Activity",
+  "dashboard.activity.title.a": "Recent",
+  "dashboard.activity.title.b": "moves",
+  "dashboard.activity.action.summarized": "Summarized",
+  "dashboard.activity.empty":
+    "No activity yet. Pick a tool above to start.",
+
+  /* Per-context stat hints */
+  "dashboard.stats.hub.summaries.hint": "{thisMonth} this month",
+  "dashboard.stats.hub.words": "Words digested",
+  "dashboard.stats.hub.words.hint": "Pulled out of transcripts",
+  "dashboard.stats.hub.words.empty": "Once you summarize, it adds up fast",
+  "dashboard.stats.hub.languages": "Languages",
+  "dashboard.stats.hub.languages.hint": "Source languages you've handled",
+  "dashboard.stats.hub.languages.empty": "Multilingual from day one",
+  "dashboard.stats.hub.tools_used": "Tools used",
+  "dashboard.stats.hub.tools_used.hint": "Across your history",
+  "dashboard.stats.hub.tools_used.empty": "Try a tool to start",
+  "dashboard.stats.hub.member_since": "Member since",
+  "dashboard.stats.hub.member_since.hint": "Welcome to the hub",
+  "dashboard.stats.tool.usage_label": "Quota",
+  "dashboard.stats.tool.usage_hint": "On the {plan} plan",
+  "dashboard.stats.tool.status": "Status",
+  "dashboard.stats.tool.status.live": "Live now",
+  "dashboard.stats.tool.status.stub": "On the way",
+  "dashboard.stats.tool.section_eyebrow": "Tool",
+
+  /* Hub directory */
+  "dashboard.hub.eyebrow": "Tools",
+  "dashboard.hub.title.a": "Pick a tool to",
+  "dashboard.hub.title.b": "get going",
+  "dashboard.hub.subtitle":
+    "Every tool runs on the same plan. Switch any time — your work stays in one place.",
+  "dashboard.hub.section.label": "Your hub",
+  "dashboard.hub.open": "Open",
 
   "dashboard.start.eyebrow": "Start a summary",
   "dashboard.start.title.a": "Paste a",

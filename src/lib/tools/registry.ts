@@ -30,6 +30,11 @@ import {
 
 export type ToolStatus = "live" | "stub";
 
+/** Which usage meter the tool counts against. Drives the dashboard
+ *  plan card so it shows minutes for video tools, tokens for text,
+ *  images for media — instead of always hours. */
+export type ToolMeter = "videoMinutes" | "textTokens" | "mediaImages";
+
 export interface Tool {
   id: string;
   /** Path segment under /ai-tools. */
@@ -44,6 +49,8 @@ export interface Tool {
   /** Tailwind color class for accents (gradient stops, badge tints). */
   accent: string;
   status: ToolStatus;
+  /** Which plan-quota meter this tool consumes from. */
+  meter: ToolMeter;
 }
 
 export const TOOLS: Tool[] = [
@@ -56,6 +63,7 @@ export const TOOLS: Tool[] = [
     icon: Film,
     accent: "from-rose-400/40 via-orange-300/30 to-amber-200/30",
     status: "live",
+    meter: "videoMinutes",
   },
   {
     id: "text-summarizer",
@@ -66,6 +74,7 @@ export const TOOLS: Tool[] = [
     icon: FileText,
     accent: "from-sky-400/40 via-cyan-300/30 to-teal-200/30",
     status: "stub",
+    meter: "textTokens",
   },
   {
     id: "pdf-summarizer",
@@ -76,6 +85,7 @@ export const TOOLS: Tool[] = [
     icon: FileType2,
     accent: "from-fuchsia-400/40 via-pink-300/30 to-rose-200/30",
     status: "stub",
+    meter: "textTokens",
   },
   {
     id: "transcript-generator",
@@ -86,6 +96,7 @@ export const TOOLS: Tool[] = [
     icon: Captions,
     accent: "from-violet-400/40 via-purple-300/30 to-indigo-200/30",
     status: "stub",
+    meter: "videoMinutes",
   },
   {
     id: "ai-notes-generator",
@@ -96,6 +107,7 @@ export const TOOLS: Tool[] = [
     icon: StickyNote,
     accent: "from-yellow-400/40 via-amber-300/30 to-orange-200/30",
     status: "stub",
+    meter: "textTokens",
   },
   {
     id: "key-points-extractor",
@@ -106,6 +118,7 @@ export const TOOLS: Tool[] = [
     icon: ListChecks,
     accent: "from-emerald-400/40 via-green-300/30 to-lime-200/30",
     status: "stub",
+    meter: "textTokens",
   },
   {
     id: "content-outline-generator",
@@ -116,6 +129,7 @@ export const TOOLS: Tool[] = [
     icon: ListTree,
     accent: "from-blue-400/40 via-indigo-300/30 to-violet-200/30",
     status: "stub",
+    meter: "textTokens",
   },
   {
     id: "research-summary-tool",
@@ -126,6 +140,7 @@ export const TOOLS: Tool[] = [
     icon: BookOpenText,
     accent: "from-slate-300/40 via-zinc-200/30 to-stone-200/30",
     status: "stub",
+    meter: "textTokens",
   },
   {
     id: "ai-media-generator",
@@ -136,6 +151,7 @@ export const TOOLS: Tool[] = [
     icon: Wand2,
     accent: "from-pink-400/40 via-fuchsia-300/30 to-purple-200/30",
     status: "stub",
+    meter: "mediaImages",
   },
   {
     id: "ai-writing-assistant",
@@ -146,6 +162,7 @@ export const TOOLS: Tool[] = [
     icon: PenLine,
     accent: "from-teal-400/40 via-emerald-300/30 to-green-200/30",
     status: "stub",
+    meter: "textTokens",
   },
 ];
 

@@ -22,10 +22,8 @@ export function DashboardSidebar({ activeSlug }: { activeSlug: string }) {
 
   const onSelect = (slug: string) => {
     if (slug === activeSlug) return;
-    const sp = new URLSearchParams();
-    if (slug !== "youtube-video-summarizer") sp.set("tool", slug);
-    const qs = sp.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname);
+    // Always carry ?tool=X — bare /dashboard is the hub directory.
+    router.push(`${pathname}?tool=${slug}`);
   };
 
   return <ToolSidebar mode="select" activeSlug={activeSlug} onSelect={onSelect} />;

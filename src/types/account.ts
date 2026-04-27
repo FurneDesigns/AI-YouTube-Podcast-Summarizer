@@ -15,21 +15,65 @@ import type {
 
 export type PlanId = "free" | "starter" | "pro" | "business";
 
+/** Quotas exposed across the three meter types the hub tracks.
+ *  Each tool in `lib/tools/registry` declares which meter it uses. */
+export interface PlanQuotas {
+  /** Video / audio: seconds available per period. */
+  videoMinutes: number;
+  /** Text generation: tokens per period (across all text/AI tools). */
+  textTokens: number;
+  /** AI media generator: images per period. */
+  mediaImages: number;
+}
+
 export interface Plan {
   id: PlanId;
   name: string;
   monthlyEur: number;
-  /** Allowance in seconds. Free is total, paid plans are per month. */
+  /** Allowance in seconds (alias of `quotas.videoMinutes`). Kept for
+   *  backwards compatibility with code that pre-dates the multi-meter
+   *  model; new code should read from `quotas` directly. */
   allowanceSeconds: number;
   /** "total" (capped lifetime) or "monthly" (resets at billing period). */
   scope: "total" | "monthly";
+  /** Per-meter quotas — drives the multi-meter dashboard plan card
+   *  and the pricing comparison table. */
+  quotas: PlanQuotas;
 }
 
 export const PLANS: Record<PlanId, Plan> = {
-  free: { id: "free", name: "Free", monthlyEur: 0, allowanceSeconds: 2 * 3600, scope: "total" },
-  starter: { id: "starter", name: "Starter", monthlyEur: 9, allowanceSeconds: 10 * 3600, scope: "monthly" },
-  pro: { id: "pro", name: "Pro", monthlyEur: 19, allowanceSeconds: 30 * 3600, scope: "monthly" },
-  business: { id: "business", name: "Business", monthlyEur: 49, allowanceSeconds: 100 * 3600, scope: "monthly" },
+  free: {
+    id: "free",
+    name: "Free",
+    monthlyEur: 0,
+    allowanceSeconds: 2 * 3600,
+    scope: "total",
+    quotas: { videoMinutes: 2 * 3600, textTokens: 50_000, mediaImages: 10 },
+  },
+  starter: {
+    id: "starter",
+    name: "Starter",
+    monthlyEur: 9,
+    allowanceSeconds: 10 * 3600,
+    scope: "monthly",
+    quotas: { videoMinutes: 10 * 3600, textTokens: 500_000, mediaImages: 50 },
+  },
+  pro: {
+    id: "pro",
+    name: "Pro",
+    monthlyEur: 19,
+    allowanceSeconds: 30 * 3600,
+    scope: "monthly",
+    quotas: { videoMinutes: 30 * 3600, textTokens: 2_000_000, mediaImages: 200 },
+  },
+  business: {
+    id: "business",
+    name: "Business",
+    monthlyEur: 49,
+    allowanceSeconds: 100 * 3600,
+    scope: "monthly",
+    quotas: { videoMinutes: 100 * 3600, textTokens: 8_000_000, mediaImages: 800 },
+  },
 };
 
 export interface User {

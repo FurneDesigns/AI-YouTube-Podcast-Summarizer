@@ -22,7 +22,13 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight, ChevronUp, LayoutGrid, X } from "lucide-react";
+import {
+  ChevronRight,
+  ChevronUp,
+  Home,
+  LayoutGrid,
+  X,
+} from "lucide-react";
 import { LocaleLink as Link } from "@/components/i18n/locale-link";
 import { TOOLS } from "@/lib/tools/registry";
 import { useT } from "@/lib/i18n/provider";
@@ -36,8 +42,8 @@ interface Props {
   onSelect?: (slug: string) => void;
 }
 
-const COLLAPSED_WIDTH = 60;
-const EXPANDED_WIDTH = 296;
+const COLLAPSED_WIDTH = 52;
+const EXPANDED_WIDTH = 288;
 
 export function ToolSidebar({ mode = "link", activeSlug, onSelect }: Props) {
   const t = useT();
@@ -72,20 +78,23 @@ export function ToolSidebar({ mode = "link", activeSlug, onSelect }: Props) {
         animate={{ width: open ? EXPANDED_WIDTH : COLLAPSED_WIDTH }}
         transition={{ type: "spring", stiffness: 320, damping: 32, mass: 0.8 }}
         className={cn(
-          "fixed left-3 top-1/2 z-40 hidden -translate-y-1/2 overflow-hidden md:flex md:flex-col",
+          "fixed left-2 top-1/2 hidden -translate-y-1/2 overflow-hidden md:flex md:flex-col",
+          // Bump above the sticky nav (z-50) when expanded so the
+          // glass column overlaps it cleanly on small desktops.
+          open ? "z-[60]" : "z-40",
           "rounded-3xl border border-white/8 bg-[var(--ink-0)]/65 backdrop-blur-xl backdrop-saturate-150",
           "shadow-[0_20px_60px_-30px_rgba(0,0,0,0.7)]"
         )}
       >
         {/* Top toggle row */}
-        <div className="flex items-center gap-2 px-3 py-3">
+        <div className="flex items-center gap-2 px-2.5 py-2">
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? t("sidebar.collapse") : t("sidebar.expand")}
             aria-expanded={open}
             className={cn(
-              "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-foreground/65 transition-colors hover:bg-white/5 hover:text-foreground"
+              "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-foreground/65 transition-colors hover:bg-white/5 hover:text-foreground"
             )}
           >
             <motion.span
@@ -113,12 +122,87 @@ export function ToolSidebar({ mode = "link", activeSlug, onSelect }: Props) {
           </AnimatePresence>
         </div>
 
-        <div className="mx-3 h-px shrink-0 bg-white/8" />
+        <div className="mx-2.5 h-px shrink-0 bg-white/8" />
 
-        {/* Tool list — px-3 matches the top toggle row, so icon
+        {/* Tool list — px-2.5 matches the top toggle row, so icon
             centers stay locked at the same x position when the rail
-            grows from 60 → 296 px. */}
-        <ul className="flex flex-col gap-1 px-3 py-2">
+            grows from 52 → 288 px. */}
+        <ul className="flex flex-col gap-0.5 px-2.5 py-1.5">
+          {/* Dashboard / Hub entry — only useful in select mode AND
+              only when the rail is expanded. The collapsed rail keeps
+              its tool-only icon column; users come back to the hub by
+              opening the rail first (or via the nav). */}
+          {mode === "select" && open && (
+            <li>
+              <Link
+                href="/dashboard"
+                aria-label={t("sidebar.dashboard")}
+                title={open ? undefined : t("sidebar.dashboard")}
+                className="block"
+              >
+                <div
+                  className={cn(
+                    "group relative flex w-full items-center rounded-2xl border border-transparent py-1.5 px-0 transition-colors",
+                    open ? "gap-3" : "justify-start",
+                    open &&
+                      (activeSlug === "" || activeSlug === "__hub__"
+                        ? "border-[var(--acid)]/30 bg-[var(--acid)]/10"
+                        : "hover:border-white/10 hover:bg-white/[0.04]")
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-transparent transition-colors",
+                      "bg-white/[0.03] text-foreground/65 group-hover:text-foreground",
+                      !open && "group-hover:bg-white/[0.08] group-hover:border-white/15"
+                    )}
+                  >
+                    <Home className="h-4 w-4" />
+                  </span>
+                  <AnimatePresence initial={false}>
+                    {open && (
+                      <motion.div
+                        key="hub-text"
+                        initial={{ opacity: 0, x: -8 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -6 }}
+                        transition={{ duration: 0.22, delay: 0.04 }}
+                        className="min-w-0 flex-1"
+                      >
+                        <p className="truncate text-sm text-foreground">
+                          {t("sidebar.dashboard")}
+                        </p>
+                        <p className="truncate text-[11px] text-foreground/55">
+                          {t("sidebar.dashboard.tagline")}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                  <AnimatePresence initial={false}>
+                    {open && (
+                      <motion.span
+                        key="hub-chev"
+                        initial={{ opacity: 0, x: -4 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -4 }}
+                        className="shrink-0 text-foreground/30 group-hover:text-foreground/55 group-hover:translate-x-0.5 transition-all"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </Link>
+            </li>
+          )}
+          {/* Divider between Dashboard entry and the tools. Same
+              visibility rule: only when expanded in select mode. */}
+          {mode === "select" && open && (
+            <li
+              aria-hidden
+              className="my-1 mx-1 h-px shrink-0 bg-white/8"
+            />
+          )}
           {TOOLS.map((tool, index) => {
             const Icon = tool.icon;
             const isActive = activeSlug === tool.slug;
@@ -139,7 +223,7 @@ export function ToolSidebar({ mode = "link", activeSlug, onSelect }: Props) {
               >
                 <span
                   className={cn(
-                    "relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-transparent transition-colors",
+                    "relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-transparent transition-colors",
                     isActive
                       ? "bg-[var(--acid)]/20 text-foreground"
                       : "bg-white/[0.03] text-foreground/65 group-hover:text-foreground",
@@ -356,6 +440,39 @@ export function ToolSidebar({ mode = "link", activeSlug, onSelect }: Props) {
             </div>
             <div className="mx-5 h-px bg-white/8" />
             <ul className="flex-1 overflow-y-auto p-3">
+                {/* Dashboard / Hub entry — only inside the dashboard's
+                    embedded sidebar (mode="select"). Links to plain
+                    /dashboard so the user can pop back to the hub. */}
+                {mode === "select" && (
+                  <>
+                    <li>
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setMobileSheet(false)}
+                        className="block"
+                      >
+                        <div className="group flex items-center gap-3 rounded-2xl border border-transparent px-2.5 py-2 transition-colors hover:border-white/10 hover:bg-white/[0.04]">
+                          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] text-foreground/65">
+                            <Home className="h-4 w-4" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm text-foreground">
+                              {t("sidebar.dashboard")}
+                            </p>
+                            <p className="truncate text-xs text-foreground/55">
+                              {t("sidebar.dashboard.tagline")}
+                            </p>
+                          </div>
+                          <ChevronRight className="h-4 w-4 text-foreground/35" />
+                        </div>
+                      </Link>
+                    </li>
+                    <li
+                      aria-hidden
+                      className="my-2 mx-3 h-px shrink-0 bg-white/8"
+                    />
+                  </>
+                )}
                 {TOOLS.map((tool) => {
                   const Icon = tool.icon;
                   const isActive = activeSlug === tool.slug;

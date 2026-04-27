@@ -39,9 +39,10 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UsageBar } from "./usage-bar";
+import { MeterBar } from "./meter-bar";
 import { useT } from "@/lib/i18n/provider";
 import { cn, formatDuration } from "@/lib/utils";
-import type { PlanId } from "@/types/account";
+import { PLANS, type PlanId } from "@/types/account";
 
 type Mode = "rate-limit" | "manage";
 
@@ -330,7 +331,11 @@ export function UpgradeModal({
             )}
 
             {usage && (
-              <div className="mt-5">
+              <div className="mt-5 space-y-3">
+                {/* Video meter — always shown when there's video usage
+                    data. In rate-limit it hosts the projected total
+                    + overage hint. In manage mode it sits alongside
+                    the token / image meters below. */}
                 <UsageBar
                   usedSeconds={displayedUsedSeconds}
                   allowanceSeconds={usage.allowanceSeconds}
@@ -339,7 +344,7 @@ export function UpgradeModal({
                   animate={false}
                 />
                 {!isManage && requested > 0 && (
-                  <p className="mt-3 text-sm text-foreground/65">
+                  <p className="text-sm text-foreground/65">
                     {t("upgrade.over.prefix")}{" "}
                     <strong className="text-foreground">
                       {formatDuration(requested)}
@@ -359,6 +364,33 @@ export function UpgradeModal({
                       </>
                     )}
                   </p>
+                )}
+
+                {/* Manage mode → show every meter so the user gets
+                    the full plan utilization picture. Token / image
+                    usage is 0 today (those tools are stubs) but the
+                    bars already render the plan's allowance. */}
+                {isManage && PLANS[usage.plan as PlanId] && (
+                  <>
+                    <MeterBar
+                      kind="textTokens"
+                      used={0}
+                      allowance={
+                        PLANS[usage.plan as PlanId].quotas.textTokens
+                      }
+                      scope={PLANS[usage.plan as PlanId].scope}
+                      compact
+                    />
+                    <MeterBar
+                      kind="mediaImages"
+                      used={0}
+                      allowance={
+                        PLANS[usage.plan as PlanId].quotas.mediaImages
+                      }
+                      scope={PLANS[usage.plan as PlanId].scope}
+                      compact
+                    />
+                  </>
                 )}
               </div>
             )}

@@ -6,6 +6,7 @@ export const common: Record<string, string> = {
   "brand.tagline": "Resumidor de YouTube y Podcasts con IA",
 
   "nav.product": "Producto",
+  "nav.tools": "Herramientas",
   "nav.pricing": "Precios",
   "nav.docs": "Documentación",
   "nav.signin": "Iniciar sesión",

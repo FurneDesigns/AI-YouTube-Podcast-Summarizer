@@ -15,7 +15,6 @@
 
 import { useEffect, useState } from "react";
 import { LocaleLink as Link } from "@/components/i18n/locale-link";
-import { BrainCircuit } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AccountMenu } from "@/components/account/account-menu";
 import { LanguageSelector } from "@/components/landing/language-selector";
@@ -50,11 +49,7 @@ export function Nav({ account }: NavProps = {}) {
           )}
         >
           <Link href="/" className="flex items-center gap-2 pr-2 tracking-tight">
-            <span className="relative inline-flex h-7 w-7 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--brand-1),var(--brand-3))] text-white">
-              <BrainCircuit className="h-3.5 w-3.5" />
-              <span className="absolute -inset-1 -z-10 rounded-full bg-[var(--acid)] opacity-30 blur-md" />
-            </span>
-            <span className="display text-[20px] italic leading-none">
+            <span className="display text-[22px] italic leading-none">
               {t("brand.name")}
             </span>
             <span className="ml-1 hidden font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40 md:inline">
@@ -63,8 +58,8 @@ export function Nav({ account }: NavProps = {}) {
           </Link>
 
           <nav className="ml-auto hidden items-center gap-0.5 font-mono text-[12px] uppercase tracking-[0.16em] md:flex">
-            <Link href="/product" className="rounded-full px-3 py-1.5 text-foreground/60 hover:text-foreground hover:bg-white/5">
-              {t("nav.product")}
+            <Link href="/ai-tools" className="rounded-full px-3 py-1.5 text-foreground/60 hover:text-foreground hover:bg-white/5">
+              {t("nav.tools")}
             </Link>
             <span className="text-foreground/20">/</span>
             <Link href="/pricing" className="rounded-full px-3 py-1.5 text-foreground/60 hover:text-foreground hover:bg-white/5">

@@ -5,24 +5,61 @@ export const tools: Record<string, string> = {
   /* ----- Hub home ----- */
   "hub.eyebrow": "AI Tools",
   "hub.number": "T · 00",
-  "hub.title.a": "Ten tools.",
-  "hub.title.b": "One workspace.",
+  "hub.title.a": "Every AI tool.",
+  "hub.title.b": "One hub.",
   "hub.title.c": "Zero friction.",
   "hub.subtitle":
-    "Hubly is a hub of focused AI tools — summarize, transcribe, outline, write — wired together so your work stays in one place.",
+    "Hubly is the editorial-first AI hub for makers. Summarize YouTube and podcasts, transcribe audio, generate notes, outlines, key points and more — all from a single workspace.",
   "hub.kicker.label": "What's inside",
   "hub.kicker.body":
-    "Each tool ships with the same editorial design system, the same plan, the same workspace. Pick one and the others are a click away.",
-  "hub.cta.start": "Try YouTube summarizer",
+    "Every tool ships with the same editorial design system, the same plan, the same workspace. Pick one and the rest are a click away.",
+  "hub.cta.start": "Try the YouTube summarizer",
   "hub.cta.see_all": "Browse all tools",
   "hub.tools_label": "The tools",
-  "hub.tools_count": "10 — and growing.",
+  "hub.tools_count": "And growing.",
+
+  /* ----- /ai-tools landing ----- */
+  "tools_index.eyebrow": "AI Tools",
+  "tools_index.number": "T · 01",
+  "tools_index.title.a": "Every AI tool you need.",
+  "tools_index.title.b": "One workflow.",
+  "tools_index.subtitle":
+    "Hubly bundles purpose-built AI tools for makers, teams and creators — summarize long YouTube videos, transcribe audio, distill PDFs, draft outlines, generate notes and ship more in less time.",
+  "tools_index.cta.start": "Start with the YouTube summarizer",
+  "tools_index.cta.pricing": "See pricing",
+
+  "tools_index.section.label": "Browse the hub",
+  "tools_index.section.title": "Pick the tool that fits the moment.",
+
+  "tools_index.benefits.label": "Why a hub",
+  "tools_index.benefits.1.title": "One subscription, every tool",
+  "tools_index.benefits.1.body":
+    "Pay once a month, unlock the full hub. Switch between tools without juggling tabs, accounts or invoices.",
+  "tools_index.benefits.2.title": "Editorial-first by design",
+  "tools_index.benefits.2.body":
+    "Every output is structured, citable and ready to drop into a doc, deck or post. No raw walls of text.",
+  "tools_index.benefits.3.title": "Multilingual in every tool",
+  "tools_index.benefits.3.body":
+    "Generate in the source language and translate to a dozen more — your audience reads in theirs.",
+
+  "tools_index.tool.cta": "Open the tool",
+  "tools_index.tool.coming_soon": "Join the waitlist",
+  "tools_index.tool.section_eyebrow": "Tool",
+
+  "tools_index.cta_band.title.a": "Start in seconds.",
+  "tools_index.cta_band.title.b": "Upgrade when you're ready.",
+  "tools_index.cta_band.body":
+    "The Free tier ships with the same hub as Business — try every tool, decide later.",
+  "tools_index.cta_band.primary": "Try free",
+  "tools_index.cta_band.secondary": "See plans",
 
   /* ----- Sidebar ----- */
   "sidebar.label": "Tools",
   "sidebar.expand": "Expand",
   "sidebar.collapse": "Collapse",
   "sidebar.coming_soon": "Coming soon",
+  "sidebar.dashboard": "Dashboard",
+  "sidebar.dashboard.tagline": "Hub home, plan and activity",
 
   /* ----- Status badges ----- */
   "tool.status.live": "Live",

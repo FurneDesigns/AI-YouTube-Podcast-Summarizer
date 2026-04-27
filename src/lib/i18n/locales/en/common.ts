@@ -12,6 +12,7 @@ export const common: Record<string, string> = {
 
   /* Nav */
   "nav.product": "Product",
+  "nav.tools": "AI Tools",
   "nav.pricing": "Pricing",
   "nav.docs": "Docs",
   "nav.signin": "Sign in",

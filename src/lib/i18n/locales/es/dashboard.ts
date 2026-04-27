@@ -15,7 +15,7 @@ export const dashboard: Record<string, string> = {
   "dashboard.plan.free_desc":
     "Plan gratuito · 2 horas de resúmenes en total",
   "dashboard.plan.cta.upgrade": "Mejorar",
-  "dashboard.plan.cta.manage": "Gestionar facturación",
+  "dashboard.plan.cta.manage": "Gestionar plan",
 
   "dashboard.stats.summaries": "Resúmenes",
   "dashboard.stats.summaries.hint": "Guardados en tu historial",
@@ -30,6 +30,54 @@ export const dashboard: Record<string, string> = {
   "dashboard.stats.top_lang.hint.empty": "Resume un vídeo para verlo",
   "dashboard.stats.minutes": "Minutos ahorrados",
   "dashboard.stats.account": "Cuenta",
+
+  /* Etiquetas de medidores (plan card) */
+  "meter.label.video": "Vídeo y audio",
+  "meter.label.tokens": "Generación de texto",
+  "meter.label.images": "Media IA",
+  "meter.unit.video": "h:mm:ss",
+  "meter.unit.tokens": "tokens",
+  "meter.unit.images": "imágenes",
+  "meter.scope.total": "vitalicio",
+  "meter.scope.monthly": "mensual",
+  "meter.left": "restantes",
+
+  /* Activity log (hub D·03) */
+  "dashboard.activity.label": "Actividad",
+  "dashboard.activity.title.a": "Movimientos",
+  "dashboard.activity.title.b": "recientes",
+  "dashboard.activity.action.summarized": "Resumido",
+  "dashboard.activity.empty":
+    "Aún no hay actividad. Elige una herramienta arriba para empezar.",
+
+  /* Stats por contexto */
+  "dashboard.stats.hub.summaries.hint": "{thisMonth} este mes",
+  "dashboard.stats.hub.words": "Palabras digeridas",
+  "dashboard.stats.hub.words.hint": "Sacadas de los transcripts",
+  "dashboard.stats.hub.words.empty": "Cuando empieces, suben rápido",
+  "dashboard.stats.hub.languages": "Idiomas",
+  "dashboard.stats.hub.languages.hint": "Idiomas que has procesado",
+  "dashboard.stats.hub.languages.empty": "Multilingüe desde el día uno",
+  "dashboard.stats.hub.tools_used": "Herramientas usadas",
+  "dashboard.stats.hub.tools_used.hint": "En tu historial",
+  "dashboard.stats.hub.tools_used.empty": "Prueba una herramienta",
+  "dashboard.stats.hub.member_since": "Miembro desde",
+  "dashboard.stats.hub.member_since.hint": "Bienvenido al hub",
+  "dashboard.stats.tool.usage_label": "Cuota",
+  "dashboard.stats.tool.usage_hint": "En el plan {plan}",
+  "dashboard.stats.tool.status": "Estado",
+  "dashboard.stats.tool.status.live": "Disponible",
+  "dashboard.stats.tool.status.stub": "En camino",
+  "dashboard.stats.tool.section_eyebrow": "Herramienta",
+
+  /* Directorio del hub */
+  "dashboard.hub.eyebrow": "Herramientas",
+  "dashboard.hub.title.a": "Elige una herramienta",
+  "dashboard.hub.title.b": "y empieza",
+  "dashboard.hub.subtitle":
+    "Todas las herramientas corren con el mismo plan. Cambia cuando quieras — tu trabajo vive en un mismo sitio.",
+  "dashboard.hub.section.label": "Tu hub",
+  "dashboard.hub.open": "Abrir",
 
   "dashboard.start.eyebrow": "Empezar un resumen",
   "dashboard.start.title.a": "Pega una URL de",

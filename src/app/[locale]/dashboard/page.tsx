@@ -29,7 +29,10 @@ import { SummarizerSection } from "@/components/landing/summarizer-section";
 import { StartAttention } from "@/components/account/start-attention";
 import { SummariesSection } from "@/components/dashboard/summaries-section";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
+import { DashboardToolsDirectory } from "@/components/dashboard/tools-directory";
+import { ActivityLog } from "@/components/dashboard/activity-log";
 import { ToolStubBody } from "@/components/hub/tool-stub-page";
+import { MeterBar } from "@/components/account/meter-bar";
 import { listProjects } from "@/lib/db/store";
 import { getSubscription, listSummaries } from "@/lib/db/store";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -37,6 +40,14 @@ import { getUsageSnapshot } from "@/lib/auth/usage";
 import { syncFromStripe, getBillingStatus } from "@/lib/stripe/sync";
 import { getServerT } from "@/lib/i18n/server";
 import { formatDuration, wordCount as countWords } from "@/lib/utils";
+
+/** Compact token formatter (`50,000` → `50k`, `2,000,000` → `2M`). */
+function formatTokensShort(value: number): string {
+  if (value >= 1_000_000)
+    return `${(value / 1_000_000).toFixed(value % 1_000_000 === 0 ? 0 : 1)}M`;
+  if (value >= 1_000) return `${Math.round(value / 1_000)}k`;
+  return String(value);
+}
 import { PLANS, type PlanId } from "@/types/account";
 import { getToolBySlug } from "@/lib/tools/registry";
 
@@ -132,18 +143,51 @@ export default async function DashboardPage({ searchParams }: PageProps) {
   const topLang =
     [...langCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 
-  // Tool routing: ?tool={slug} swaps the D·02-onwards surface to that
-  // tool. Default = the live YouTube summarizer. Unknown slugs fall
-  // back too, so deeplinks never error.
+  /* Summaries created in the last 30 days — used as the "this month"
+   * hint on the hub stats card. Snapshot once per server-render
+   * (this is an async server component, not a client effect). */
+  const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+  // eslint-disable-next-line react-hooks/purity
+  const renderTime = Date.now();
+  const summariesThisMonth = summaries.filter(
+    (s) => renderTime - s.createdAt < MONTH_MS
+  ).length;
+
+  /* Total words digested across every transcript Hubly ever produced
+   * for this user. Approximated as transcript-length / 5 (avg word
+   * length) so we don't pay an O(n) split for thousands of rows. */
+  const totalWords = summaries.reduce(
+    (acc, s) => acc + Math.max(0, Math.round((s.transcript?.length ?? 0) / 5)),
+    0
+  );
+
+  /** Compact word formatter — `12,300` → `12.3k`, `1,200,000` → `1.2M`. */
+  const formatWordsShort = (n: number): string => {
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+    if (n >= 1_000) return `${(n / 1_000).toFixed(n >= 10_000 ? 0 : 1)}k`;
+    return String(n);
+  };
+
+  const distinctLangs = langCounts.size;
+  const topTwoLangs = [...langCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([code]) => code.toUpperCase())
+    .join(" · ");
+
+  // Tool routing: ?tool={slug} scopes the dashboard to that tool.
+  // No tool param ⇒ "hub" mode: a directory of every tool plus all
+  // three meters in the plan card. Unknown slugs collapse to hub too
+  // so deeplinks never error.
   const toolParam = typeof sp.tool === "string" ? sp.tool : undefined;
-  const activeTool =
-    (toolParam && getToolBySlug(toolParam)?.slug) ?? "youtube-video-summarizer";
+  const activeToolMeta = toolParam ? getToolBySlug(toolParam) ?? null : null;
+  const activeTool = activeToolMeta?.slug ?? null;
+  const isHub = activeTool === null;
   const isYoutube = activeTool === "youtube-video-summarizer";
-  const activeToolMeta = getToolBySlug(activeTool);
 
   return (
     <PageShell sidebar={false}>
-      <DashboardSidebar activeSlug={activeTool} />
+      <DashboardSidebar activeSlug={activeTool ?? ""} />
       <WelcomeModal name={user.name} email={user.email} />
       <VerifiedModal name={user.name} />
       <section className="px-4 pt-6">
@@ -168,13 +212,19 @@ export default async function DashboardPage({ searchParams }: PageProps) {
                 {t("dashboard.subtitle")}
               </p>
             </div>
-            <a href="#start">
-              <Button variant="acid" size="md">
-                <Sparkles className="h-4 w-4" />
-                {t("dashboard.cta.new")}
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </a>
+            {/* "New X" CTA — only meaningful on a live tool. Hidden
+                on the hub home and on stub tools (nowhere to scroll
+                to). YouTube uses the existing "New summary" key;
+                future live tools can declare their own action key. */}
+            {isYoutube && (
+              <a href="#start">
+                <Button variant="acid" size="md">
+                  <Sparkles className="h-4 w-4" />
+                  {t("dashboard.cta.new")}
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </a>
+            )}
           </div>
         </div>
       </section>
@@ -205,9 +255,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
                 <p className="mt-2 text-sm text-foreground/65">
                   {snapshot.plan.id === "free"
                     ? t("dashboard.plan.free_desc")
-                    : `€${snapshot.plan.monthlyEur} / ${t("pricing.toggle.monthly").toLowerCase()} · ${formatDuration(
-                        snapshot.plan.allowanceSeconds
-                      )}`}
+                    : `€${snapshot.plan.monthlyEur} / ${t("pricing.toggle.monthly").toLowerCase()}`}
                 </p>
               </div>
               {isPaying ? (
@@ -227,62 +275,198 @@ export default async function DashboardPage({ searchParams }: PageProps) {
                 </Link>
               )}
             </div>
-            <div className="mt-6">
-              <UsageBar
-                usedSeconds={snapshot.usedSeconds}
-                allowanceSeconds={snapshot.plan.allowanceSeconds}
-                scope={snapshot.plan.scope}
-                compact
-                prevAllowanceSeconds={
-                  prevPlanId &&
-                  PLANS[prevPlanId].allowanceSeconds !==
-                    snapshot.plan.allowanceSeconds
-                    ? PLANS[prevPlanId].allowanceSeconds
-                    : undefined
-                }
-              />
+            <div className="mt-6 space-y-3">
+              {/*
+                Plan card meters — adaptive to the active tool:
+                  - Hub (no tool):       show all three meters stacked
+                  - Video tool (live):   <UsageBar> with live tick
+                  - Text/Media tool:     scoped <MeterBar> only
+                Token/image usage is 0 today (those tools are stubs)
+                but the bars already render the plan's allowance.
+              */}
+              {(isHub || activeToolMeta?.meter === "videoMinutes") && (
+                <UsageBar
+                  usedSeconds={snapshot.usedSeconds}
+                  allowanceSeconds={snapshot.plan.quotas.videoMinutes}
+                  scope={snapshot.plan.scope}
+                  compact
+                  prevAllowanceSeconds={
+                    prevPlanId &&
+                    PLANS[prevPlanId].quotas.videoMinutes !==
+                      snapshot.plan.quotas.videoMinutes
+                      ? PLANS[prevPlanId].quotas.videoMinutes
+                      : undefined
+                  }
+                />
+              )}
+              {(isHub || activeToolMeta?.meter === "textTokens") && (
+                <MeterBar
+                  kind="textTokens"
+                  used={0}
+                  allowance={snapshot.plan.quotas.textTokens}
+                  scope={snapshot.plan.scope}
+                  compact
+                />
+              )}
+              {(isHub || activeToolMeta?.meter === "mediaImages") && (
+                <MeterBar
+                  kind="mediaImages"
+                  used={0}
+                  allowance={snapshot.plan.quotas.mediaImages}
+                  scope={snapshot.plan.scope}
+                  compact
+                />
+              )}
             </div>
           </div>
 
-          {/* Stats — 2x2 grid that scales to 4 columns at lg+. */}
+          {/* Stats — 2x2 grid. Content adapts to context:
+                - Hub:           cross-tool aggregate (summaries, time
+                                 saved, tools used, member since)
+                - YouTube:       per-tool stats (current YT-specific set)
+                - Stub tools:    quota + status + waitlist context
+              The list builds inline so each branch only renders what
+              actually has data, avoiding misleading zeros. */}
           <ul className="grid grid-cols-2 overflow-hidden rounded-3xl border border-white/8 bg-white/[0.02] lg:grid-cols-2">
-            {[
-              {
-                label: t("dashboard.stats.summaries"),
-                value: String(summaries.length),
-                hint:
-                  summaries.length > 0
-                    ? t("dashboard.stats.summaries.hint")
-                    : t("dashboard.stats.summaries.hint.empty"),
-              },
-              {
-                label: t("dashboard.stats.video_processed"),
-                value:
-                  totalSeconds > 0 ? formatDuration(totalSeconds) : "0:00",
-                hint:
-                  summaries.length > 0
-                    ? `${Math.round(totalSeconds / 60)} ${t(
-                        "dashboard.stats.minutes_short"
-                      )}`
-                    : t("dashboard.stats.video_processed.hint.empty"),
-              },
-              {
-                label: t("dashboard.stats.time_saved"),
-                value:
-                  savedSeconds > 0 ? formatDuration(savedSeconds) : "0:00",
-                hint:
-                  savedSeconds > 0
-                    ? t("dashboard.stats.time_saved.hint")
-                    : t("dashboard.stats.time_saved.hint.empty"),
-              },
-              {
-                label: t("dashboard.stats.top_lang"),
-                value: topLang ? topLang.toUpperCase() : "—",
-                hint: topLang
-                  ? t(`summary.translate.lang.${topLang}`)
-                  : t("dashboard.stats.top_lang.hint.empty"),
-              },
-            ].map((stat, i) => (
+            {(isHub
+              ? [
+                  {
+                    label: t("dashboard.stats.summaries"),
+                    value: String(summaries.length),
+                    hint:
+                      summaries.length > 0
+                        ? t("dashboard.stats.hub.summaries.hint").replace(
+                            "{thisMonth}",
+                            String(summariesThisMonth)
+                          )
+                        : t("dashboard.stats.summaries.hint.empty"),
+                  },
+                  {
+                    label: t("dashboard.stats.time_saved"),
+                    value:
+                      savedSeconds > 0 ? formatDuration(savedSeconds) : "0:00",
+                    hint:
+                      savedSeconds > 0
+                        ? t("dashboard.stats.time_saved.hint")
+                        : t("dashboard.stats.time_saved.hint.empty"),
+                  },
+                  {
+                    label: t("dashboard.stats.hub.words"),
+                    value:
+                      totalWords > 0 ? formatWordsShort(totalWords) : "0",
+                    hint:
+                      totalWords > 0
+                        ? t("dashboard.stats.hub.words.hint")
+                        : t("dashboard.stats.hub.words.empty"),
+                  },
+                  {
+                    label: t("dashboard.stats.hub.languages"),
+                    value:
+                      distinctLangs > 0 ? String(distinctLangs) : "—",
+                    hint:
+                      distinctLangs > 0
+                        ? topTwoLangs
+                        : t("dashboard.stats.hub.languages.empty"),
+                  },
+                ]
+              : isYoutube
+                ? [
+                    {
+                      label: t("dashboard.stats.summaries"),
+                      value: String(summaries.length),
+                      hint:
+                        summaries.length > 0
+                          ? t("dashboard.stats.summaries.hint")
+                          : t("dashboard.stats.summaries.hint.empty"),
+                    },
+                    {
+                      label: t("dashboard.stats.video_processed"),
+                      value:
+                        totalSeconds > 0
+                          ? formatDuration(totalSeconds)
+                          : "0:00",
+                      hint:
+                        summaries.length > 0
+                          ? `${Math.round(totalSeconds / 60)} ${t(
+                              "dashboard.stats.minutes_short"
+                            )}`
+                          : t("dashboard.stats.video_processed.hint.empty"),
+                    },
+                    {
+                      label: t("dashboard.stats.time_saved"),
+                      value:
+                        savedSeconds > 0
+                          ? formatDuration(savedSeconds)
+                          : "0:00",
+                      hint:
+                        savedSeconds > 0
+                          ? t("dashboard.stats.time_saved.hint")
+                          : t("dashboard.stats.time_saved.hint.empty"),
+                    },
+                    {
+                      label: t("dashboard.stats.top_lang"),
+                      value: topLang ? topLang.toUpperCase() : "—",
+                      hint: topLang
+                        ? t(`summary.translate.lang.${topLang}`)
+                        : t("dashboard.stats.top_lang.hint.empty"),
+                    },
+                  ]
+                : /* Stub tools — no usage data yet, so we surface the
+                     quota + status + plan + tool category so the row
+                     still feels informative. */
+                  (() => {
+                    const meter = activeToolMeta?.meter ?? "textTokens";
+                    const quotaLabel =
+                      meter === "videoMinutes"
+                        ? t("meter.label.video")
+                        : meter === "textTokens"
+                          ? t("meter.label.tokens")
+                          : t("meter.label.images");
+                    const quotaValue =
+                      meter === "videoMinutes"
+                        ? formatDuration(snapshot.plan.quotas.videoMinutes)
+                        : meter === "textTokens"
+                          ? formatTokensShort(
+                              snapshot.plan.quotas.textTokens
+                            )
+                          : String(snapshot.plan.quotas.mediaImages);
+                    return [
+                      {
+                        label: t("dashboard.stats.tool.usage_label"),
+                        value: quotaValue,
+                        hint: t(
+                          "dashboard.stats.tool.usage_hint"
+                        ).replace("{plan}", snapshot.plan.name),
+                      },
+                      {
+                        label: quotaLabel,
+                        value:
+                          snapshot.plan.scope === "monthly"
+                            ? t("meter.scope.monthly")
+                            : t("meter.scope.total"),
+                        hint: `€${snapshot.plan.monthlyEur}/${t(
+                          "pricing.toggle.monthly"
+                        ).toLowerCase()}`,
+                      },
+                      {
+                        label: t("dashboard.stats.tool.status"),
+                        value:
+                          activeToolMeta?.status === "live"
+                            ? t("dashboard.stats.tool.status.live")
+                            : t("dashboard.stats.tool.status.stub"),
+                        hint: t(activeToolMeta?.taglineKey ?? ""),
+                      },
+                      {
+                        label: t("dashboard.stats.summaries"),
+                        value: String(summaries.length),
+                        hint:
+                          summaries.length > 0
+                            ? t("dashboard.stats.summaries.hint")
+                            : t("dashboard.stats.summaries.hint.empty"),
+                      },
+                    ];
+                  })()
+            ).map((stat, i) => (
               <li
                 key={stat.label}
                 className={
@@ -306,8 +490,53 @@ export default async function DashboardPage({ searchParams }: PageProps) {
         </div>
       </section>
 
-      {/* D · 02 onwards — tool-specific surface. */}
-      {isYoutube ? (
+      {/* D · 02 onwards — adaptive surface. */}
+      {isHub ? (
+        <>
+          <section className="px-4 pb-2">
+            <div className="mx-auto max-w-6xl">
+              <div className="flex items-baseline gap-3">
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
+                  D · 02 — {t("dashboard.hub.eyebrow")}
+                </span>
+                <span className="h-px flex-1 bg-white/8" />
+              </div>
+              <h2 className="mt-5 text-2xl tracking-tight md:text-3xl">
+                {t("dashboard.hub.title.a")}{" "}
+                <span className="display italic text-foreground/95">
+                  {t("dashboard.hub.title.b")}
+                </span>
+                .
+              </h2>
+              <p className="mt-3 max-w-2xl text-foreground/65">
+                {t("dashboard.hub.subtitle")}
+              </p>
+            </div>
+          </section>
+          <DashboardToolsDirectory />
+
+          {/* Hub D · 03 — minimal activity log instead of the full
+              summaries cards (which only really fit per-tool). */}
+          <section className="px-4 pb-24">
+            <div className="mx-auto max-w-6xl">
+              <div className="flex items-baseline gap-3">
+                <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
+                  D · 03 — {t("dashboard.activity.label")}
+                </span>
+                <span className="h-px flex-1 bg-white/8" />
+              </div>
+              <h2 className="mt-5 text-3xl tracking-tight md:text-4xl">
+                {t("dashboard.activity.title.a")}{" "}
+                <span className="display italic text-foreground/95">
+                  {t("dashboard.activity.title.b")}
+                </span>
+                .
+              </h2>
+              <ActivityLog summaries={summaries} />
+            </div>
+          </section>
+        </>
+      ) : isYoutube ? (
         <>
           {/* Inline summarizer — keeps the user inside the dashboard */}
           <section id="start" className="px-4 pb-10 scroll-mt-24">

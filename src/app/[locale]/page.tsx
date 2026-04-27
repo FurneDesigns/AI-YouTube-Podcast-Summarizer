@@ -24,12 +24,13 @@ import { CtaBanner } from "@/components/landing/cta-banner";
 import { Footer } from "@/components/landing/footer";
 import { ToolGrid } from "@/components/hub/tool-grid";
 import { SIDEBAR_OFFSET_CLASS } from "@/components/page/shell";
+import { TOOLS } from "@/lib/tools/registry";
 import { getServerT } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
-  title: "Hubly · 10 AI tools, one workspace",
+  title: "Hubly · The AI tool hub for makers",
   description:
-    "A focused hub of AI tools — summarize YouTube, podcasts, PDFs and text; generate notes, outlines, transcripts and more.",
+    "Hubly is the editorial-first AI hub. Summarize YouTube and podcasts, transcribe audio, generate notes, outlines, key points, research summaries and more — all from a single workspace.",
   alternates: {
     canonical: "/en",
     languages: { en: "/en", es: "/es" },
@@ -96,7 +97,7 @@ export default async function HubHomePage() {
             </div>
             <ul className="grid grid-cols-2 overflow-hidden rounded-3xl border border-white/8 bg-white/[0.02]">
               {[
-                ["10", t("hub.tools_label").toLowerCase()],
+                [String(TOOLS.length), t("hub.tools_label").toLowerCase()],
                 ["1", "workspace"],
                 ["∞", "ideas"],
                 ["0", "friction"],

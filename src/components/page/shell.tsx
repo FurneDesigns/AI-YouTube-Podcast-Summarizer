@@ -35,7 +35,7 @@ interface PageShellProps {
  *  pages that build their own outer layout (home, tool landings) can
  *  apply the exact same gutters without re-deriving them. */
 export const SIDEBAR_OFFSET_CLASS =
-  "md:pl-[88px] lg:pl-[104px] pb-24 md:pb-0";
+  "md:pl-[76px] lg:pl-[92px] pb-24 md:pb-0";
 
 export function PageShell({
   children,

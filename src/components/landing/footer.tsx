@@ -11,7 +11,6 @@
 "use client";
 
 import { LocaleLink as Link } from "@/components/i18n/locale-link";
-import { BrainCircuit } from "lucide-react";
 import { useT } from "@/lib/i18n/provider";
 
 export function Footer() {
@@ -21,11 +20,8 @@ export function Footer() {
       <div className="mx-auto max-w-6xl">
         <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr_1fr]">
           <div>
-            <Link href="/" className="inline-flex items-center gap-2">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--brand-1),var(--brand-3))] text-white">
-                <BrainCircuit className="h-3.5 w-3.5" />
-              </span>
-              <span className="display text-[22px] italic leading-none">
+            <Link href="/" className="inline-flex items-center">
+              <span className="display text-[26px] italic leading-none">
                 {t("brand.name")}
               </span>
             </Link>
@@ -37,7 +33,7 @@ export function Footer() {
           <FooterCol
             label={t("footer.col.product")}
             links={[
-              { href: "/product", label: t("nav.product") },
+              { href: "/ai-tools", label: t("nav.tools") },
               { href: "/pricing", label: t("nav.pricing") },
               { href: "/docs", label: t("nav.docs") },
             ]}

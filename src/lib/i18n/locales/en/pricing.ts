@@ -48,13 +48,38 @@ export const pricing: Record<string, string> = {
   "pricing.faq.aside.lead": "Anything else? We’re happy to help.",
   "pricing.faq.aside.cta": "Talk to our team",
 
+  /* All-tools banner above the tier grid */
+  "pricing.all_tools.badge": "All tools, every plan",
+  "pricing.all_tools.body":
+    "Every tier ships with the full hub. What changes between plans is the volume — minutes for video tools, tokens for text tools, images for the media generator.",
+
+  /* Tier card meters */
+  "pricing.feature.all_tools": "Every AI tool included",
+  "pricing.meter.video": "Video & audio",
+  "pricing.meter.text": "Text generation",
+  "pricing.meter.text.unit": "tokens",
+  "pricing.meter.media": "AI media",
+  "pricing.meter.media.unit": "images",
+
+  /* Period labels */
+  "pricing.scope.total": "lifetime",
+  "pricing.scope.total.short": "total",
+  "pricing.scope.monthly": "/ month",
+  "pricing.scope.monthly.short": "mo",
+
+  /* Generalized comparison table */
+  "pricing.compare.label": "Per-tool comparison",
+  "pricing.compare.col.tool": "Tool",
+  "pricing.compare.footnote":
+    "Tokens roughly map to ~750 words per 1k. A typical 1-page summary uses 500–1,500 tokens.",
+
   /* Enterprise CTA */
   "pricing.enterprise.badge": "Enterprise",
   "pricing.enterprise.title.a": "Need more than",
-  "pricing.enterprise.title.b": "100 hours",
-  "pricing.enterprise.title.c": "?",
+  "pricing.enterprise.title.b": "100 h / 8M tokens",
+  "pricing.enterprise.title.c": "a month?",
   "pricing.enterprise.body":
-    "Custom limits, SSO, SLA, dedicated support and on-prem options are available. Tell us what you’re building and we’ll tailor a plan around it.",
+    "Custom volume across every tool — minutes, tokens, images — plus SSO, SLA, dedicated support and on-prem options. Tell us how your team will use the hub and we'll tailor a plan around it.",
   "pricing.enterprise.cta": "Talk to sales",
   "pricing.enterprise.note": "◦ Reply within one business day",
 
@@ -107,17 +132,17 @@ export const pricing: Record<string, string> = {
     "Every feature, every tier — no fine-print surprises.",
   "pricing.compare.feature": "Feature",
 
-  "pricing.faq.title": "Billing questions",
-  "pricing.faq.q1": "Can I switch plans?",
+  "pricing.faq.title": "Plan & billing questions",
+  "pricing.faq.q1": "Are all the AI tools really included on every plan?",
   "pricing.faq.a1":
-    "Yes, anytime. Upgrades are prorated; downgrades take effect at the end of the current period.",
-  "pricing.faq.q2": "What if I exceed my hours?",
+    "Yes. The Free tier ships with the same hub as Business — what changes is the volume per category (minutes for video tools, tokens for text tools, images for the media generator). New tools we add land on every plan automatically.",
+  "pricing.faq.q2": "What happens when I run out of minutes, tokens or images?",
   "pricing.faq.a2":
-    "We pause new summaries and prompt you to upgrade — we never auto-charge for overage.",
-  "pricing.faq.q3": "Do you offer team or annual discounts?",
+    "We pause that specific tool and prompt you to upgrade — we never auto-charge for overage. Other categories keep working until they hit their own limit.",
+  "pricing.faq.q3": "Can I switch plans? Are there team or annual discounts?",
   "pricing.faq.a3":
-    "Yearly billing saves 20%. Teams of 5+ can email sales for a custom plan.",
-  "pricing.faq.q4": "Is there a free trial of paid plans?",
+    "Switch anytime — upgrades are prorated, downgrades take effect at the end of the period. Yearly billing saves 20%; teams of 5+ can email sales for a custom plan.",
+  "pricing.faq.q4": "Is there a trial of the paid plans?",
   "pricing.faq.a4":
-    "The Free tier (2 hours total) lets you test everything. Upgrade only when you’re ready.",
+    "The Free tier (2 h of video / 50k tokens / 10 images, lifetime) lets you test every tool. Upgrade only when one of those caps is in your way.",
 };

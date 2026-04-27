@@ -45,12 +45,37 @@ export const pricing: Record<string, string> = {
   "pricing.faq.aside.lead": "¿Algo más? Estamos encantados de ayudar.",
   "pricing.faq.aside.cta": "Habla con nuestro equipo",
 
+  /* Banner "todas las herramientas, todos los planes" */
+  "pricing.all_tools.badge": "Todas las herramientas, en todos los planes",
+  "pricing.all_tools.body":
+    "Cada plan incluye el hub completo. Lo que cambia entre planes es el volumen — minutos para herramientas de vídeo, tokens para herramientas de texto e imágenes para el generador de media.",
+
+  /* Medidores de la card */
+  "pricing.feature.all_tools": "Todas las herramientas IA incluidas",
+  "pricing.meter.video": "Vídeo y audio",
+  "pricing.meter.text": "Generación de texto",
+  "pricing.meter.text.unit": "tokens",
+  "pricing.meter.media": "Media IA",
+  "pricing.meter.media.unit": "imágenes",
+
+  /* Etiquetas de periodo */
+  "pricing.scope.total": "vitalicio",
+  "pricing.scope.total.short": "total",
+  "pricing.scope.monthly": "/ mes",
+  "pricing.scope.monthly.short": "mes",
+
+  /* Comparativa generalizada por herramienta */
+  "pricing.compare.label": "Comparativa por herramienta",
+  "pricing.compare.col.tool": "Herramienta",
+  "pricing.compare.footnote":
+    "Los tokens equivalen aproximadamente a ~750 palabras por cada 1k. Un resumen típico de 1 página gasta 500–1.500 tokens.",
+
   "pricing.enterprise.badge": "Enterprise",
   "pricing.enterprise.title.a": "¿Necesitas más de",
-  "pricing.enterprise.title.b": "100 horas",
-  "pricing.enterprise.title.c": "?",
+  "pricing.enterprise.title.b": "100 h / 8M tokens",
+  "pricing.enterprise.title.c": "al mes?",
   "pricing.enterprise.body":
-    "Límites a medida, SSO, SLA, soporte dedicado y opciones on-prem disponibles. Cuéntanos qué construyes y te montamos un plan a medida.",
+    "Volumen a medida en cada herramienta — minutos, tokens, imágenes — más SSO, SLA, soporte dedicado y opciones on-prem. Cuéntanos cómo va a usar tu equipo el hub y montamos un plan que encaje.",
   "pricing.enterprise.cta": "Hablar con ventas",
   "pricing.enterprise.note": "◦ Respuesta en un día laborable",
 
@@ -103,17 +128,17 @@ export const pricing: Record<string, string> = {
     "Todas las funciones, todos los planes — sin letra pequeña.",
   "pricing.compare.feature": "Función",
 
-  "pricing.faq.title": "Preguntas de facturación",
-  "pricing.faq.q1": "¿Puedo cambiar de plan?",
+  "pricing.faq.title": "Preguntas sobre planes y facturación",
+  "pricing.faq.q1": "¿Están todas las herramientas IA en todos los planes?",
   "pricing.faq.a1":
-    "Sí, cuando quieras. Las subidas se prorratean; las bajadas se aplican al final del periodo.",
-  "pricing.faq.q2": "¿Qué pasa si supero mis horas?",
+    "Sí. El plan Free incluye el mismo hub que Business — lo que cambia es el volumen por categoría (minutos para vídeo, tokens para texto, imágenes para el generador de media). Cada herramienta nueva que añadimos llega automáticamente a todos los planes.",
+  "pricing.faq.q2": "¿Qué pasa si me quedo sin minutos, tokens o imágenes?",
   "pricing.faq.a2":
-    "Pausamos los nuevos resúmenes y te pedimos confirmación — nunca cobramos extra automáticamente.",
-  "pricing.faq.q3": "¿Hay descuentos para equipos o anuales?",
+    "Pausamos solo esa herramienta y te invitamos a subir de plan — nunca cobramos extra automáticamente. Las demás categorías siguen funcionando hasta llegar a su propio límite.",
+  "pricing.faq.q3": "¿Puedo cambiar de plan? ¿Hay descuentos para equipos o anuales?",
   "pricing.faq.a3":
-    "El plan anual ahorra 20%. Equipos de 5+ pueden escribir a sales para un plan a medida.",
+    "Cambia cuando quieras — las subidas se prorratean, las bajadas se aplican al final del periodo. El plan anual ahorra 20%; equipos de 5+ pueden escribir a sales para un plan a medida.",
   "pricing.faq.q4": "¿Hay prueba gratis de los planes de pago?",
   "pricing.faq.a4":
-    "El plan Free (2 horas) te deja probarlo todo. Sube de plan solo cuando lo necesites.",
+    "El plan Free (2 h de vídeo / 50k tokens / 10 imágenes, vitalicio) te deja probar todas las herramientas. Sube de plan solo cuando uno de esos topes te frene.",
 };
