@@ -2,12 +2,14 @@
  * Top navigation — editorial style
  *
  * Brand mark left · centered links with monospace separators · version tag +
- * primary CTA right. Becomes a glass pill once you scroll.
+ * primary CTA right. Becomes a glass pill once you scroll. Receives an
+ * optional `account` prop populated by the parent server component when a
+ * user is signed in.
  *
- * Inputs: none.
+ * Inputs: optional account = { name, email }.
  * Outputs: <header>.
  *
- * Dependencies: framer-motion, lucide-react, ui primitives, i18n.
+ * Dependencies: framer-motion, lucide-react, ui primitives, account menu.
  */
 "use client";
 
@@ -15,12 +17,17 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { BrainCircuit } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AccountMenu } from "@/components/account/account-menu";
 import { t } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils";
 
 const VERSION_TAG = "v1.0 · April 2026";
 
-export function Nav() {
+interface NavProps {
+  account?: { name: string; email: string } | null;
+}
+
+export function Nav({ account }: NavProps = {}) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 14);
@@ -72,12 +79,22 @@ export function Nav() {
           </span>
 
           <div className="ml-auto flex items-center gap-2 md:ml-4">
-            <Button variant="ghost" size="sm" className="hidden md:inline-flex">
-              {t("nav.signin")}
-            </Button>
-            <Button variant="acid" size="sm">
-              {t("nav.cta")}
-            </Button>
+            {account ? (
+              <AccountMenu name={account.name} email={account.email} />
+            ) : (
+              <>
+                <Link href="/sign-in" className="hidden md:inline-flex">
+                  <Button variant="ghost" size="sm">
+                    {t("nav.signin")}
+                  </Button>
+                </Link>
+                <Link href="/sign-up">
+                  <Button variant="acid" size="sm">
+                    {t("nav.cta")}
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>

@@ -9,13 +9,13 @@
  *
  * Dependencies: landing nav + footer.
  */
-import { Nav } from "@/components/landing/nav";
+import { NavServer } from "@/components/landing/nav-server";
 import { Footer } from "@/components/landing/footer";
 
 export function PageShell({ children }: { children: React.ReactNode }) {
   return (
     <main id="top" className="relative">
-      <Nav />
+      <NavServer />
       {children}
       <Footer />
     </main>

@@ -25,9 +25,16 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LoadingStages, type Stage } from "./loading-stages";
 import { SummaryView } from "./summary-view";
+import { UpgradeModal } from "@/components/account/upgrade-modal";
 import { extractVideoId } from "@/lib/youtube/parse";
 import { t } from "@/lib/i18n/dictionary";
 import type { SummarizeResponse, SummarizeSuccess } from "@/types/summary";
+
+interface RateLimitUsage {
+  usedSeconds: number;
+  allowanceSeconds: number;
+  plan: string;
+}
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -52,6 +59,7 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
   const [stage, setStage] = useState<Stage>(0);
   const [data, setData] = useState<SummarizeSuccess | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [upgradeUsage, setUpgradeUsage] = useState<RateLimitUsage | null>(null);
   const stageTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -97,9 +105,16 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
           body: JSON.stringify({ url: value }),
           signal: abortRef.current.signal,
         });
-        const json = (await res.json()) as SummarizeResponse;
+        const json = (await res.json()) as SummarizeResponse & {
+          usage?: RateLimitUsage;
+        };
         stopStageTimers();
         if (!json.ok) {
+          if (json.error === "RATE_LIMIT") {
+            setUpgradeUsage(json.usage ?? null);
+            setStatus("idle");
+            return;
+          }
           setError(mapError(json.error));
           setStatus("error");
           return;
@@ -128,6 +143,11 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
 
   return (
     <div className="w-full">
+      <UpgradeModal
+        open={upgradeUsage !== null}
+        usage={upgradeUsage ?? undefined}
+        onClose={() => setUpgradeUsage(null)}
+      />
       <AnimatePresence mode="wait">
         {status !== "success" && (
           <motion.div

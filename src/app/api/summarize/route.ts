@@ -1,8 +1,12 @@
 /**
  * POST /api/summarize
  *
- * Accepts a YouTube URL, extracts the video id, fetches the transcript,
- * runs the AI summarization pipeline and returns a structured summary.
+ * Pipeline:
+ *   1. Parse + validate URL → videoId
+ *   2. Fetch transcript (cap duration check happens here)
+ *   3. If signed in: enforce plan usage allowance (RATE_LIMIT on overflow)
+ *   4. Run AI summarization
+ *   5. If signed in: record usage and persist saved summary
  *
  * Input body: { url: string }
  * Output: SummarizeResponse (success or structured error).
@@ -10,6 +14,8 @@
  * Dependencies:
  * - lib/youtube/parse, lib/youtube/transcript
  * - lib/ai/summarize
+ * - lib/auth/current-user, lib/auth/usage
+ * - lib/db/store
  * - types/summary
  */
 import { NextResponse } from "next/server";
@@ -21,6 +27,9 @@ import {
   TranscriptUnavailableError,
 } from "@/lib/youtube/transcript";
 import { generateSummary } from "@/lib/ai/summarize";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { canSummarize } from "@/lib/auth/usage";
+import { recordUsage, saveSummary } from "@/lib/db/store";
 import type { SummarizeError, SummarizeSuccess } from "@/types/summary";
 
 export const runtime = "nodejs";
@@ -28,12 +37,18 @@ export const maxDuration = 60;
 
 const bodySchema = z.object({ url: z.string().min(1) });
 
+interface ErrExtras {
+  /** Optional usage context returned with RATE_LIMIT for the upgrade modal. */
+  usage?: { usedSeconds: number; allowanceSeconds: number; plan: string };
+}
+
 function err(
   code: SummarizeError["error"],
   message: string,
-  status = 400
+  status = 400,
+  extras: ErrExtras = {}
 ) {
-  const body: SummarizeError = { ok: false, error: code, message };
+  const body: SummarizeError & ErrExtras = { ok: false, error: code, message, ...extras };
   return NextResponse.json(body, { status });
 }
 
@@ -64,6 +79,29 @@ export async function POST(req: Request) {
     return err("UNKNOWN", "Failed to fetch transcript.", 500);
   }
 
+  // Usage enforcement (only when authenticated).
+  const user = await getCurrentUser();
+  if (user) {
+    const { allowed, snapshot } = await canSummarize(
+      user.id,
+      transcript.durationSeconds
+    );
+    if (!allowed) {
+      return err(
+        "RATE_LIMIT",
+        "You've reached your plan's usage limit. Upgrade to summarize more.",
+        402,
+        {
+          usage: {
+            usedSeconds: snapshot.usedSeconds,
+            allowanceSeconds: snapshot.plan.allowanceSeconds,
+            plan: snapshot.plan.id,
+          },
+        }
+      );
+    }
+  }
+
   const title = (await fetchVideoTitle(videoId)) ?? "Untitled video";
 
   let summary;
@@ -74,14 +112,35 @@ export async function POST(req: Request) {
     return err("AI_FAILURE", "The AI ran into a problem. Please try again.", 502);
   }
 
+  const meta = {
+    videoId,
+    title,
+    thumbnailUrl: thumbnailUrl(videoId),
+    durationSeconds: transcript.durationSeconds,
+  };
+
+  // Persist usage + saved summary for authenticated users.
+  if (user) {
+    try {
+      await recordUsage({
+        userId: user.id,
+        videoId,
+        durationSeconds: transcript.durationSeconds,
+      });
+      await saveSummary({
+        userId: user.id,
+        meta,
+        summary,
+        transcript: transcript.text,
+      });
+    } catch (e) {
+      console.error("[summarize] persistence failure (non-fatal)", e);
+    }
+  }
+
   const payload: SummarizeSuccess = {
     ok: true,
-    meta: {
-      videoId,
-      title,
-      thumbnailUrl: thumbnailUrl(videoId),
-      durationSeconds: transcript.durationSeconds,
-    },
+    meta,
     summary,
     transcript: transcript.text,
   };

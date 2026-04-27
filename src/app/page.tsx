@@ -11,9 +11,10 @@
  * Inputs: none.
  * Outputs: <main>.
  */
-import { Nav } from "@/components/landing/nav";
+import { NavServer } from "@/components/landing/nav-server";
 import { Hero } from "@/components/landing/hero";
 import { SummarizerSection } from "@/components/landing/summarizer-section";
+import { UsageStripServer } from "@/components/landing/usage-strip-server";
 import { HeroStatsBand } from "@/components/landing/hero-stats-band";
 import { TrustMarquee } from "@/components/landing/trust-marquee";
 import { CompressionViz } from "@/components/landing/compression-viz";
@@ -56,8 +57,9 @@ export default function HomePage() {
 
   return (
     <main id="top" className="relative">
-      <Nav />
+      <NavServer />
       <Hero />
+      <UsageStripServer />
       <SummarizerSection />
       <HeroStatsBand />
       <TrustMarquee />

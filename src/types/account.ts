@@ -1,0 +1,73 @@
+/**
+ * Account contract types
+ *
+ * Core entities for the SaaS layer: users, subscriptions, usage, summaries.
+ *
+ * Inputs: none (type-only).
+ * Outputs: types reused by db, auth, API routes and UI.
+ */
+import type { StructuredSummary, VideoMeta } from "./summary";
+
+export type PlanId = "free" | "starter" | "pro" | "business";
+
+export interface Plan {
+  id: PlanId;
+  name: string;
+  monthlyEur: number;
+  /** Allowance in seconds. Free is total, paid plans are per month. */
+  allowanceSeconds: number;
+  /** "total" (capped lifetime) or "monthly" (resets at billing period). */
+  scope: "total" | "monthly";
+}
+
+export const PLANS: Record<PlanId, Plan> = {
+  free: { id: "free", name: "Free", monthlyEur: 0, allowanceSeconds: 2 * 3600, scope: "total" },
+  starter: { id: "starter", name: "Starter", monthlyEur: 9, allowanceSeconds: 10 * 3600, scope: "monthly" },
+  pro: { id: "pro", name: "Pro", monthlyEur: 19, allowanceSeconds: 30 * 3600, scope: "monthly" },
+  business: { id: "business", name: "Business", monthlyEur: 49, allowanceSeconds: 100 * 3600, scope: "monthly" },
+};
+
+export interface User {
+  id: string;
+  email: string;
+  /** scrypt salted hash, base64. */
+  passwordHash: string;
+  /** Display name. */
+  name: string;
+  createdAt: number; // epoch ms
+}
+
+export interface Subscription {
+  userId: string;
+  plan: PlanId;
+  /** Stripe customer / subscription ids — populated when wired up. */
+  stripeCustomerId?: string;
+  stripeSubscriptionId?: string;
+  /** Period start used for "monthly" scope reset. */
+  periodStart: number; // epoch ms
+}
+
+export interface UsageRecord {
+  id: string;
+  userId: string;
+  videoId: string;
+  durationSeconds: number;
+  createdAt: number;
+}
+
+export interface SavedSummary {
+  id: string;
+  userId: string;
+  meta: VideoMeta;
+  summary: StructuredSummary;
+  transcript: string;
+  createdAt: number;
+}
+
+export interface UsageSnapshot {
+  plan: Plan;
+  usedSeconds: number;
+  remainingSeconds: number;
+  /** Period start for the current "billing month" if applicable. */
+  periodStart: number;
+}

@@ -242,6 +242,31 @@ export const dictionary: Record<Locale, Dict> = {
     "pricing.faq.q4": "Is there a free trial of paid plans?",
     "pricing.faq.a4": "The Free tier (2 hours total) lets you test everything. Upgrade only when you’re ready.",
 
+    "auth.signin.title": "Welcome back.",
+    "auth.signin.subtitle": "Sign in to keep your summary history and unlock paid plans.",
+    "auth.signin.cta": "Sign in",
+    "auth.signin.no_account": "No account yet?",
+    "auth.signin.create": "Create one",
+
+    "auth.signup.title": "Create your account.",
+    "auth.signup.subtitle": "Two hours of summarization on the house. No card needed.",
+    "auth.signup.cta": "Create account",
+    "auth.signup.have_account": "Already have an account?",
+    "auth.signup.signin": "Sign in",
+
+    "auth.field.name": "Name",
+    "auth.field.email": "Email",
+    "auth.field.password": "Password",
+    "auth.error.invalid_credentials": "Email or password is incorrect.",
+    "auth.error.email_taken": "An account already exists with that email.",
+    "auth.error.weak_password": "Password must be at least 8 characters.",
+    "auth.error.invalid_email": "Please enter a valid email.",
+    "auth.error.required": "All fields are required.",
+
+    "auth.signout": "Sign out",
+    "auth.dashboard": "Dashboard",
+    "auth.account": "Account",
+
     // Footer
     "footer.copyright": "© 2026 Scripty. Crafted for curious minds.",
     "footer.links.privacy": "Privacy",
@@ -465,6 +490,31 @@ export const dictionary: Record<Locale, Dict> = {
     "pricing.faq.a3": "El plan anual ahorra 20%. Equipos de 5+ pueden escribir a sales para un plan a medida.",
     "pricing.faq.q4": "¿Hay prueba gratis de los planes de pago?",
     "pricing.faq.a4": "El plan Free (2 horas) te deja probarlo todo. Sube de plan solo cuando lo necesites.",
+
+    "auth.signin.title": "Bienvenido de nuevo.",
+    "auth.signin.subtitle": "Inicia sesión para guardar tu historial y desbloquear planes de pago.",
+    "auth.signin.cta": "Iniciar sesión",
+    "auth.signin.no_account": "¿Aún no tienes cuenta?",
+    "auth.signin.create": "Créala",
+
+    "auth.signup.title": "Crea tu cuenta.",
+    "auth.signup.subtitle": "Dos horas de resúmenes gratis. Sin tarjeta.",
+    "auth.signup.cta": "Crear cuenta",
+    "auth.signup.have_account": "¿Ya tienes cuenta?",
+    "auth.signup.signin": "Iniciar sesión",
+
+    "auth.field.name": "Nombre",
+    "auth.field.email": "Email",
+    "auth.field.password": "Contraseña",
+    "auth.error.invalid_credentials": "Email o contraseña incorrectos.",
+    "auth.error.email_taken": "Ya existe una cuenta con ese email.",
+    "auth.error.weak_password": "La contraseña debe tener al menos 8 caracteres.",
+    "auth.error.invalid_email": "Introduce un email válido.",
+    "auth.error.required": "Todos los campos son obligatorios.",
+
+    "auth.signout": "Cerrar sesión",
+    "auth.dashboard": "Panel",
+    "auth.account": "Cuenta",
 
     "footer.copyright": "© 2026 Scripty. Hecho para mentes curiosas.",
     "footer.links.privacy": "Privacidad",
