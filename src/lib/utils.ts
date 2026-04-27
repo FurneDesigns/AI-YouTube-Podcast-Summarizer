@@ -60,6 +60,7 @@ export function estimateReadingTimeSeconds(
   return Math.max(15, Math.round((words / wordsPerMinute) * 60));
 }
 
-export function wordCount(text: string): number {
+export function wordCount(text: string | null | undefined): number {
+  if (!text) return 0;
   return text.trim().split(/\s+/).filter(Boolean).length;
 }

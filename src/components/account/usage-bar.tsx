@@ -11,7 +11,7 @@
  * bar visibly shrinks and the "left" counter climbs upward —
  * exactly the visual the user gets when their plan grew.
  *
- * While a summary is being processed, listens to the `scripty:usage`
+ * While a summary is being processed, listens to the `hubly:usage`
  * event bus and ANIMATES UPWARD in real time so the user actually sees
  * the minutes climbing while the AI works:
  *   - "start"     → climb toward base + estimatedSeconds at a slow,

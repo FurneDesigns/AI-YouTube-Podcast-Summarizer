@@ -11,12 +11,29 @@
  * Inputs: StructuredSummary + VideoMeta (+ transcript).
  * Outputs: { content, mime, extension }.
  */
-import type {
-  StructuredSummary,
-  VideoMeta,
+import {
+  normalizeSummary,
+  type StructuredSummary,
+  type VideoMeta,
 } from "@/types/summary";
 
 export type ExportFormat = "markdown" | "text" | "json" | "html";
+
+/** Tab IDs that map onto a SummaryView section. Used by `exportSection`
+ *  so the Download menu can offer "just this section" exports. */
+export type SectionId =
+  | "summary"
+  | "takeaways"
+  | "chapters"
+  | "quotes"
+  | "actions"
+  | "faq"
+  | "transcript"
+  | "subtitles";
+
+/** Two of these don't make sense as plain MD/TXT exports. The
+ *  download menu maps them to the subtitle pipeline instead. */
+export type SectionFormat = "markdown" | "text";
 
 export interface ExportArtifact {
   content: string;
@@ -34,6 +51,10 @@ export function exportSummary(
   fmt: ExportFormat,
   bundle: SummaryBundle
 ): ExportArtifact {
+  // Normalize once at the boundary so older saved summaries (missing
+  // the newer fields like timeline / keyConcepts / etc.) don't crash
+  // any of the format-specific writers.
+  bundle = { ...bundle, summary: normalizeSummary(bundle.summary) };
   switch (fmt) {
     case "markdown":
       return {
@@ -62,6 +83,172 @@ export function exportSummary(
   }
 }
 
+/**
+ * Per-section export. Lets the Download menu offer "just this section"
+ * downloads (Summary tab → just the editorial report, Chapters tab →
+ * just the timestamped chapters, etc). Always emits markdown or
+ * plain text — formats that don't map onto a single section (json,
+ * html) stay on the "Everything" path.
+ */
+export function exportSection(
+  section: SectionId,
+  fmt: SectionFormat,
+  bundle: SummaryBundle
+): ExportArtifact {
+  const summary = normalizeSummary(bundle.summary);
+  const md = sectionToMarkdown(section, { ...bundle, summary });
+  if (fmt === "markdown") {
+    return {
+      content: md,
+      mime: "text/markdown;charset=utf-8",
+      extension: "md",
+    };
+  }
+  // Plain text: strip the small set of markdown the section writers
+  // emit (headings, bold, bullets, blockquotes). Tables turn into
+  // tab-separated lines.
+  return {
+    content: stripMarkdown(md),
+    mime: "text/plain;charset=utf-8",
+    extension: "txt",
+  };
+}
+
+function sectionToMarkdown(
+  section: SectionId,
+  { summary, meta, transcript }: SummaryBundle
+): string {
+  const lines: string[] = [];
+  switch (section) {
+    case "summary": {
+      lines.push(`# ${summary.title}`);
+      lines.push("");
+      lines.push(`> ${summary.shortSummary}`);
+      lines.push("");
+      if (summary.professionalSummary) {
+        lines.push(`## Professional summary`);
+        lines.push(summary.professionalSummary);
+        lines.push("");
+      } else if (summary.detailedSummary) {
+        lines.push(`## Detailed summary`);
+        lines.push(summary.detailedSummary);
+        lines.push("");
+      }
+      if (summary.timeline.length) {
+        lines.push(`## Timeline of highlights`);
+        lines.push(`| Approx. time | Key event | Details |`);
+        lines.push(`| --- | --- | --- |`);
+        summary.timeline.forEach((row) =>
+          lines.push(
+            `| ${row.timestamp} | ${row.event} | ${row.details.replace(/\|/g, "\\|")} |`
+          )
+        );
+        lines.push("");
+      }
+      if (summary.keyConcepts.length) {
+        lines.push(`## Key points & core concepts`);
+        summary.keyConcepts.forEach((g) => {
+          lines.push(`### ${g.topic}`);
+          g.points.forEach((p) => lines.push(`- ${p}`));
+          lines.push("");
+        });
+      }
+      if (summary.definitions.length) {
+        lines.push(`## Definitions & acronyms`);
+        lines.push(`| Term | Definition |`);
+        lines.push(`| --- | --- |`);
+        summary.definitions.forEach((d) =>
+          lines.push(
+            `| **${d.term}** | ${d.definition.replace(/\|/g, "\\|")} |`
+          )
+        );
+        lines.push("");
+      }
+      if (summary.conclusions.length) {
+        lines.push(`## Conclusions & reflections`);
+        summary.conclusions.forEach((c, i) => lines.push(`${i + 1}. ${c}`));
+        lines.push("");
+      }
+      const tags = summary.keywords.length ? summary.keywords : summary.topics;
+      if (tags.length) {
+        lines.push(`## Keywords`);
+        lines.push(tags.map((k) => `\`${k}\``).join(" "));
+      }
+      break;
+    }
+    case "takeaways":
+      lines.push(`# ${summary.title} — Key takeaways`);
+      lines.push("");
+      summary.keyTakeaways.forEach((k, i) => lines.push(`${i + 1}. ${k}`));
+      break;
+    case "chapters":
+      lines.push(`# ${summary.title} — Chapters`);
+      lines.push("");
+      summary.chapters.forEach((c) =>
+        lines.push(`- **${c.timestamp}** — *${c.title}* — ${c.summary}`)
+      );
+      break;
+    case "quotes":
+      lines.push(`# ${summary.title} — Quotes`);
+      lines.push("");
+      summary.importantQuotes.forEach((q) => {
+        const who = q.speaker ? ` — ${q.speaker}` : "";
+        lines.push(`> ${q.text}${who}`);
+        lines.push("");
+      });
+      break;
+    case "actions":
+      lines.push(`# ${summary.title} — Action items`);
+      lines.push("");
+      summary.actionItems.forEach((a) => lines.push(`- [ ] ${a}`));
+      break;
+    case "faq":
+      lines.push(`# ${summary.title} — FAQ`);
+      lines.push("");
+      summary.faq.forEach((f) => {
+        lines.push(`**${f.question}**`);
+        lines.push("");
+        lines.push(f.answer);
+        lines.push("");
+      });
+      break;
+    case "transcript":
+      lines.push(`# ${summary.title} — Transcript`);
+      lines.push("");
+      if (meta.title) lines.push(`> Original title: ${meta.title}`);
+      lines.push(`> Source: https://www.youtube.com/watch?v=${meta.videoId}`);
+      lines.push("");
+      lines.push(transcript);
+      break;
+    case "subtitles":
+      // Handled by the subtitles pipeline in the Download menu —
+      // included here only to keep the switch exhaustive.
+      lines.push(`# ${summary.title} — Subtitles`);
+      lines.push("");
+      lines.push(transcript);
+      break;
+  }
+  return lines.join("\n");
+}
+
+/** Lightweight markdown → text. Good enough for the section files we
+ *  emit (headings, bold, bullets, blockquotes, simple tables). Not a
+ *  general-purpose stripper. */
+function stripMarkdown(md: string): string {
+  return md
+    .replace(/^#+\s*/gm, "")
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/\*(.*?)\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^[-*]\s+/gm, "• ")
+    .replace(/^>\s?/gm, "")
+    .replace(/^\|\s*/gm, "")
+    .replace(/\s*\|\s*/g, "  ")
+    .replace(/^---+$/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 /* ---------- Markdown ---------- */
 
 function toMarkdown({ summary, meta, transcript }: SummaryBundle): string {
@@ -77,15 +264,61 @@ function toMarkdown({ summary, meta, transcript }: SummaryBundle): string {
   lines.push(summary.shortSummary);
   lines.push("");
 
-  lines.push(`## Detailed summary`);
-  lines.push(summary.detailedSummary);
-  lines.push("");
+  if (summary.professionalSummary) {
+    lines.push(`## Professional summary`);
+    lines.push(summary.professionalSummary);
+    lines.push("");
+  } else if (summary.detailedSummary) {
+    lines.push(`## Detailed summary`);
+    lines.push(summary.detailedSummary);
+    lines.push("");
+  }
 
-  if (summary.keyTakeaways.length) {
+  if (summary.timeline.length) {
+    lines.push(`## Timeline of highlights`);
+    lines.push("");
+    lines.push(`| Approx. time | Key event | Details |`);
+    lines.push(`| --- | --- | --- |`);
+    summary.timeline.forEach((row) =>
+      lines.push(
+        `| ${row.timestamp} | ${row.event} | ${row.details.replace(/\|/g, "\\|")} |`
+      )
+    );
+    lines.push("");
+  }
+
+  if (summary.keyConcepts.length) {
+    lines.push(`## Key points & core concepts`);
+    summary.keyConcepts.forEach((group) => {
+      lines.push(`### ${group.topic}`);
+      group.points.forEach((p) => lines.push(`- ${p}`));
+      lines.push("");
+    });
+  } else if (summary.keyTakeaways.length) {
     lines.push(`## Key takeaways`);
     summary.keyTakeaways.forEach((t) => lines.push(`- ${t}`));
     lines.push("");
   }
+
+  if (summary.definitions.length) {
+    lines.push(`## Definitions & acronyms`);
+    lines.push("");
+    lines.push(`| Term | Definition |`);
+    lines.push(`| --- | --- |`);
+    summary.definitions.forEach((d) =>
+      lines.push(
+        `| **${d.term}** | ${d.definition.replace(/\|/g, "\\|")} |`
+      )
+    );
+    lines.push("");
+  }
+
+  if (summary.conclusions.length) {
+    lines.push(`## Conclusions & reflections`);
+    summary.conclusions.forEach((c, i) => lines.push(`${i + 1}. ${c}`));
+    lines.push("");
+  }
+
   if (summary.chapters.length) {
     lines.push(`## Chapters`);
     summary.chapters.forEach((c) =>
@@ -115,9 +348,10 @@ function toMarkdown({ summary, meta, transcript }: SummaryBundle): string {
       lines.push("");
     });
   }
-  if (summary.topics.length) {
+  if (summary.keywords.length || summary.topics.length) {
     lines.push(`---`);
-    lines.push(`Topics: ${summary.topics.map((t) => `\`${t}\``).join(" ")}`);
+    const tags = summary.keywords.length ? summary.keywords : summary.topics;
+    lines.push(`Keywords: ${tags.map((t) => `\`${t}\``).join(" ")}`);
     lines.push("");
   }
 
@@ -207,7 +441,7 @@ function toJson({ summary, meta, transcript }: SummaryBundle): string {
       summary,
       transcript,
       exportedAt: new Date().toISOString(),
-      generator: "Scripty",
+      generator: "Hubly",
     },
     null,
     2
@@ -241,7 +475,7 @@ function toHtml({ summary, meta, transcript }: SummaryBundle): string {
 <head>
 <meta charset="utf-8" />
 <title>${escape(summary.title)}</title>
-<meta name="generator" content="Scripty" />
+<meta name="generator" content="Hubly" />
 <style>
   :root {
     --bg: #faf7f0;
@@ -346,7 +580,7 @@ function toHtml({ summary, meta, transcript }: SummaryBundle): string {
     ? `<details class="transcript"><summary>Full transcript</summary><pre class="transcript">${escape(transcript)}</pre></details>`
     : ""}
 
-  <footer>Generated with <a href="https://scripty.app">Scripty</a> · AI YouTube &amp; Podcast Summarizer</footer>
+  <footer>Generated with <a href="https://hubly.app">Hubly</a> · AI YouTube &amp; Podcast Summarizer</footer>
 </div>
 </body>
 </html>`;

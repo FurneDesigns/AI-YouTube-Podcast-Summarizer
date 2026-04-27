@@ -12,11 +12,13 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, Globe } from "lucide-react";
 import { setLocaleAction } from "@/app/actions/locale";
 import { useLocale, useT } from "@/lib/i18n/provider";
 import { SUPPORTED_LOCALES, type Locale } from "@/lib/i18n/locales";
+import { swapLocale } from "@/lib/i18n/path";
 import { cn } from "@/lib/utils";
 
 interface Props {
@@ -29,6 +31,8 @@ const FLAG: Record<Locale, string> = { en: "EN", es: "ES" };
 export function LanguageSelector({ variant = "nav", className }: Props) {
   const t = useT();
   const locale = useLocale();
+  const router = useRouter();
+  const pathname = usePathname();
   const [, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -52,8 +56,11 @@ export function LanguageSelector({ variant = "nav", className }: Props) {
   function pick(next: Locale) {
     setOpen(false);
     if (next === locale) return;
-    startTransition(() => {
-      void setLocaleAction(next);
+    const target = swapLocale(pathname || "/", next);
+    startTransition(async () => {
+      await setLocaleAction(next, pathname || "/");
+      router.push(target);
+      router.refresh();
     });
   }
 

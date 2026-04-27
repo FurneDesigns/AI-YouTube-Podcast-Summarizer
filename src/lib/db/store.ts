@@ -192,12 +192,71 @@ export async function listUsage(
   return await db.select().from(schema.usageRecords).where(where);
 }
 
+/* ---------- Anonymous (pre-signup) usage cap ---------- */
+
+export interface AnonUsageRow {
+  ip: string;
+  videoId: string;
+  durationSeconds: number;
+  userAgent: string | null;
+  createdAt: number;
+}
+
+export async function getAnonUsage(ip: string): Promise<AnonUsageRow | null> {
+  const db = getDb();
+  if (!db) return fsStore.getAnonUsage(ip);
+  const rows = await db
+    .select()
+    .from(schema.anonUsage)
+    .where(eq(schema.anonUsage.ip, ip))
+    .limit(1);
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    ip: row.ip,
+    videoId: row.videoId,
+    durationSeconds: row.durationSeconds,
+    userAgent: row.userAgent ?? null,
+    createdAt: row.createdAt,
+  };
+}
+
+export async function recordAnonUsage(input: AnonUsageRow): Promise<void> {
+  const db = getDb();
+  if (!db) return fsStore.recordAnonUsage(input);
+  // Upsert keyed by IP — first-write wins for the videoId, but we
+  // overwrite the row in case there's a stale entry from a previous
+  // dev session.
+  await db
+    .insert(schema.anonUsage)
+    .values(input)
+    .onConflictDoUpdate({
+      target: schema.anonUsage.ip,
+      set: {
+        videoId: input.videoId,
+        durationSeconds: input.durationSeconds,
+        userAgent: input.userAgent,
+        createdAt: input.createdAt,
+      },
+    });
+}
+
 /* ---------- Saved summaries ---------- */
 
 export async function saveSummary(
-  input: Omit<SavedSummary, "id" | "createdAt" | "archived" | "projectId"> & {
+  input: Omit<
+    SavedSummary,
+    | "id"
+    | "createdAt"
+    | "archived"
+    | "projectId"
+    | "translations"
+    | "segments"
+  > & {
     archived?: boolean;
     projectId?: string | null;
+    translations?: SavedSummary["translations"];
+    segments?: SavedSummary["segments"];
   }
 ): Promise<SavedSummary> {
   const db = getDb();
@@ -206,6 +265,8 @@ export async function saveSummary(
     ...input,
     archived: input.archived ?? false,
     projectId: input.projectId ?? null,
+    translations: input.translations ?? {},
+    segments: input.segments ?? null,
     id: newId(),
     createdAt: Date.now(),
   };
@@ -221,7 +282,12 @@ export async function listSummaries(userId: string): Promise<SavedSummary[]> {
     .from(schema.summaries)
     .where(eq(schema.summaries.userId, userId))
     .orderBy(desc(schema.summaries.createdAt));
-  return rows.map((r) => ({ ...r, projectId: r.projectId ?? null }));
+  return rows.map((r) => ({
+    ...r,
+    projectId: r.projectId ?? null,
+    translations: r.translations ?? {},
+    segments: r.segments ?? null,
+  }));
 }
 
 export async function findSummaryById(id: string): Promise<SavedSummary | null> {
@@ -234,7 +300,46 @@ export async function findSummaryById(id: string): Promise<SavedSummary | null> 
     .limit(1);
   const row = rows[0];
   if (!row) return null;
-  return { ...row, projectId: row.projectId ?? null };
+  return {
+    ...row,
+    projectId: row.projectId ?? null,
+    translations: row.translations ?? {},
+    segments: row.segments ?? null,
+  };
+}
+
+/**
+ * Persist a single language translation for a saved summary. Idempotent:
+ * re-saving the same language overwrites the previous payload. Caller
+ * is responsible for ownership check (we still scope the WHERE by
+ * userId for safety).
+ */
+export async function setSummaryTranslation(
+  id: string,
+  userId: string,
+  language: string,
+  translation: SavedSummary["translations"][string]
+): Promise<void> {
+  const db = getDb();
+  if (!db) return fsStore.setSummaryTranslation(id, userId, language, translation);
+  // Read-modify-write on the jsonb column. Postgres jsonb concat works
+  // too but this keeps the ORM-level types straight.
+  const rows = await db
+    .select()
+    .from(schema.summaries)
+    .where(
+      and(eq(schema.summaries.id, id), eq(schema.summaries.userId, userId))
+    )
+    .limit(1);
+  const row = rows[0];
+  if (!row) return;
+  const merged = { ...(row.translations ?? {}), [language]: translation };
+  await db
+    .update(schema.summaries)
+    .set({ translations: merged })
+    .where(
+      and(eq(schema.summaries.id, id), eq(schema.summaries.userId, userId))
+    );
 }
 
 export async function deleteSummary(id: string, userId: string): Promise<void> {

@@ -25,7 +25,7 @@ export function Hero() {
   const t = useT();
   return (
     <section className="relative isolate px-4 pt-6 pb-10 md:pt-10 md:pb-16">
-      <div className="mx-auto grid max-w-7xl items-start gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
+      <div className="mx-auto grid max-w-6xl items-start gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
         {/* Left column */}
         <div>
           <motion.span

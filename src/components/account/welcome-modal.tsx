@@ -17,7 +17,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Mail, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ResendButton } from "@/app/verify/resend-button";
+import { ResendButton } from "@/app/[locale]/verify/resend-button";
 import { useT } from "@/lib/i18n/provider";
 
 interface Props {

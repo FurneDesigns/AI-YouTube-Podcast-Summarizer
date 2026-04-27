@@ -6,7 +6,7 @@ export const product: Record<string, string> = {
   "product.eyebrow": "Product",
   "product.number": "P · 01",
   "product.title.a": "How",
-  "product.title.b": "Scripty",
+  "product.title.b": "Hubly",
   "product.title.c": "turns video into",
   "product.title.d": "structured insight.",
   "product.subtitle":

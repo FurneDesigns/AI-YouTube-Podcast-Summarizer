@@ -9,7 +9,7 @@
  *     webhook left the local row stale.
  *
  * Resolution order for the plan:
- *   1. `price.metadata.scripty_plan` (set by ensurePriceId)
+ *   1. `price.metadata.hubly_plan` (set by ensurePriceId)
  *   2. `priceIdToPlan(price.id)` (env-var override)
  *   3. `"free"`
  *
@@ -28,7 +28,7 @@ import type { PlanId } from "@/types/account";
 
 export function planFromPrice(price: Stripe.Price | undefined | null): PlanId {
   if (!price) return "free";
-  const metaPlan = price.metadata?.scripty_plan as PlanId | undefined;
+  const metaPlan = price.metadata?.hubly_plan as PlanId | undefined;
   if (metaPlan && ["starter", "pro", "business"].includes(metaPlan)) {
     return metaPlan;
   }

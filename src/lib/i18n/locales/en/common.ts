@@ -7,7 +7,7 @@
  */
 export const common: Record<string, string> = {
   /* Brand */
-  "brand.name": "Scripty",
+  "brand.name": "Hubly",
   "brand.tagline": "AI YouTube & Podcast Summarizer",
 
   /* Nav */
@@ -19,7 +19,7 @@ export const common: Record<string, string> = {
   "nav.language": "Language",
 
   /* Footer */
-  "footer.copyright": "© 2026 Scripty. Crafted for curious minds.",
+  "footer.copyright": "© 2026 Hubly. Crafted for curious minds.",
   "footer.links.privacy": "Privacy",
   "footer.links.terms": "Terms",
   "footer.links.contact": "Contact",

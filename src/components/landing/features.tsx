@@ -36,7 +36,7 @@ export function Features() {
   const t = useT();
   return (
     <section id="features" className="relative px-4 py-24">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-6xl">
         <SectionHeader
           number="03"
           eyebrow={t("section.features.eyebrow")}

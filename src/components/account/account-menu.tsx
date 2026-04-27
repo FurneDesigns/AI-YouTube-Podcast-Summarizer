@@ -15,7 +15,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, LayoutDashboard, LogOut, UserRound } from "lucide-react";
-import { signOutAction } from "@/app/sign-in/actions";
+import { signOutAction } from "@/app/[locale]/sign-in/actions";
 import { useT } from "@/lib/i18n/provider";
 
 export function AccountMenu({

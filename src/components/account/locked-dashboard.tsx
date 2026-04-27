@@ -10,7 +10,7 @@
  * Dependencies: lucide-react, ResendButton.
  */
 import { Lock, Inbox, MailCheck, MousePointerClick } from "lucide-react";
-import { ResendButton } from "@/app/verify/resend-button";
+import { ResendButton } from "@/app/[locale]/verify/resend-button";
 import { useT } from "@/lib/i18n/provider";
 
 const STEPS = [
@@ -30,7 +30,7 @@ export function LockedDashboard({
   const firstName = name.split(" ")[0] || "there";
   return (
     <section className="px-4 pt-12 pb-24 md:pt-16">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-6xl">
         <div className="relative overflow-hidden rounded-[36px] border border-[var(--acid)]/25 bg-[linear-gradient(180deg,rgba(214,255,55,0.05),rgba(255,255,255,0.015))] p-8 md:p-14">
           <span
             aria-hidden

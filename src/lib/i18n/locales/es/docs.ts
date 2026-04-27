@@ -5,7 +5,7 @@ export const docs: Record<string, string> = {
   "docs.eyebrow": "Documentación",
   "docs.number": "D · 01",
   "docs.title.a": "Construye con",
-  "docs.title.b": "Scripty",
+  "docs.title.b": "Hubly",
   "docs.title.c": ".",
   "docs.subtitle":
     "Un endpoint, un esquema, sin sorpresas. Todo lo que necesitas para llamar a la API o exponer tu propia integración.",
@@ -62,7 +62,7 @@ export const docs: Record<string, string> = {
 
   "docs.discovery.title": "Archivos de descubrimiento IA",
   "docs.discovery.body":
-    "Scripty expone manifiestos legibles por máquina para que otros agentes de IA descubran el servicio. Viven en la raíz del proyecto:",
+    "Hubly expone manifiestos legibles por máquina para que otros agentes de IA descubran el servicio. Viven en la raíz del proyecto:",
   "docs.discovery.row.llms": "Descripción de capacidades en texto plano",
   "docs.discovery.row.profile":
     "Descriptor estructurado de capacidades",

@@ -2,7 +2,7 @@
  * ES — common strings.
  */
 export const common: Record<string, string> = {
-  "brand.name": "Scripty",
+  "brand.name": "Hubly",
   "brand.tagline": "Resumidor de YouTube y Podcasts con IA",
 
   "nav.product": "Producto",
@@ -12,7 +12,7 @@ export const common: Record<string, string> = {
   "nav.cta": "Probar gratis",
   "nav.language": "Idioma",
 
-  "footer.copyright": "© 2026 Scripty. Hecho para mentes curiosas.",
+  "footer.copyright": "© 2026 Hubly. Hecho para mentes curiosas.",
   "footer.links.privacy": "Privacidad",
   "footer.links.terms": "Términos",
   "footer.links.contact": "Contacto",

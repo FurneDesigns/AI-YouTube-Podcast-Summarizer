@@ -44,7 +44,7 @@ export function Testimonials() {
   const t = useT();
   return (
     <section className="relative px-4 py-24">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-6xl">
         <SectionHeader
           number="04"
           eyebrow={t("section.testimonials.eyebrow")}

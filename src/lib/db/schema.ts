@@ -23,7 +23,12 @@ import {
   uniqueIndex,
   timestamp,
 } from "drizzle-orm/pg-core";
-import type { StructuredSummary, VideoMeta } from "@/types/summary";
+import type {
+  StructuredSummary,
+  TranscriptSegment,
+  Translations,
+  VideoMeta,
+} from "@/types/summary";
 import type { PlanId } from "@/types/account";
 
 export const users = pgTable(
@@ -66,6 +71,26 @@ export const usageRecords = pgTable(
   })
 );
 
+/**
+ * Server-side anonymous usage cap. Tracks the single free summary an
+ * unauthenticated visitor can run, keyed by client IP — clearing
+ * cookies / localStorage doesn't help bypass it. Per-IP because the
+ * spec is one-shot before account creation.
+ */
+export const anonUsage = pgTable(
+  "anon_usage",
+  {
+    ip: text("ip").primaryKey(),
+    videoId: text("video_id").notNull(),
+    durationSeconds: integer("duration_seconds").notNull(),
+    userAgent: text("user_agent"),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (t) => ({
+    createdIdx: index("anon_usage_created_idx").on(t.createdAt),
+  })
+);
+
 export const projects = pgTable(
   "projects",
   {
@@ -95,7 +120,14 @@ export const summaries = pgTable(
     meta: jsonb("meta").$type<VideoMeta>().notNull(),
     summary: jsonb("summary").$type<StructuredSummary>().notNull(),
     transcript: text("transcript").notNull(),
+    /** Timestamped transcript segments — drives subtitle exports
+     *  (SRT / VTT). Nullable so older rows continue to load. */
+    segments: jsonb("segments").$type<TranscriptSegment[]>(),
     archived: boolean("archived").notNull().default(false),
+    /** Cached AI translations keyed by ISO 639-1 code. Populated on
+     *  demand from /api/translate so the user never re-pays for the
+     *  same language twice. Default {} keeps older rows compatible. */
+    translations: jsonb("translations").$type<Translations>().notNull().default({}),
     createdAt: bigint("created_at", { mode: "number" }).notNull(),
   },
   (t) => ({

@@ -41,7 +41,7 @@ export function CompressionViz() {
 
   return (
     <section id="how" className="relative px-4 py-24">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-6xl">
         <SectionHeader
           number="01"
           eyebrow={t("section.compression.eyebrow")}

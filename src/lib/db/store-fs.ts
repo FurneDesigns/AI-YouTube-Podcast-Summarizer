@@ -2,7 +2,7 @@
  * File-backed JSON store (fallback)
  *
  * Used when DATABASE_URL is not configured. Persists records to a JSON
- * file under the OS temp dir (or `SCRIPTY_DB_PATH`).
+ * file under the OS temp dir (or `HUBLY_DB_PATH`).
  *
  * Inputs: read/write helpers.
  * Outputs: typed records.
@@ -22,12 +22,21 @@ import type {
   User,
 } from "@/types/account";
 
+interface AnonUsageRow {
+  ip: string;
+  videoId: string;
+  durationSeconds: number;
+  userAgent: string | null;
+  createdAt: number;
+}
+
 interface DbShape {
   users: User[];
   subscriptions: Subscription[];
   usage: UsageRecord[];
   summaries: SavedSummary[];
   projects: Project[];
+  anonUsage: AnonUsageRow[];
 }
 
 const EMPTY_DB: DbShape = {
@@ -36,10 +45,11 @@ const EMPTY_DB: DbShape = {
   usage: [],
   summaries: [],
   projects: [],
+  anonUsage: [],
 };
 
 const DB_PATH =
-  process.env.SCRIPTY_DB_PATH ?? join(tmpdir(), "scripty", "db.json");
+  process.env.HUBLY_DB_PATH ?? join(tmpdir(), "hubly", "db.json");
 
 let cache: DbShape | null = null;
 let writeQueue: Promise<void> = Promise.resolve();
@@ -166,9 +176,19 @@ export const fsStore = {
       .filter((r) => (sinceEpochMs ? r.createdAt >= sinceEpochMs : true));
   },
   async saveSummary(
-    input: Omit<SavedSummary, "id" | "createdAt" | "archived" | "projectId"> & {
+    input: Omit<
+      SavedSummary,
+      | "id"
+      | "createdAt"
+      | "archived"
+      | "projectId"
+      | "translations"
+      | "segments"
+    > & {
       archived?: boolean;
       projectId?: string | null;
+      translations?: SavedSummary["translations"];
+      segments?: SavedSummary["segments"];
     }
   ): Promise<SavedSummary> {
     return enqueue(async () => {
@@ -177,6 +197,8 @@ export const fsStore = {
         ...input,
         archived: input.archived ?? false,
         projectId: input.projectId ?? null,
+        translations: input.translations ?? {},
+        segments: input.segments ?? null,
         id: randomUUID(),
         createdAt: Date.now(),
       };
@@ -193,6 +215,8 @@ export const fsStore = {
         ...s,
         archived: s.archived ?? false,
         projectId: s.projectId ?? null,
+        translations: s.translations ?? {},
+        segments: s.segments ?? null,
       }))
       .sort((a, b) => b.createdAt - a.createdAt);
   },
@@ -200,7 +224,13 @@ export const fsStore = {
     const db = await readDb();
     const s = db.summaries.find((x) => x.id === id);
     if (!s) return null;
-    return { ...s, archived: s.archived ?? false, projectId: s.projectId ?? null };
+    return {
+      ...s,
+      archived: s.archived ?? false,
+      projectId: s.projectId ?? null,
+      translations: s.translations ?? {},
+      segments: s.segments ?? null,
+    };
   },
   async deleteSummary(id: string, userId: string): Promise<void> {
     return enqueue(async () => {
@@ -232,6 +262,20 @@ export const fsStore = {
       const db = await readDb();
       const s = db.summaries.find((x) => x.id === id && x.userId === userId);
       if (s) s.projectId = projectId;
+      await persist();
+    });
+  },
+  async setSummaryTranslation(
+    id: string,
+    userId: string,
+    language: string,
+    translation: SavedSummary["translations"][string]
+  ): Promise<void> {
+    return enqueue(async () => {
+      const db = await readDb();
+      const s = db.summaries.find((x) => x.id === id && x.userId === userId);
+      if (!s) return;
+      s.translations = { ...(s.translations ?? {}), [language]: translation };
       await persist();
     });
   },
@@ -279,6 +323,22 @@ export const fsStore = {
       const db = await readDb();
       const p = db.projects.find((x) => x.id === id && x.userId === userId);
       if (p) p.name = name.trim();
+      await persist();
+    });
+  },
+
+  /* ---------- Anonymous (pre-signup) usage cap ---------- */
+  async getAnonUsage(ip: string): Promise<AnonUsageRow | null> {
+    const db = await readDb();
+    return db.anonUsage?.find((r) => r.ip === ip) ?? null;
+  },
+  async recordAnonUsage(input: AnonUsageRow): Promise<void> {
+    return enqueue(async () => {
+      const db = await readDb();
+      if (!db.anonUsage) db.anonUsage = [];
+      const idx = db.anonUsage.findIndex((r) => r.ip === input.ip);
+      if (idx >= 0) db.anonUsage[idx] = input;
+      else db.anonUsage.push(input);
       await persist();
     });
   },

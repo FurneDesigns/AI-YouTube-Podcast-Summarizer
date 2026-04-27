@@ -20,20 +20,20 @@ export interface SessionPayload {
   exp: number;
 }
 
-const COOKIE_NAME = "scripty_sess";
+const COOKIE_NAME = "hubly_sess";
 const DEFAULT_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
 function getSecret(): string {
   const s = process.env.SESSION_SECRET;
   if (!s || s.length < 16) {
     // Dev fallback: stable per-process secret. Warn loudly the first time.
-    if (!process.env.__SCRIPTY_DEV_SECRET_WARNED__) {
+    if (!process.env.__HUBLY_DEV_SECRET_WARNED__) {
       console.warn(
-        "[scripty] SESSION_SECRET is unset or too short — using a dev-only fallback. Set SESSION_SECRET in production."
+        "[hubly] SESSION_SECRET is unset or too short — using a dev-only fallback. Set SESSION_SECRET in production."
       );
-      process.env.__SCRIPTY_DEV_SECRET_WARNED__ = "1";
+      process.env.__HUBLY_DEV_SECRET_WARNED__ = "1";
     }
-    return "scripty-dev-fallback-do-not-use-in-prod-please-set-SESSION_SECRET";
+    return "hubly-dev-fallback-do-not-use-in-prod-please-set-SESSION_SECRET";
   }
   return s;
 }

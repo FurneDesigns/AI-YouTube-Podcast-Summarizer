@@ -14,6 +14,7 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LocaleLink } from "@/components/i18n/locale-link";
 import { useT } from "@/lib/i18n/provider";
 
 export function CtaBanner() {
@@ -25,7 +26,7 @@ export function CtaBanner() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
-        className="relative mx-auto max-w-7xl overflow-hidden rounded-[36px] border border-white/8"
+        className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] border border-white/8"
       >
         <div className="absolute inset-0 -z-10">
           <div
@@ -66,9 +67,9 @@ export function CtaBanner() {
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </a>
-            <a href="/pricing" className="text-sm text-white/75 hover:text-white underline-offset-4 hover:underline">
+            <LocaleLink href="/pricing" className="text-sm text-white/75 hover:text-white underline-offset-4 hover:underline">
               {t("nav.pricing")} →
-            </a>
+            </LocaleLink>
           </div>
         </div>
       </motion.div>

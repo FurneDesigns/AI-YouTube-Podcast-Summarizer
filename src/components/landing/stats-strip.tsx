@@ -89,7 +89,7 @@ export function StatsStrip() {
         initial={{ opacity: 0, y: 12 }}
         animate={inView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.5 }}
-        className="mx-auto grid max-w-7xl grid-cols-2 overflow-hidden rounded-3xl border border-white/8 bg-white/[0.02] md:grid-cols-4"
+        className="mx-auto grid max-w-6xl grid-cols-2 overflow-hidden rounded-3xl border border-white/8 bg-white/[0.02] md:grid-cols-4"
       >
         {STATS.map((s, i) => (
           <div

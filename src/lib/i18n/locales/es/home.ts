@@ -38,7 +38,7 @@ export const home: Record<string, string> = {
   "section.compression.title.b": "dos horas",
   "section.compression.title.c": "a un café.",
   "section.compression.subtitle":
-    "El audio largo es rico — pero lento. Scripty convierte transcripts densos en insight estructurado que sí puedes ojear.",
+    "El audio largo es rico — pero lento. Hubly convierte transcripts densos en insight estructurado que sí puedes ojear.",
   "section.compression.in.label": "Entrada",
   "section.compression.out.label": "Salida",
   "section.compression.in.value": "2h 14m",

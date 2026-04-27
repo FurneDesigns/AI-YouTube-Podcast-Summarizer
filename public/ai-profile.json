@@ -1,7 +1,7 @@
 {
-  "name": "Scripty",
+  "name": "Hubly",
   "description": "AI YouTube & Podcast Summarizer — turn long videos into structured insight.",
-  "url": "https://scripty.app",
+  "url": "https://hubly.app",
   "version": "1.0.0",
   "license": "MIT",
   "languages": ["en", "es"],

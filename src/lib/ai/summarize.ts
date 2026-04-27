@@ -45,23 +45,36 @@ function chunkTranscript(text: string, max = CHUNK_CHAR_BUDGET): string[] {
   return chunks;
 }
 
-const FINAL_SYSTEM_PROMPT = `You are an expert content strategist who turns long-form video transcripts (podcasts, interviews, tutorials, talks) into a polished, structured summary.
+const FINAL_SYSTEM_PROMPT_BASE = `You are an expert editor who turns long-form video transcripts (podcasts, interviews, tutorials, talks, lectures) into a polished, structured editorial report.
 
 Always respond with VALID JSON matching this exact schema:
 {
   "title": string,                              // catchy title for the video
-  "shortSummary": string,                       // 2-3 sentence elevator pitch
-  "detailedSummary": string,                    // 200-400 word rich summary
+  "language": string,                           // ISO 639-1 code of the SOURCE transcript language ("en", "es", "fr"…). Detect from the transcript itself.
+  "shortSummary": string,                       // 2-3 sentence elevator pitch (for cards / OG)
+  "detailedSummary": string,                    // 200-400 word narrative summary (legacy field)
+  "professionalSummary": string,                // 100-150 word editorial intro paragraph that opens the report. Identify the show / hosts / format and the central theme. Confident, neutral, no fluff.
   "keyTakeaways": string[],                     // 5-8 strong, concrete takeaways
-  "chapters": [                                 // 4-10 chapters
+  "timeline": [                                 // 5-12 time-stamped highlights (table rows)
+    { "timestamp": "MM:SS" or "MM:SS - MM:SS" or "HH:MM:SS", "event": string, "details": string }
+  ],
+  "keyConcepts": [                              // 3-8 grouped insights — each topic has 2-6 sub-bullets
+    { "topic": string, "points": string[] }
+  ],
+  "definitions": [                              // 0-8 acronyms / domain-specific terms used in the source
+    { "term": string, "definition": string }
+  ],
+  "conclusions": string[],                      // 3-7 punchy closing reflections / lessons
+  "keywords": string[],                         // 6-15 single-word or short keyword tags
+  "chapters": [                                 // 4-10 chapters (kept for the legacy chapters tab)
     { "title": string, "timestamp": "HH:MM" or "MM:SS", "summary": string }
   ],
   "importantQuotes": [                          // 3-6 standout quotes
     { "text": string, "speaker"?: string, "timestamp"?: string }
   ],
-  "actionItems": string[],                      // 3-7 concrete things the viewer can do
-  "topics": string[],                           // 4-8 single-phrase topics/tags
-  "faq": [                                      // 3-6 Q&A pairs based on the content
+  "actionItems": string[],                      // 3-7 concrete things the viewer can do (empty if pure entertainment)
+  "topics": string[],                           // 4-8 single-phrase topic tags
+  "faq": [                                      // 3-6 Q&A pairs grounded in the content
     { "question": string, "answer": string }
   ]
 }
@@ -69,23 +82,151 @@ Always respond with VALID JSON matching this exact schema:
 Rules:
 - Be concrete. Avoid generic phrases like "discusses many things".
 - Preserve insights, frameworks, numbers and names.
-- Do NOT invent facts not present in the source.
-- Write in the same language as the transcript.
+- Do NOT invent facts not present in the source. If the source has no acronyms, return an empty "definitions" array.
+- The "timeline" is the spine of the report — it should read like a faithful chronological log of what was discussed.
+- "keyConcepts" groups bullets under thematic headings; do not repeat the same point in multiple groups.
 - Output ONLY the JSON object, no markdown fences, no commentary.`;
 
-const PARTIAL_SYSTEM_PROMPT = `You are condensing one section of a long video transcript. Produce a dense factual digest that preserves names, numbers, frameworks, and key arguments. Keep it under 350 words. No preamble, no markdown.`;
+/** Build the final prompt with a hard language lock so the model can't
+ *  drift to an unrelated language (we've seen GPT-4o-mini sometimes
+ *  output Arabic/Chinese for English transcripts when the lock was
+ *  only "same language as the source"). */
+function finalSystemPrompt(languageCode: string, languageName: string): string {
+  return `${FINAL_SYSTEM_PROMPT_BASE}
+
+OUTPUT LANGUAGE — NON-NEGOTIABLE
+The transcript language has been detected as "${languageName}" (ISO: ${languageCode}).
+Every prose value in the JSON (title, shortSummary, detailedSummary, professionalSummary, keyTakeaways[], timeline[].event/details, keyConcepts[].topic/points[], definitions[].definition, conclusions[], faq[].question/answer, importantQuotes[].text, actionItems[], topics[], keywords[]) MUST be written in ${languageName}.
+Do NOT translate the source. Do NOT switch to any other language. Set the JSON's "language" field to exactly "${languageCode}".
+If the transcript fragments look mixed, default to ${languageName}.`;
+}
+
+function partialSystemPrompt(languageCode: string, languageName: string): string {
+  return `You are condensing one section of a long video transcript. Produce a dense factual digest that preserves names, numbers, frameworks, and key arguments. Keep it under 350 words. No preamble, no markdown.
+
+OUTPUT LANGUAGE: write your entire digest in ${languageName} (ISO: ${languageCode}). Do NOT translate. Do NOT switch languages.`;
+}
+
+/** Best-effort source-language detection.
+ *
+ *  Step 1: cheap Unicode-script sniff for non-Latin scripts (Arabic,
+ *  Chinese, Japanese, Korean, Cyrillic, Hebrew, Devanagari) — those
+ *  are unambiguous from character counts alone.
+ *
+ *  Step 2: if the sample is mostly Latin script, ask the model for
+ *  the ISO 639-1 code. ~50 input tokens, ~3 output tokens — basically
+ *  free.
+ *
+ *  Returns a 2-letter ISO 639-1 code, defaulting to "en". */
+async function detectLanguage(
+  client: OpenAI | null,
+  transcript: string
+): Promise<string> {
+  const sample = transcript.slice(0, 1500);
+  const sniff = sniffScript(sample);
+  if (sniff) return sniff;
+
+  if (!client) return "en";
+  try {
+    const res = await client.chat.completions.create({
+      model: MODEL,
+      temperature: 0,
+      max_tokens: 4,
+      messages: [
+        {
+          role: "system",
+          content:
+            'Reply with ONLY the ISO 639-1 code (two lowercase letters) for the dominant language of the user text. Examples: "en", "es", "fr", "pt", "de", "it", "nl", "ru", "ar", "ja", "zh", "ko". No punctuation, no quotes, no explanation.',
+        },
+        { role: "user", content: sample.slice(0, 600) },
+      ],
+    });
+    const raw = res.choices[0]?.message?.content ?? "en";
+    const code = raw.trim().toLowerCase().match(/[a-z]{2}/)?.[0] ?? "en";
+    return code;
+  } catch {
+    return "en";
+  }
+}
+
+/** Pure character-count heuristic. Returns a code only when one of
+ *  the major non-Latin scripts dominates the sample. */
+function sniffScript(text: string): string | null {
+  const counts: Record<string, number> = {};
+  for (const ch of text) {
+    const cp = ch.codePointAt(0) ?? 0;
+    if (cp >= 0x0600 && cp <= 0x06ff) counts.ar = (counts.ar ?? 0) + 1;
+    else if (cp >= 0x0590 && cp <= 0x05ff)
+      counts.he = (counts.he ?? 0) + 1;
+    else if (cp >= 0x0400 && cp <= 0x04ff)
+      counts.ru = (counts.ru ?? 0) + 1;
+    else if (cp >= 0x4e00 && cp <= 0x9fff)
+      counts.zh = (counts.zh ?? 0) + 1;
+    else if (
+      (cp >= 0x3040 && cp <= 0x309f) ||
+      (cp >= 0x30a0 && cp <= 0x30ff)
+    )
+      counts.ja = (counts.ja ?? 0) + 1;
+    else if (cp >= 0xac00 && cp <= 0xd7af)
+      counts.ko = (counts.ko ?? 0) + 1;
+    else if (cp >= 0x0900 && cp <= 0x097f)
+      counts.hi = (counts.hi ?? 0) + 1;
+  }
+  const total = text.length || 1;
+  for (const [code, n] of Object.entries(counts)) {
+    if (n / total > 0.15) return code;
+  }
+  return null;
+}
+
+const LANG_NAMES: Record<string, string> = {
+  en: "English",
+  es: "Spanish",
+  fr: "French",
+  de: "German",
+  it: "Italian",
+  pt: "Portuguese",
+  nl: "Dutch",
+  ru: "Russian",
+  ar: "Arabic",
+  ja: "Japanese",
+  zh: "Chinese",
+  ko: "Korean",
+  hi: "Hindi",
+  he: "Hebrew",
+  pl: "Polish",
+  tr: "Turkish",
+  sv: "Swedish",
+  no: "Norwegian",
+  da: "Danish",
+  fi: "Finnish",
+  el: "Greek",
+  cs: "Czech",
+  ro: "Romanian",
+  hu: "Hungarian",
+  uk: "Ukrainian",
+  vi: "Vietnamese",
+  id: "Indonesian",
+  th: "Thai",
+};
+
+function languageName(code: string): string {
+  return LANG_NAMES[code] ?? code.toUpperCase();
+}
 
 async function summarizePartial(
   client: OpenAI,
   chunk: string,
   index: number,
-  total: number
+  total: number,
+  langCode: string,
+  langName: string
 ): Promise<string> {
   const res = await client.chat.completions.create({
     model: MODEL,
     temperature: 0.3,
     messages: [
-      { role: "system", content: PARTIAL_SYSTEM_PROMPT },
+      { role: "system", content: partialSystemPrompt(langCode, langName) },
       {
         role: "user",
         content: `Section ${index + 1} of ${total}:\n\n${chunk}`,
@@ -98,14 +239,16 @@ async function summarizePartial(
 async function summarizeFinal(
   client: OpenAI,
   videoTitle: string,
-  combinedDigest: string
+  combinedDigest: string,
+  langCode: string,
+  langName: string
 ): Promise<StructuredSummary> {
   const res = await client.chat.completions.create({
     model: MODEL,
     temperature: 0.4,
     response_format: { type: "json_object" },
     messages: [
-      { role: "system", content: FINAL_SYSTEM_PROMPT },
+      { role: "system", content: finalSystemPrompt(langCode, langName) },
       {
         role: "user",
         content: `Video title: ${videoTitle}\n\nCombined section digests:\n\n${combinedDigest}`,
@@ -114,7 +257,12 @@ async function summarizeFinal(
   });
   const raw = res.choices[0]?.message?.content ?? "{}";
   const parsed = JSON.parse(raw);
-  return summarySchema.parse(parsed);
+  const validated = summarySchema.parse(parsed);
+  // Authoritative override: trust our detection, not the model's guess.
+  // Prevents a downstream "this video is in Arabic" mislabel even if
+  // the model wrote half the strings in Arabic by accident.
+  validated.language = langCode;
+  return validated;
 }
 
 export async function generateSummary(
@@ -125,17 +273,36 @@ export async function generateSummary(
   if (!client) return demoSummary(videoTitle, transcript);
 
   try {
+    // Lock the output language up-front so chunk-level digests don't
+    // drift into a different language than the final pass.
+    const langCode = await detectLanguage(client, transcript);
+    const langName = languageName(langCode);
+
     const chunks = chunkTranscript(transcript);
     if (chunks.length === 1) {
-      return await summarizeFinal(client, videoTitle, chunks[0]);
+      return await summarizeFinal(
+        client,
+        videoTitle,
+        chunks[0],
+        langCode,
+        langName
+      );
     }
     const partials = await Promise.all(
-      chunks.map((c, i) => summarizePartial(client, c, i, chunks.length))
+      chunks.map((c, i) =>
+        summarizePartial(client, c, i, chunks.length, langCode, langName)
+      )
     );
     const combined = partials
       .map((p, i) => `=== Section ${i + 1} ===\n${p}`)
       .join("\n\n");
-    return await summarizeFinal(client, videoTitle, combined);
+    return await summarizeFinal(
+      client,
+      videoTitle,
+      combined,
+      langCode,
+      langName
+    );
   } catch (err) {
     console.error("[ai] summarization failed", err);
     throw err;
@@ -148,14 +315,17 @@ function demoSummary(title: string, transcript: string): StructuredSummary {
   const sample = transcript.slice(0, 800).replace(/\s+/g, " ").trim();
   return {
     title: title || "AI-generated summary",
+    language: "en",
     shortSummary:
       "This is a demo summary generated locally because no OPENAI_API_KEY is set. Add a key to .env.local to see real AI output. The content below is a structural placeholder reflecting the real schema.",
     detailedSummary:
-      "Scripty would normally chunk the transcript, summarize each section, and merge the parts into a structured response covering the main arguments, frameworks, and standout moments. " +
+      "Hubly would normally chunk the transcript, summarize each section, and merge the parts into a structured response covering the main arguments, frameworks, and standout moments. " +
       "In demo mode we surface the first portion of the transcript so the UI is fully populated and styled. Connect an OpenAI key to unlock production-quality summaries with real takeaways, chapters, quotes, and action items. " +
       "Sample of the transcript: " +
       sample +
       "…",
+    professionalSummary:
+      "Demo mode editorial introduction. With a real OPENAI_API_KEY this paragraph would frame the show, the hosts, the format and the central theme of the episode in a confident, neutral tone — the kind of intro a senior editor would write before the structured report.",
     keyTakeaways: [
       "Demo mode is active — set OPENAI_API_KEY to enable AI summarization.",
       "The structure below mirrors the real production schema.",
@@ -163,6 +333,40 @@ function demoSummary(title: string, transcript: string): StructuredSummary {
       "Outputs are validated against a Zod schema before reaching the UI.",
       "All copy passes through i18n — no hardcoded strings in components.",
     ],
+    timeline: [
+      { timestamp: "00:00 - 00:05", event: "Cold open", details: "Hosts set the tone for the episode and tease what's coming." },
+      { timestamp: "00:05 - 00:20", event: "Core thesis introduced", details: "The central argument is laid out plainly." },
+      { timestamp: "00:20 - 00:45", event: "Framework explained", details: "A practical model is unpacked with examples." },
+      { timestamp: "00:45 - 01:05", event: "Case studies", details: "Two concrete examples drive the point home." },
+      { timestamp: "01:05 - 01:20", event: "Closing reflections", details: "Takeaways and a call to action." },
+    ],
+    keyConcepts: [
+      {
+        topic: "Editorial framing",
+        points: [
+          "Demo mode mirrors the production schema 1:1.",
+          "All copy is i18n-bound — no hardcoded strings in components.",
+        ],
+      },
+      {
+        topic: "AI pipeline",
+        points: [
+          "Long transcripts are chunked at sentence boundaries.",
+          "Each chunk is digested before the final structured pass.",
+          "Output is validated with Zod before it reaches the UI.",
+        ],
+      },
+    ],
+    definitions: [
+      { term: "OPENAI_API_KEY", definition: "Environment variable that unlocks real summarization." },
+      { term: "i18n", definition: "Internationalization — the practice of decoupling display strings from code." },
+    ],
+    conclusions: [
+      "Add OPENAI_API_KEY to .env.local to leave demo mode behind.",
+      "The shape of the response is stable; only the content changes once a key is set.",
+      "Saved summaries created in demo mode remain readable after switching to live AI.",
+    ],
+    keywords: ["AI", "summarization", "demo", "editorial", "i18n", "Hubly"],
     chapters: [
       { title: "Introduction", timestamp: "00:00", summary: "Speaker sets the stage." },
       { title: "Core argument", timestamp: "05:30", summary: "Main thesis is laid out." },

@@ -27,6 +27,7 @@ import { Card } from "@/components/ui/card";
 import { LoadingStages, type Stage } from "./loading-stages";
 import { SummaryView } from "./summary-view";
 import { UpgradeModal } from "@/components/account/upgrade-modal";
+import { AnonUpgradeModal } from "@/components/account/anon-upgrade-modal";
 import { extractVideoId } from "@/lib/youtube/parse";
 import { useT } from "@/lib/i18n/provider";
 import {
@@ -70,6 +71,11 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
   const [data, setData] = useState<SummarizeSuccess | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [upgradeUsage, setUpgradeUsage] = useState<RateLimitUsage | null>(null);
+  const [anonGate, setAnonGate] = useState<{
+    kind: "duration" | "quota";
+    requestedSeconds?: number;
+    limitSeconds: number;
+  } | null>(null);
   const stageTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const abortRef = useRef<AbortController | null>(null);
   const usageStartedRef = useRef(false);
@@ -138,6 +144,25 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
               setStatus("idle");
               return;
             }
+            if (
+              json.error === "ANON_QUOTA" ||
+              json.error === "ANON_DURATION_LIMIT"
+            ) {
+              const al = (json as unknown as {
+                anonLimit?: {
+                  durationSeconds: number;
+                  limitSeconds: number;
+                  kind: "duration" | "quota";
+                };
+              }).anonLimit;
+              setAnonGate({
+                kind: al?.kind ?? (json.error === "ANON_QUOTA" ? "quota" : "duration"),
+                requestedSeconds: al?.durationSeconds,
+                limitSeconds: al?.limitSeconds ?? 45 * 60,
+              });
+              setStatus("idle");
+              return;
+            }
             setError(mapError(t, json.error));
             setStatus("error");
             return;
@@ -147,7 +172,16 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
           const reader = res.body!.getReader();
           const decoder = new TextDecoder();
           let buffer = "";
-          let final: (SummarizeResponse & { usage?: RateLimitUsage }) | null = null;
+          let final:
+            | (SummarizeResponse & {
+                usage?: RateLimitUsage;
+                anonLimit?: {
+                  durationSeconds: number;
+                  limitSeconds: number;
+                  kind: "duration" | "quota";
+                };
+              })
+            | null = null;
           let aborted = false;
           while (!aborted) {
             const { done, value: chunk } = await reader.read();
@@ -163,6 +197,11 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
                 error?: SummarizeResponse extends { error: infer E } ? E : string;
                 message?: string;
                 usage?: RateLimitUsage;
+                anonLimit?: {
+                  durationSeconds: number;
+                  limitSeconds: number;
+                  kind: "duration" | "quota";
+                };
                 ok?: boolean;
                 meta?: SummarizeSuccess["meta"];
                 summary?: SummarizeSuccess["summary"];
@@ -191,7 +230,15 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
                   error: (evt.error ?? "UNKNOWN") as never,
                   message: evt.message ?? "",
                   usage: evt.usage,
-                } as SummarizeResponse & { usage?: RateLimitUsage };
+                  anonLimit: evt.anonLimit,
+                } as SummarizeResponse & {
+                  usage?: RateLimitUsage;
+                  anonLimit?: {
+                    durationSeconds: number;
+                    limitSeconds: number;
+                    kind: "duration" | "quota";
+                  };
+                };
                 aborted = true;
                 break;
               }
@@ -206,6 +253,21 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
             if (final && !final.ok) {
               if (final.error === "RATE_LIMIT") {
                 setUpgradeUsage(final.usage ?? null);
+                setStatus("idle");
+                return;
+              }
+              if (
+                final.error === "ANON_QUOTA" ||
+                final.error === "ANON_DURATION_LIMIT"
+              ) {
+                const al = final.anonLimit;
+                setAnonGate({
+                  kind:
+                    al?.kind ??
+                    (final.error === "ANON_QUOTA" ? "quota" : "duration"),
+                  requestedSeconds: al?.durationSeconds,
+                  limitSeconds: al?.limitSeconds ?? 45 * 60,
+                });
                 setStatus("idle");
                 return;
               }
@@ -258,6 +320,13 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
         open={upgradeUsage !== null}
         usage={upgradeUsage ?? undefined}
         onClose={() => setUpgradeUsage(null)}
+      />
+      <AnonUpgradeModal
+        open={anonGate !== null}
+        kind={anonGate?.kind ?? "quota"}
+        requestedSeconds={anonGate?.requestedSeconds}
+        limitSeconds={anonGate?.limitSeconds}
+        onClose={() => setAnonGate(null)}
       />
       <AnimatePresence mode="wait">
         {status !== "success" && (

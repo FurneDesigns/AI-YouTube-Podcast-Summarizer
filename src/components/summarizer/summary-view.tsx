@@ -16,6 +16,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BookOpen,
+  Captions,
   Check,
   ChevronDown,
   ChevronUp,
@@ -34,15 +35,21 @@ import { Card } from "@/components/ui/card";
 import { Tabs, type TabItem } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { DownloadMenu } from "./download-menu";
+import { TranslateButton, type LangCode } from "./translate-button";
 import { useT } from "@/lib/i18n/provider";
-import { exportSummary } from "@/lib/export/formats";
+import { exportSection } from "@/lib/export/formats";
+import { exportSubtitles, resolveSubtitleCues } from "@/lib/export/subtitles";
 import {
   formatDuration,
   splitIntoParagraphs,
   estimateReadingTimeSeconds,
   wordCount,
 } from "@/lib/utils";
-import type { SummarizeSuccess } from "@/types/summary";
+import {
+  normalizeSummary,
+  type SummarizeSuccess,
+  type StructuredSummary,
+} from "@/types/summary";
 
 interface Props {
   data: SummarizeSuccess;
@@ -68,7 +75,8 @@ type TabId =
   | "quotes"
   | "actions"
   | "faq"
-  | "transcript";
+  | "transcript"
+  | "subtitles";
 
 export function SummaryView({
   data,
@@ -81,10 +89,35 @@ export function SummaryView({
   loading,
 }: Props) {
   const t = useT();
-  const { summary, meta, transcript } = data;
+  const { meta } = data;
   const isCollapsed = collapsible && collapsed;
   const [tab, setTab] = useState<TabId>("summary");
   const [copied, setCopied] = useState(false);
+  /** Translation cache (in-session + hydrated from saved summary).
+   *  Keyed by ISO 639-1 code so we never call /api/translate twice
+   *  for the same target during a session. */
+  const [translationCache, setTranslationCache] = useState<
+    Record<string, { summary: StructuredSummary; transcript: string }>
+  >(() => {
+    // Hydrate from data.translations if present (saved summary path).
+    const seed = data.translations ?? {};
+    return { ...seed };
+  });
+  /** Active translation language; null when displaying the original. */
+  const [activeLang, setActiveLang] = useState<LangCode | null>(null);
+
+  const sourceLanguage = data.summary.language ?? data.language ?? "en";
+  const translation = activeLang ? translationCache[activeLang] : null;
+
+  /** Effective summary used by every tab — translation when active.
+   *  Normalized once so older saved summaries (missing new fields)
+   *  render safely without runtime undefined errors. */
+  const summary = useMemo(
+    () => normalizeSummary(translation?.summary ?? data.summary),
+    [translation, data.summary]
+  );
+  /** Transcript shown to the user — translated version when active. */
+  const transcript = translation?.transcript ?? data.transcript;
 
   const tabs: TabItem[] = useMemo(
     () => [
@@ -95,19 +128,36 @@ export function SummaryView({
       { id: "actions", label: t("tabs.actions"), icon: <ListChecks className="h-3.5 w-3.5" />, count: summary.actionItems.length },
       { id: "faq", label: t("tabs.faq"), icon: <HelpCircle className="h-3.5 w-3.5" />, count: summary.faq.length },
       { id: "transcript", label: t("tabs.transcript"), icon: <BookOpen className="h-3.5 w-3.5" /> },
+      { id: "subtitles", label: t("tabs.subtitles"), icon: <Captions className="h-3.5 w-3.5" />, count: data.segments?.length },
     ],
-    [summary, t]
+    [summary, data.segments, t]
   );
 
-  const markdown = useMemo(
-    () => exportSummary("markdown", { summary, meta, transcript }).content,
-    [summary, meta, transcript]
-  );
   const slug = useMemo(() => slugify(summary.title || "summary"), [summary.title]);
 
+  /** Copy emits the markdown for whichever tab the user is on right
+   *  now (Summary tab → editorial report, Chapters tab → just the
+   *  timestamps, Subtitles tab → cue list, etc). For Subtitles we
+   *  prefer the SRT-flavored output which copies cleanly into editor
+   *  or chat windows. */
   async function copy() {
     try {
-      await navigator.clipboard.writeText(markdown);
+      let text: string;
+      if (tab === "subtitles") {
+        text = exportSubtitles("txt", {
+          segments: data.segments,
+          timeline: summary.timeline,
+          transcript,
+          durationSeconds: meta.durationSeconds,
+        }).content;
+      } else {
+        text = exportSection(tab, "markdown", {
+          summary,
+          meta,
+          transcript,
+        }).content;
+      }
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
@@ -205,12 +255,26 @@ export function SummaryView({
         </a>
 
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 text-xs text-foreground/60">
+          <div
+            className={
+              "flex min-w-0 items-center gap-2 text-xs text-foreground/60 " +
+              // Reserve right-side space ONLY on the meta strip so a long
+              // YouTube title slides into ellipsis before reaching the
+              // collapse pill, instead of pushing under it.
+              (collapsible ? "pr-32 md:pr-44 lg:pr-48" : "")
+            }
+          >
             <Badge variant="brand">
               <Sparkles className="h-3 w-3" />
               {t("summary.ai_badge")}
             </Badge>
-            <span className="truncate">{meta.title}</span>
+            {activeLang && (
+              <Badge variant="soft" className="border-[var(--acid)]/35 bg-[var(--acid)]/10 text-[var(--acid)]">
+                {t("summary.translate.shown_in")}{" "}
+                {t(`summary.translate.lang.${activeLang}`)}
+              </Badge>
+            )}
+            <span className="min-w-0 flex-1 truncate">{meta.title}</span>
           </div>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight md:text-3xl">
             <span className="gradient-text-static">{summary.title}</span>
@@ -269,11 +333,34 @@ export function SummaryView({
               </>
             )}
           </Button>
+          <TranslateButton
+            summary={data.summary}
+            transcript={data.transcript}
+            sourceLanguage={sourceLanguage}
+            currentLanguage={activeLang}
+            cachedLanguages={new Set(Object.keys(translationCache))}
+            summaryId={data.id}
+            onTranslated={(lang, payload) => {
+              if (lang && payload) {
+                setTranslationCache((prev) => ({
+                  ...prev,
+                  [lang]: payload,
+                }));
+                setActiveLang(lang);
+              } else {
+                setActiveLang(null);
+              }
+            }}
+          />
           <DownloadMenu
             summary={summary}
             meta={meta}
             transcript={transcript}
+            segments={data.segments}
+            timeline={summary.timeline}
             slug={slug}
+            currentTabId={tab}
+            currentTabLabel={tabs.find((tt) => tt.id === tab)?.label ?? ""}
           />
           {onRegenerate && (
             <Button
@@ -313,10 +400,7 @@ export function SummaryView({
             className="prose-invert"
           >
             {tab === "summary" && (
-              <SummaryProse
-                lead={summary.shortSummary}
-                detailed={summary.detailedSummary}
-              />
+              <SummaryReport summary={summary} />
             )}
 
             {tab === "takeaways" && (
@@ -413,6 +497,15 @@ export function SummaryView({
             )}
 
             {tab === "transcript" && <TranscriptProse text={transcript} />}
+
+            {tab === "subtitles" && (
+              <SubtitlesPanel
+                segments={data.segments}
+                timeline={summary.timeline}
+                transcript={transcript}
+                durationSeconds={meta.durationSeconds}
+              />
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -432,26 +525,35 @@ function slugify(text: string): string {
 }
 
 /* ============================================================
- * Reading-friendly Summary prose
+ * SummaryReport — editorial structured report
  * ============================================================
- * Lead paragraph (display serif, italic, larger) + detailed body
- * split into paragraphs, with a drop-cap on the first paragraph,
- * a measure-constrained column and a left-side numbered rail.
+ * Renders the new rich Summary tab:
+ *   1. Professional summary paragraph
+ *   2. Timeline of highlights (table)
+ *   3. Key points & core concepts (grouped bullets)
+ *   4. Definitions & acronyms (table)
+ *   5. Conclusions & reflections (numbered list)
+ *   6. Keywords cloud
+ *
+ * Falls back gracefully when older saved summaries don't have the new
+ * fields (timeline / keyConcepts / definitions / conclusions /
+ * keywords / professionalSummary may be empty arrays / strings).
  */
-function SummaryProse({
-  lead,
-  detailed,
-}: {
-  lead: string;
-  detailed: string;
-}) {
+function SummaryReport({ summary }: { summary: StructuredSummary }) {
   const t = useT();
-  const paragraphs = useMemo(() => splitIntoParagraphs(detailed, 3), [detailed]);
+  const intro = summary.professionalSummary || summary.detailedSummary;
   const seconds = useMemo(
-    () => estimateReadingTimeSeconds(`${lead} ${detailed}`),
-    [lead, detailed]
+    () => estimateReadingTimeSeconds(intro + " " + summary.shortSummary),
+    [intro, summary.shortSummary]
   );
-  const words = useMemo(() => wordCount(`${lead} ${detailed}`), [lead, detailed]);
+  const words = useMemo(
+    () => wordCount(intro + " " + summary.shortSummary),
+    [intro, summary.shortSummary]
+  );
+  const introParagraphs = useMemo(
+    () => splitIntoParagraphs(intro, 3),
+    [intro]
+  );
 
   return (
     <article className="w-full">
@@ -464,39 +566,198 @@ function SummaryProse({
         <span>{t("summary.meta.generated")}</span>
       </div>
 
-      {/* Lead */}
-      <p className="display text-balance text-[22px] leading-[1.45] text-foreground/95 md:text-[26px] md:leading-[1.4]">
-        <span className="not-italic text-foreground/45 mr-1">“</span>
-        {lead}
-        <span className="not-italic text-foreground/45 ml-0.5">”</span>
-      </p>
+      {/* 1. Professional summary */}
+      <Section heading={t("summary.section.intro")} number="01">
+        <div className="space-y-4 text-[16px] leading-[1.75] text-foreground/85 md:text-[17px]">
+          {introParagraphs.length > 0 ? (
+            introParagraphs.map((p, i) => (
+              <p
+                key={i}
+                className="first:first-letter:float-left first:first-letter:mr-2 first:first-letter:font-medium first:first-letter:text-[52px] first:first-letter:leading-[0.85] first:first-letter:bg-[linear-gradient(135deg,var(--brand-1),var(--brand-3))] first:first-letter:bg-clip-text first:first-letter:text-transparent"
+              >
+                {p}
+              </p>
+            ))
+          ) : (
+            <p className="italic text-foreground/55">{summary.shortSummary}</p>
+          )}
+        </div>
+      </Section>
 
-      <div className="my-7 flex items-center gap-4">
-        <span className="h-px flex-1 bg-white/8" />
-        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/40">
-          {t("summary.detailed_label")}
-        </span>
-        <span className="h-px flex-1 bg-white/8" />
-      </div>
+      {/* 2. Timeline of highlights */}
+      {summary.timeline.length > 0 && (
+        <Section heading={t("summary.section.timeline")} number="02">
+          <div className="overflow-x-auto rounded-2xl border border-white/8">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead className="bg-white/[0.03]">
+                <tr className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/55">
+                  <th className="w-44 px-4 py-3">
+                    {t("summary.section.timeline.col.time")}
+                  </th>
+                  <th className="w-1/3 px-4 py-3">
+                    {t("summary.section.timeline.col.event")}
+                  </th>
+                  <th className="px-4 py-3">
+                    {t("summary.section.timeline.col.details")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {summary.timeline.map((row, i) => (
+                  <tr
+                    key={i}
+                    className="border-t border-white/5 transition-colors hover:bg-white/[0.02]"
+                  >
+                    <td className="px-4 py-3 font-mono text-xs tabular-nums text-foreground/80">
+                      {row.timestamp}
+                    </td>
+                    <td className="px-4 py-3 font-medium text-foreground/95">
+                      {row.event}
+                    </td>
+                    <td className="px-4 py-3 text-foreground/70">
+                      {row.details}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+      )}
 
-      {/* Body */}
-      <div className="space-y-5 text-[17px] leading-[1.75] text-foreground/85 md:text-[18px]">
-        {paragraphs.map((p, i) => (
-          <p
-            key={i}
-            className="relative pl-9 first:first-letter:float-left first:first-letter:mr-2 first:first-letter:font-medium first:first-letter:text-[56px] first:first-letter:leading-[0.85] first:first-letter:bg-[linear-gradient(135deg,var(--brand-1),var(--brand-3))] first:first-letter:bg-clip-text first:first-letter:text-transparent"
-          >
-            <span
-              aria-hidden
-              className="absolute left-0 top-1.5 select-none font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/30"
-            >
-              {String(i + 1).padStart(2, "0")}
-            </span>
-            {p}
-          </p>
-        ))}
-      </div>
+      {/* 3. Key points & concepts */}
+      {summary.keyConcepts.length > 0 && (
+        <Section heading={t("summary.section.concepts")} number="03">
+          <div className="space-y-5">
+            {summary.keyConcepts.map((group, i) => (
+              <div
+                key={i}
+                className="rounded-2xl border border-white/8 bg-white/[0.025] p-5 md:p-6"
+              >
+                <h4 className="text-base font-medium tracking-tight text-foreground md:text-lg">
+                  <span className="mr-3 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/45">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  {group.topic}
+                </h4>
+                <ul className="mt-3 space-y-2">
+                  {group.points.map((point, j) => (
+                    <li
+                      key={j}
+                      className="flex gap-3 text-sm leading-relaxed text-foreground/80 md:text-[15px]"
+                    >
+                      <span
+                        aria-hidden
+                        className="mt-2 inline-block h-1 w-1 shrink-0 rounded-full bg-[var(--acid)]/70"
+                      />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {/* 4. Definitions / acronyms */}
+      {summary.definitions.length > 0 && (
+        <Section heading={t("summary.section.definitions")} number="04">
+          <div className="overflow-x-auto rounded-2xl border border-white/8">
+            <table className="w-full min-w-[480px] text-left text-sm">
+              <thead className="bg-white/[0.03]">
+                <tr className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/55">
+                  <th className="w-56 px-4 py-3">
+                    {t("summary.section.definitions.col.term")}
+                  </th>
+                  <th className="px-4 py-3">
+                    {t("summary.section.definitions.col.definition")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {summary.definitions.map((row, i) => (
+                  <tr
+                    key={i}
+                    className="border-t border-white/5 transition-colors hover:bg-white/[0.02]"
+                  >
+                    <td className="px-4 py-3 font-mono text-xs uppercase tracking-[0.12em] text-[var(--acid)]">
+                      {row.term}
+                    </td>
+                    <td className="px-4 py-3 text-foreground/80">
+                      {row.definition}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+      )}
+
+      {/* 5. Conclusions & reflections */}
+      {summary.conclusions.length > 0 && (
+        <Section heading={t("summary.section.conclusions")} number="05">
+          <ol className="space-y-2.5">
+            {summary.conclusions.map((c, i) => (
+              <li
+                key={i}
+                className="flex gap-4 rounded-2xl border border-white/5 bg-white/[0.02] p-4 transition-colors hover:border-white/15"
+              >
+                <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--acid)]/30 bg-[var(--acid)]/10 font-mono text-[10px] text-[var(--acid)]">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="text-foreground/85">{c}</span>
+              </li>
+            ))}
+          </ol>
+        </Section>
+      )}
+
+      {/* 6. Keywords cloud */}
+      {(summary.keywords.length > 0 || summary.topics.length > 0) && (
+        <Section heading={t("summary.section.keywords")} number="06">
+          <div className="flex flex-wrap gap-2">
+            {(summary.keywords.length > 0
+              ? summary.keywords
+              : summary.topics
+            ).map((kw, i) => (
+              <span
+                key={i}
+                className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-foreground/75"
+              >
+                {kw}
+              </span>
+            ))}
+          </div>
+        </Section>
+      )}
     </article>
+  );
+}
+
+function Section({
+  heading,
+  number,
+  children,
+}: {
+  heading: string;
+  number: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="mt-10 first:mt-0">
+      <header className="mb-4 flex items-baseline gap-3">
+        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/40">
+          § {number}
+        </span>
+        <h3 className="text-xl tracking-tight md:text-2xl">
+          <span className="display italic text-foreground/95">{heading}</span>
+        </h3>
+        <span className="h-px flex-1 bg-white/8" />
+      </header>
+      {children}
+    </section>
   );
 }
 
@@ -559,4 +820,117 @@ function TranscriptProse({ text }: { text: string }) {
       </div>
     </div>
   );
+}
+
+/* ============================================================
+ * SubtitlesPanel — captions list + scoped Download integration
+ * ============================================================
+ * Renders timed cues as `[mm:ss] text` rows when segments exist;
+ * falls back to a single "no timed captions" notice + the plain
+ * transcript when not. The toolbar Download menu owns the actual
+ * file emission — this panel is purely a preview / readability view.
+ */
+function SubtitlesPanel({
+  segments,
+  timeline,
+  transcript,
+  durationSeconds,
+}: {
+  segments?: import("@/types/summary").TranscriptSegment[] | null;
+  timeline?: import("@/types/summary").TimelineEntry[] | null;
+  transcript: string;
+  durationSeconds?: number;
+}) {
+  const t = useT();
+  const { cues, source } = resolveSubtitleCues({
+    segments,
+    timeline,
+    transcript,
+    durationSeconds,
+  });
+  const isApprox = source === "timeline";
+  const isFallback = source === "fallback";
+
+  return (
+    <div className="w-full">
+      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
+        <span>
+          {source === "captions"
+            ? `${cues.length} ${t("subtitles.cue_count")}`
+            : isApprox
+              ? `${cues.length} ${t("subtitles.cue_count")} ◦ ${t(
+                  "subtitles.source.approx"
+                )}`
+              : t("subtitles.source.fallback")}
+        </span>
+        {durationSeconds ? (
+          <>
+            <span aria-hidden>·</span>
+            <span>{formatDuration(durationSeconds)}</span>
+          </>
+        ) : null}
+        <span aria-hidden>·</span>
+        <span>{t("subtitles.download_hint")}</span>
+      </div>
+
+      {/* Approximate-mode banner so the user knows where the times come from. */}
+      {isApprox && (
+        <div className="mb-4 flex items-start gap-3 rounded-2xl border border-amber-300/30 bg-amber-300/10 p-3 text-sm text-amber-100">
+          <Captions className="mt-0.5 h-4 w-4 shrink-0" />
+          <p className="text-amber-100/95">{t("subtitles.approx.body")}</p>
+        </div>
+      )}
+
+      {!isFallback ? (
+        <div
+          className="relative max-h-[62vh] overflow-y-auto rounded-2xl border border-white/8 bg-[var(--ink-0)]/60 p-4 md:p-6"
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(to bottom, transparent 0, black 24px, black calc(100% - 24px), transparent 100%)",
+            maskImage:
+              "linear-gradient(to bottom, transparent 0, black 24px, black calc(100% - 24px), transparent 100%)",
+          }}
+        >
+          <ul className="space-y-2 text-sm leading-relaxed">
+            {cues.map((c, i) => (
+              <li
+                key={i}
+                className="flex gap-3 rounded-xl px-3 py-2 transition-colors hover:bg-white/[0.03]"
+              >
+                <span
+                  className={
+                    "shrink-0 font-mono text-[11px] tabular-nums " +
+                    (isApprox ? "text-amber-200/80" : "text-foreground/55")
+                  }
+                >
+                  {isApprox && "~"}
+                  {formatCueTime(c.start)}
+                </span>
+                <span className="text-foreground/85">{c.text.trim()}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.015] p-6 text-sm text-foreground/65">
+          <p>{t("subtitles.empty.body")}</p>
+          {transcript && (
+            <p className="mt-3 max-h-40 overflow-y-auto whitespace-pre-wrap text-foreground/55">
+              {transcript.slice(0, 600)}
+              {transcript.length > 600 ? "…" : ""}
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function formatCueTime(sec: number): string {
+  const total = Math.max(0, sec);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = Math.floor(total % 60);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
 }

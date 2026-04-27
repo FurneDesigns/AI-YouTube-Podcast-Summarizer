@@ -24,7 +24,7 @@ interface VerificationPayload {
 function getSecret(): string {
   return (
     process.env.SESSION_SECRET ??
-    "scripty-dev-fallback-do-not-use-in-prod-please-set-SESSION_SECRET"
+    "hubly-dev-fallback-do-not-use-in-prod-please-set-SESSION_SECRET"
   );
 }
 

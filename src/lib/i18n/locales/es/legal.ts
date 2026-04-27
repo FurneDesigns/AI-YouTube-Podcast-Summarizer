@@ -34,7 +34,7 @@ export const legal: Record<string, string> = {
   "contact.form.placeholder.name": "Ada Lovelace",
   "contact.form.placeholder.email": "ada@ejemplo.com",
   "contact.form.placeholder.message":
-    "Cuéntanos qué construyes, qué se rompió o qué te gustaría que Scripty pudiera hacer…",
+    "Cuéntanos qué construyes, qué se rompió o qué te gustaría que Hubly pudiera hacer…",
   "contact.form.reply_within": "◦ Respondemos en 24 horas",
   "contact.form.cta": "Enviar mensaje",
   "contact.form.cta.sending": "Enviando…",
@@ -45,7 +45,7 @@ export const legal: Record<string, string> = {
   "contact.success.cta": "Enviar otro",
 
   "contact.error.send":
-    "No pudimos enviar el mensaje. Inténtalo otra vez o escribe directo a hello@scripty.app.",
+    "No pudimos enviar el mensaje. Inténtalo otra vez o escribe directo a hello@hubly.app.",
 
   "privacy.eyebrow": "Privacidad",
   "privacy.number": "L · 01",
@@ -56,7 +56,7 @@ export const legal: Record<string, string> = {
   "privacy.updated": "2026-04-27",
 
   "privacy.intro":
-    "Esta política explica qué datos recoge Scripty cuando usas nuestro Resumidor de YouTube y Podcasts con IA, por qué los recogemos, dónde viven y cómo pedirnos que los eliminemos. Si algo no queda claro, escribe a {emailLink} y te responderá una persona.",
+    "Esta política explica qué datos recoge Hubly cuando usas nuestro Resumidor de YouTube y Podcasts con IA, por qué los recogemos, dónde viven y cómo pedirnos que los eliminemos. Si algo no queda claro, escribe a {emailLink} y te responderá una persona.",
 
   "privacy.h.collect": "Qué recogemos",
   "privacy.collect.account":
@@ -78,7 +78,7 @@ export const legal: Record<string, string> = {
 
   "privacy.h.where": "Dónde viven los datos",
   "privacy.where.body":
-    "Scripty corre en Vercel y usa una base de datos Postgres gestionada (regiones en Europa y Norteamérica). Stripe gestiona los datos de facturación; nunca vemos tu número de tarjeta completo. La inferencia de IA se hace vía la API de OpenAI según su política de uso de datos.",
+    "Hubly corre en Vercel y usa una base de datos Postgres gestionada (regiones en Europa y Norteamérica). Stripe gestiona los datos de facturación; nunca vemos tu número de tarjeta completo. La inferencia de IA se hace vía la API de OpenAI según su política de uso de datos.",
 
   "privacy.h.rights": "Tus derechos",
   "privacy.rights.body":
@@ -93,7 +93,7 @@ export const legal: Record<string, string> = {
     "Cuando hacemos cambios materiales, actualizamos la fecha al inicio de esta página y avisamos por email a los titulares de cuenta. Las versiones anteriores se guardan a petición.",
 
   "privacy.quote":
-    "La privacidad en Scripty es un principio del producto, no una casilla.",
+    "La privacidad en Hubly es un principio del producto, no una casilla.",
 
   "terms.eyebrow": "Términos",
   "terms.number": "L · 02",
@@ -101,12 +101,12 @@ export const legal: Record<string, string> = {
   "terms.title.b": "versión corta.",
   "terms.title.c": "Sé buena gente.",
   "terms.subtitle":
-    "Al usar Scripty aceptas estos términos. Son cortos a propósito. El equipo legal hizo su parte, pero los mantuvimos legibles.",
+    "Al usar Hubly aceptas estos términos. Son cortos a propósito. El equipo legal hizo su parte, pero los mantuvimos legibles.",
   "terms.updated": "2026-04-27",
 
   "terms.h.service": "1. El servicio",
   "terms.service.body":
-    "Scripty (“nosotros”) provee un servicio de resúmenes de YouTube y Podcasts con IA disponible en {siteLink}. Podemos mejorar, cambiar o discontinuar funciones en cualquier momento, y avisaremos con margen razonable si retiramos algo que uses activamente.",
+    "Hubly (“nosotros”) provee un servicio de resúmenes de YouTube y Podcasts con IA disponible en {siteLink}. Podemos mejorar, cambiar o discontinuar funciones en cualquier momento, y avisaremos con margen razonable si retiramos algo que uses activamente.",
 
   "terms.h.account": "2. Tu cuenta",
   "terms.account.body":
@@ -114,7 +114,7 @@ export const legal: Record<string, string> = {
 
   "terms.h.use": "3. Uso aceptable",
   "terms.use.b1":
-    "No uses Scripty para violar derechos de autor, acosar a otros o procesar contenido al que no tengas derecho de acceso.",
+    "No uses Hubly para violar derechos de autor, acosar a otros o procesar contenido al que no tengas derecho de acceso.",
   "terms.use.b2":
     "No intentes saltarte los límites del plan ni hacer scraping al servicio.",
   "terms.use.b3":
@@ -138,11 +138,11 @@ export const legal: Record<string, string> = {
 
   "terms.h.ip": "6. Contenido y propiedad intelectual",
   "terms.ip.body":
-    "Mantienes la propiedad total de los vídeos que nos pasas y de los resúmenes que generamos para ti. Conservamos la propiedad del producto, marca y código de Scripty.",
+    "Mantienes la propiedad total de los vídeos que nos pasas y de los resúmenes que generamos para ti. Conservamos la propiedad del producto, marca y código de Hubly.",
 
   "terms.h.warranty": "7. Garantía y responsabilidad",
   "terms.warranty.body":
-    "Scripty se ofrece “tal cual”. El resumen de IA es la salida de un modelo y puede contener errores — no lo uses como única fuente para decisiones legales, médicas o críticas de seguridad. Nuestra responsabilidad total por cualquier reclamación se limita al importe que nos hayas pagado en los últimos 12 meses.",
+    "Hubly se ofrece “tal cual”. El resumen de IA es la salida de un modelo y puede contener errores — no lo uses como única fuente para decisiones legales, médicas o críticas de seguridad. Nuestra responsabilidad total por cualquier reclamación se limita al importe que nos hayas pagado en los últimos 12 meses.",
 
   "terms.h.termination": "8. Cancelación",
   "terms.termination.body":
@@ -157,7 +157,7 @@ export const legal: Record<string, string> = {
     "¿Dudas sobre estos términos? Escribe a {emailLink}.",
 
   "terms.tldr":
-    "TL;DR — sé buena gente, paga si usas funciones de pago y haremos todo lo razonablemente posible para mantener Scripty genial.",
+    "TL;DR — sé buena gente, paga si usas funciones de pago y haremos todo lo razonablemente posible para mantener Hubly genial.",
 
   "legal.last_updated": "Última actualización",
 };

@@ -36,7 +36,7 @@ export async function AuthShell({
   return (
     <PageShell>
       <section className="px-4 pt-12 pb-24 md:pt-16">
-        <div className="mx-auto max-w-7xl">
+        <div className="mx-auto max-w-6xl">
           <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr]">
             {/* Left: editorial hero */}
             <div>

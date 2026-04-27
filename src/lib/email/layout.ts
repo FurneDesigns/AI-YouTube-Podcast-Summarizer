@@ -1,7 +1,7 @@
 /**
  * Editorial email layout
  *
- * Reusable HTML scaffold that mirrors the Scripty visual language for
+ * Reusable HTML scaffold that mirrors the Hubly visual language for
  * email clients: dark ink background, brand gradient header band, big
  * serif-italic accent in the headline, mono caption labels, acid-lime
  * CTA button. All styles are inline (most email clients strip <style>
@@ -47,7 +47,7 @@ export function renderEmail({
   callout,
   cta,
   secondaryLink,
-  signoff = "— Team Scripty",
+  signoff = "— Team Hubly",
 }: LayoutOptions): string {
   return `<!doctype html>
 <html lang="en">
@@ -56,7 +56,7 @@ export function renderEmail({
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="color-scheme" content="dark only" />
   <meta name="supported-color-schemes" content="dark only" />
-  <title>Scripty</title>
+  <title>Hubly</title>
 </head>
 <body style="margin:0;padding:0;background:#050409;color:#ece8f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
   <!-- Preheader -->
@@ -80,7 +80,7 @@ export function renderEmail({
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:22px;letter-spacing:-0.01em;color:#ffffff;">
-                    Scripty
+                    Hubly
                   </td>
                   <td align="right" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(236,232,247,0.45);">
                     AI YouTube &amp; Podcast Summaries
@@ -134,7 +134,7 @@ export function renderEmail({
             <td style="padding:18px 32px 32px 32px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(236,232,247,0.4);">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
-                  <td>© Scripty · Crafted for curious minds</td>
+                  <td>© Hubly · Crafted for curious minds</td>
                   <td align="right">
                     <a href="${SITE}/privacy" style="color:rgba(236,232,247,0.55);text-decoration:none;">Privacy</a>
                     &nbsp;·&nbsp;

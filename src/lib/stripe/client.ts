@@ -26,7 +26,7 @@ export function getStripe(): Stripe | null {
   }
   cached = new Stripe(key, {
     typescript: true,
-    appInfo: { name: "Scripty", version: "1.0.0" },
+    appInfo: { name: "Hubly", version: "1.0.0" },
   });
   return cached;
 }
@@ -66,7 +66,7 @@ export function siteUrl(): string {
  * Strategy:
  *  1. If `STRIPE_PRICE_<PLAN>` is a valid `price_…` id → use it.
  *  2. Otherwise look up an existing Product tagged with
- *     `metadata.scripty_plan = <plan>` (matches one we created earlier).
+ *     `metadata.hubly_plan = <plan>` (matches one we created earlier).
  *  3. If none exists, create one. Then find a matching active recurring
  *     Price (same currency + amount + interval) on it, or create one.
  *  4. Cache the resolved Price ID in memory for the rest of the process.
@@ -91,15 +91,15 @@ export async function ensurePriceId(
 
   // 1. Find-or-create the Product (one per plan, agnostic of interval).
   const search = await stripe.products.search({
-    query: `metadata['scripty_plan']:'${plan}' AND active:'true'`,
+    query: `metadata['hubly_plan']:'${plan}' AND active:'true'`,
     limit: 1,
   });
   let product: Stripe.Product | undefined = search.data[0];
   if (!product) {
     product = await stripe.products.create({
-      name: `Scripty ${planDef.name}`,
+      name: `Hubly ${planDef.name}`,
       description: `${Math.round(planDef.allowanceSeconds / 3600)} hours of AI summarization per month`,
-      metadata: { scripty_plan: plan },
+      metadata: { hubly_plan: plan },
     });
   }
 
@@ -129,7 +129,7 @@ export async function ensurePriceId(
       currency: "eur",
       unit_amount: amountCents,
       recurring: { interval },
-      metadata: { scripty_plan: plan, scripty_interval: interval },
+      metadata: { hubly_plan: plan, hubly_interval: interval },
     });
   }
 

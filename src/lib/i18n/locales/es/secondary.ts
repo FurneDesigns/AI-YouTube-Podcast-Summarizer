@@ -78,6 +78,31 @@ export const secondary: Record<string, string> = {
   "upgrade.plan.hours.pro": "30 h / mes",
   "upgrade.plan.hours.business": "100 h / mes",
 
+  /* Modal de bloqueo para visitantes sin cuenta */
+  "anon.badge.duration": "Límite 45 min",
+  "anon.badge.quota": "Resumen gratis usado",
+  "anon.title.duration.a": "Ojo — este vídeo es",
+  "anon.title.duration.b": "largo",
+  "anon.title.quota.a": "Has usado tu",
+  "anon.title.quota.b": "resumen gratis",
+  "anon.body.duration.prefix": "Este vídeo dura",
+  "anon.body.duration.middle":
+    ". Sin cuenta los resúmenes gratuitos están limitados a",
+  "anon.body.duration.suffix": " por vídeo.",
+  "anon.body.quota":
+    "Ya usaste tu resumen gratuito. Crea una cuenta gratis y recibe 2 horas de vídeo cada mes — más un historial guardado de todos tus resúmenes.",
+  "anon.free.eyebrow": "Cuenta gratis",
+  "anon.free.title.a": "2 horas al mes,",
+  "anon.free.title.b": "sin coste",
+  "anon.free.bullet.hours":
+    "2 horas de resúmenes en vídeo cada mes, sin tarjeta",
+  "anon.free.bullet.history":
+    "Todos tus resúmenes guardados y organizados por proyecto",
+  "anon.free.bullet.translate":
+    "Traduce, exporta y comparte en 12 idiomas",
+  "anon.cta.later": "Quizás luego",
+  "anon.cta.signup": "Crear cuenta gratis",
+
   /* Modal de gestión de facturación (usuarios de pago) */
   "billing.badge": "Gestionar facturación",
   "billing.title.a": "Tu",

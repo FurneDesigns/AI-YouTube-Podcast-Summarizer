@@ -11,7 +11,7 @@
  * Inputs: initial summaries + projects from the server.
  * Outputs: <section>.
  *
- * Dependencies: server actions in @/app/dashboard/actions, ui primitives.
+ * Dependencies: server actions in @/app/[locale]/dashboard/actions, ui primitives.
  */
 "use client";
 
@@ -26,7 +26,7 @@ import {
   deleteProjectAction,
   deleteSummaryAction,
   setArchivedAction,
-} from "@/app/dashboard/actions";
+} from "@/app/[locale]/dashboard/actions";
 import { useT } from "@/lib/i18n/provider";
 import type { Project, SavedSummary } from "@/types/account";
 import type { SummarizeSuccess } from "@/types/summary";
@@ -223,6 +223,10 @@ export function SummariesSection({
               meta: s.meta,
               summary: s.summary,
               transcript: s.transcript,
+              segments: s.segments ?? undefined,
+              id: s.id,
+              language: s.summary.language,
+              translations: s.translations ?? {},
             };
             const num = `H · ${String(i + 1).padStart(2, "0")}`;
             return (

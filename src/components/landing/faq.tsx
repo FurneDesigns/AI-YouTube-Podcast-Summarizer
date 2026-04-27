@@ -21,7 +21,7 @@ export function Faq() {
   const t = useT();
   return (
     <section id="faq" className="relative px-4 py-24">
-      <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_1.4fr]">
+      <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.4fr]">
         <SectionHeader
           number="06"
           eyebrow={t("section.faq.eyebrow")}

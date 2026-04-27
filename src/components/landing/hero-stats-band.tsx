@@ -31,7 +31,7 @@ export function HeroStatsBand() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-60px" }}
         transition={{ duration: 0.55 }}
-        className="mx-auto max-w-7xl border-y border-white/8"
+        className="mx-auto max-w-6xl border-y border-white/8"
       >
         <div className="grid grid-cols-1 divide-y divide-white/8 md:grid-cols-3 md:divide-x md:divide-y-0">
           {ITEMS.map((item, i) => (

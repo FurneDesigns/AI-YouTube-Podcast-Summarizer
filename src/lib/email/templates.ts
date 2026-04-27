@@ -28,7 +28,7 @@ export function welcomeEmail(opts: {
   verificationUrl: string;
 }): RenderedEmail {
   const firstName = opts.name.split(" ")[0] || "there";
-  const subject = `${firstName}, confirm your Scripty email ✦`;
+  const subject = `${firstName}, confirm your Hubly email ✦`;
   const headline = `Welcome, <em style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;">${escape(firstName)}</em>.`;
 
   const html = renderEmail({
@@ -36,20 +36,20 @@ export function welcomeEmail(opts: {
     eyebrow: "One last step",
     headline,
     intro:
-      "Thanks for joining Scripty. To finish setting up your account and unlock your free 2 hours of summaries, confirm your email by clicking the button below. The link is valid for 7 days.",
+      "Thanks for joining Hubly. To finish setting up your account and unlock your free 2 hours of summaries, confirm your email by clicking the button below. The link is valid for 7 days.",
     highlights: [
       { label: "01 · Plan", value: "Free · 2 hours of video, lifetime" },
       { label: "02 · Output", value: "Title · summary · chapters · quotes · action items · FAQ" },
       { label: "03 · Languages", value: "Generates in the original language of the source" },
     ],
     callout:
-      "Didn’t create a Scripty account? You can safely ignore this email — no account will be activated.",
+      "Didn’t create a Hubly account? You can safely ignore this email — no account will be activated.",
     cta: { label: "Confirm my email", href: opts.verificationUrl },
     secondaryLink: { label: "explore pricing", href: `${SITE}/pricing` },
-    signoff: "— Team Scripty",
+    signoff: "— Team Hubly",
   });
 
-  const text = `Welcome to Scripty, ${firstName}.
+  const text = `Welcome to Hubly, ${firstName}.
 
 Confirm your email to unlock your free 2 hours of summaries:
 ${opts.verificationUrl}
@@ -59,9 +59,9 @@ ${opts.verificationUrl}
 Plan:    Free · 2 hours of video (lifetime)
 Output:  Title · summary · chapters · quotes · action items · FAQ
 
-Didn’t create a Scripty account? You can safely ignore this email.
+Didn’t create a Hubly account? You can safely ignore this email.
 
-— Team Scripty
+— Team Hubly
 `;
 
   return { subject, html, text };
@@ -88,7 +88,7 @@ export function contactInquiryEmail(opts: {
       { label: "When", value: new Date().toUTCString() },
     ],
     cta: { label: "Reply", href: `mailto:${opts.email}` },
-    signoff: "— Scripty contact form",
+    signoff: "— Hubly contact form",
   });
   const text = `New contact message
 
@@ -107,7 +107,7 @@ ${opts.message}
 export function newSignupAdminEmail(opts: { name: string; email: string }): RenderedEmail {
   const subject = `New signup · ${opts.name} <${opts.email}>`;
   const html = renderEmail({
-    preheader: `${opts.name} just joined Scripty.`,
+    preheader: `${opts.name} just joined Hubly.`,
     eyebrow: "New signup",
     headline: `Someone just <em style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;">joined</em>.`,
     intro: `${opts.name} (${opts.email}) created an account. They’re on the Free plan with 2 hours of summarization to play with.`,
@@ -117,7 +117,7 @@ export function newSignupAdminEmail(opts: { name: string; email: string }): Rend
       { label: "When", value: new Date().toUTCString() },
     ],
     cta: { label: "Open dashboard", href: `${SITE}/dashboard` },
-    signoff: "— Scripty notifications",
+    signoff: "— Hubly notifications",
   });
   const text = `New signup\n\n${opts.name} <${opts.email}>\n${new Date().toUTCString()}\n`;
   return { subject, html, text };

@@ -37,8 +37,27 @@ import {
 import { generateSummary } from "@/lib/ai/summarize";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { canSummarize } from "@/lib/auth/usage";
-import { recordUsage, saveSummary } from "@/lib/db/store";
+import {
+  getAnonUsage,
+  recordAnonUsage,
+  recordUsage,
+  saveSummary,
+} from "@/lib/db/store";
 import type { SummarizeError, SummarizeSuccess } from "@/types/summary";
+
+/** Hard cap for unauthenticated visitors. Server-enforced — clearing
+ *  cookies / localStorage doesn't bypass it because we record per-IP. */
+const ANON_DURATION_LIMIT_SECONDS = 45 * 60;
+
+function getClientIp(req: Request): string {
+  const xff = req.headers.get("x-forwarded-for");
+  if (xff) return xff.split(",")[0].trim();
+  const xri = req.headers.get("x-real-ip");
+  if (xri) return xri.trim();
+  const cf = req.headers.get("cf-connecting-ip");
+  if (cf) return cf.trim();
+  return "0.0.0.0";
+}
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -53,6 +72,15 @@ interface ErrExtras {
     /** Length of the video that triggered the limit. Lets the modal
      *  show how far over the user would have been. */
     requestedSeconds?: number;
+  };
+  /** Surfaced when an anonymous limit fires so the client modal can
+   *  tell the user exactly which limit and why. */
+  anonLimit?: {
+    durationSeconds: number;
+    limitSeconds: number;
+    /** "duration" → video over the 45-min cap.
+     *  "quota"    → already used the single free summary. */
+    kind: "duration" | "quota";
   };
 }
 
@@ -102,8 +130,62 @@ export async function POST(req: Request) {
         // UsageBar can retarget its live climb without overshooting.
         send({ type: "duration", durationSeconds: transcript.durationSeconds });
 
-        // Usage enforcement (only when authenticated).
+        // Anonymous-visitor enforcement. Server-side checks that survive
+        // the user clearing cookies / localStorage:
+        //   - hard 45-min cap per video
+        //   - one free summary per IP, ever
+        // Both errors surface a dedicated client modal so the visitor
+        // is nudged to sign up for the 2h/month free tier.
         const user = await getCurrentUser();
+        if (!user) {
+          if (transcript.durationSeconds > ANON_DURATION_LIMIT_SECONDS) {
+            sendError(
+              "ANON_DURATION_LIMIT",
+              "This video is longer than the free 45-minute limit.",
+              {
+                anonLimit: {
+                  durationSeconds: transcript.durationSeconds,
+                  limitSeconds: ANON_DURATION_LIMIT_SECONDS,
+                  kind: "duration",
+                },
+              }
+            );
+            controller.close();
+            return;
+          }
+          const ip = getClientIp(req);
+          const prior = await getAnonUsage(ip);
+          if (prior) {
+            sendError(
+              "ANON_QUOTA",
+              "You've already used your free summary. Create a free account to keep going.",
+              {
+                anonLimit: {
+                  durationSeconds: transcript.durationSeconds,
+                  limitSeconds: ANON_DURATION_LIMIT_SECONDS,
+                  kind: "quota",
+                },
+              }
+            );
+            controller.close();
+            return;
+          }
+          // First-time anon — record the IP BEFORE running the AI so
+          // a parallel double-submit can't bypass the cap.
+          try {
+            await recordAnonUsage({
+              ip,
+              videoId,
+              durationSeconds: transcript.durationSeconds,
+              userAgent: req.headers.get("user-agent"),
+              createdAt: Date.now(),
+            });
+          } catch (e) {
+            console.warn("[summarize] anon usage record failed", e);
+          }
+        }
+
+        // Usage enforcement (only when authenticated).
         if (user) {
           if (!user.emailVerifiedAt) {
             sendError(
@@ -154,6 +236,7 @@ export async function POST(req: Request) {
           durationSeconds: transcript.durationSeconds,
         };
 
+        let savedId: string | undefined;
         if (user) {
           try {
             await recordUsage({
@@ -161,12 +244,14 @@ export async function POST(req: Request) {
               videoId,
               durationSeconds: transcript.durationSeconds,
             });
-            await saveSummary({
+            const saved = await saveSummary({
               userId: user.id,
               meta,
               summary,
               transcript: transcript.text,
+              segments: transcript.segments,
             });
+            savedId = saved.id;
           } catch (e) {
             console.error("[summarize] persistence failure (non-fatal)", e);
           }
@@ -177,6 +262,10 @@ export async function POST(req: Request) {
           meta,
           summary,
           transcript: transcript.text,
+          segments: transcript.segments,
+          id: savedId,
+          language: summary.language,
+          translations: {},
         };
         send({ type: "result", ...payload });
         controller.close();

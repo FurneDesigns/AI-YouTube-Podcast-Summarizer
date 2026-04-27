@@ -6,7 +6,12 @@
  * Inputs: none (type-only).
  * Outputs: types reused by db, auth, API routes and UI.
  */
-import type { StructuredSummary, VideoMeta } from "./summary";
+import type {
+  StructuredSummary,
+  TranscriptSegment,
+  Translations,
+  VideoMeta,
+} from "./summary";
 
 export type PlanId = "free" | "starter" | "pro" | "business";
 
@@ -82,6 +87,10 @@ export interface SavedSummary {
   meta: VideoMeta;
   summary: StructuredSummary;
   transcript: string;
+  /** Timestamped transcript segments — null on older rows. */
+  segments: TranscriptSegment[] | null;
+  /** Cached AI translations keyed by ISO 639-1 language code. */
+  translations: Translations;
   createdAt: number;
   archived: boolean;
   projectId: string | null;

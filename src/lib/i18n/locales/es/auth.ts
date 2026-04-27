@@ -79,6 +79,6 @@ export const auth: Record<string, string> = {
   "profile.danger.delete": "Eliminar cuenta",
   "profile.danger.confirm.title": "¿Eliminar tu cuenta?",
   "profile.danger.confirm.body":
-    "Esto borra permanentemente tus datos — resúmenes, proyectos, uso — de Scripty. Puedes registrarte de nuevo, pero no recuperarás el historial.",
+    "Esto borra permanentemente tus datos — resúmenes, proyectos, uso — de Hubly. Puedes registrarte de nuevo, pero no recuperarás el historial.",
   "profile.danger.confirm.cta": "Sí, eliminarlo todo",
 };

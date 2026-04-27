@@ -6,7 +6,7 @@ export const docs: Record<string, string> = {
   "docs.eyebrow": "Docs",
   "docs.number": "D · 01",
   "docs.title.a": "Build with",
-  "docs.title.b": "Scripty",
+  "docs.title.b": "Hubly",
   "docs.title.c": ".",
   "docs.subtitle":
     "One endpoint, one schema, no surprises. Everything you need to call the API or expose your own integration.",
@@ -63,7 +63,7 @@ export const docs: Record<string, string> = {
   /* Section: Discovery */
   "docs.discovery.title": "AI discovery files",
   "docs.discovery.body":
-    "Scripty exposes machine-readable manifests so other AI agents can discover the service. They live at the project root:",
+    "Hubly exposes machine-readable manifests so other AI agents can discover the service. They live at the project root:",
   "docs.discovery.row.llms": "Plain-text capability description",
   "docs.discovery.row.profile": "Structured capability descriptor",
   "docs.discovery.row.knowledge": "How the pipeline works internally",

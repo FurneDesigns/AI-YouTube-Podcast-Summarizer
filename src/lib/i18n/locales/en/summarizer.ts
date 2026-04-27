@@ -9,6 +9,7 @@ export const summarizer: Record<string, string> = {
   "tabs.quotes": "Quotes",
   "tabs.actions": "Action items",
   "tabs.faq": "FAQ",
+  "tabs.subtitles": "Subtitles",
 
   /* Summary view */
   "summary.ai_badge": "AI",
@@ -22,10 +23,58 @@ export const summarizer: Record<string, string> = {
   "summary.action.view_full": "View full summary",
   "summary.action.hide": "Hide details",
 
+  /* Editorial Summary tab — section headers */
+  "summary.section.intro": "Professional summary",
+  "summary.section.timeline": "Timeline of highlights",
+  "summary.section.timeline.col.time": "Approx. time",
+  "summary.section.timeline.col.event": "Key event",
+  "summary.section.timeline.col.details": "Details",
+  "summary.section.concepts": "Key points & core concepts",
+  "summary.section.definitions": "Definitions & acronyms",
+  "summary.section.definitions.col.term": "Acronym / term",
+  "summary.section.definitions.col.definition": "Definition",
+  "summary.section.conclusions": "Conclusions & reflections",
+  "summary.section.keywords": "Keywords",
+
+  /* Translate control */
+  "summary.translate.button": "Translate",
+  "summary.translate.cta": "Translate summary",
+  "summary.translate.original": "Show original",
+  "summary.translate.translating": "Translating…",
+  "summary.translate.shown_in": "Translated to",
+  "summary.translate.error": "Translation failed. Try again.",
+  "summary.translate.cached_hint": "Already translated · loads instantly",
+  "summary.translate.cached_badge": "Cached",
+  "summary.translate.menu_label": "Translate to",
+  "summary.translate.lang.en": "English",
+  "summary.translate.lang.es": "Spanish",
+  "summary.translate.lang.fr": "French",
+  "summary.translate.lang.de": "German",
+  "summary.translate.lang.it": "Italian",
+  "summary.translate.lang.pt": "Portuguese",
+  "summary.translate.lang.nl": "Dutch",
+  "summary.translate.lang.ja": "Japanese",
+  "summary.translate.lang.zh": "Chinese (Simplified)",
+  "summary.translate.lang.ko": "Korean",
+  "summary.translate.lang.ar": "Arabic",
+  "summary.translate.lang.ru": "Russian",
+
   /* Download menu */
   "download.label": "Download",
   "download.aria": "Download summary",
   "download.menu_label": "Download as",
+  "download.scope.label": "What do you want to download?",
+  "download.scope.all": "Everything",
+  "download.scope.all.hint": "Full editorial bundle (all sections)",
+  "download.scope.current.prefix": "Just",
+  "download.scope.current.hint": "Only the section you're viewing",
+  "subtitles.cue_count": "cues",
+  "subtitles.download_hint": "Use Download → Just Subtitles for SRT/VTT/TXT",
+  "subtitles.source.approx": "approximate",
+  "subtitles.approx.body":
+    "No timed captions were extracted, so we generated subtitles from the AI summary timeline. Times are approximate (each cue marked with ~).",
+  "subtitles.empty.body":
+    "We couldn't extract timestamped captions and the AI didn't return a timeline either, so per-cue subtitles aren't available. You can still download the plain transcript via the Transcript tab or the Download menu.",
   "download.option.markdown.label": "Markdown",
   "download.option.markdown.hint": "Editorial · Notion · Obsidian",
   "download.option.text.label": "Plain text",
@@ -34,4 +83,18 @@ export const summarizer: Record<string, string> = {
   "download.option.json.hint": "Structured · for APIs / scripts",
   "download.option.html.label": "HTML",
   "download.option.html.hint": "Standalone styled page",
+
+  /* Subtitles menu */
+  "subtitles.label": "Subtitles",
+  "subtitles.aria": "Download subtitles",
+  "subtitles.menu_label": "Download subtitles as",
+  "subtitles.source.captions": "From timed captions ◦ frame-accurate",
+  "subtitles.source.fallback":
+    "No timed captions found ◦ single-cue fallback from transcript",
+  "subtitles.option.srt.label": "SubRip (.srt)",
+  "subtitles.option.srt.hint": "Universal · works on every player",
+  "subtitles.option.vtt.label": "WebVTT (.vtt)",
+  "subtitles.option.vtt.hint": "HTML5 / web standard",
+  "subtitles.option.txt.label": "Timestamped text (.txt)",
+  "subtitles.option.txt.hint": "Plain · readable, copy-friendly",
 };

@@ -14,7 +14,7 @@ import { useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Loader2, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { createProjectAction } from "@/app/dashboard/actions";
+import { createProjectAction } from "@/app/[locale]/dashboard/actions";
 import { useT } from "@/lib/i18n/provider";
 import { PROJECT_COLORS, type Project } from "@/types/account";
 

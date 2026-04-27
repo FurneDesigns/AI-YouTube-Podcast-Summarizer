@@ -25,7 +25,7 @@ export function PageHero({ number, eyebrow, title, subtitle, updated }: Props) {
   const t = useT();
   return (
     <header className="relative px-4 pt-8 pb-12 md:pt-16 md:pb-20">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto max-w-6xl">
         <motion.span
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}

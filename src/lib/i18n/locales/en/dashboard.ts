@@ -17,6 +17,16 @@ export const dashboard: Record<string, string> = {
   "dashboard.plan.cta.manage": "Manage billing",
 
   "dashboard.stats.summaries": "Summaries",
+  "dashboard.stats.summaries.hint": "Saved across your history",
+  "dashboard.stats.summaries.hint.empty": "Run your first summary",
+  "dashboard.stats.video_processed": "Video processed",
+  "dashboard.stats.video_processed.hint.empty": "Nothing yet",
+  "dashboard.stats.minutes_short": "min total",
+  "dashboard.stats.time_saved": "Time saved",
+  "dashboard.stats.time_saved.hint": "vs. watching every video full length",
+  "dashboard.stats.time_saved.hint.empty": "Once you summarize a video",
+  "dashboard.stats.top_lang": "Top language",
+  "dashboard.stats.top_lang.hint.empty": "Run a summary to see it",
   "dashboard.stats.minutes": "Minutes saved",
   "dashboard.stats.account": "Account",
 

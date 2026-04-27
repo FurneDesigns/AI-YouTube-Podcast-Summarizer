@@ -21,7 +21,7 @@ export function Prose({
   return (
     <div
       className={cn(
-        "mx-auto max-w-7xl px-4 pb-24",
+        "mx-auto max-w-6xl px-4 pb-24",
         "[&_h2]:mt-14 [&_h2]:text-2xl [&_h2]:tracking-tight [&_h2]:font-medium md:[&_h2]:text-3xl",
         "[&_h2]:text-foreground",
         "[&_h3]:mt-10 [&_h3]:text-xl [&_h3]:tracking-tight [&_h3]:font-medium [&_h3]:text-foreground",

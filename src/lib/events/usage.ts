@@ -24,7 +24,7 @@ export type UsageEvent =
   | { type: "finish"; actualSeconds: number }
   | { type: "cancel" };
 
-const EVENT_NAME = "scripty:usage";
+const EVENT_NAME = "hubly:usage";
 
 export function emitUsage(payload: UsageEvent): void {
   if (typeof window === "undefined") return;

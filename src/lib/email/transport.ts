@@ -32,9 +32,9 @@ export function getTransport(): Transporter | null {
 }
 
 export function senderAddress(): string {
-  const sender = process.env.GMAIL_SENDER ?? process.env.SMTP_USER ?? "no-reply@scripty.app";
-  // Always set a friendly From name so inboxes display "Scripty <…>".
-  return /^[^<]+<.+>$/.test(sender) ? sender : `Scripty <${sender}>`;
+  const sender = process.env.GMAIL_SENDER ?? process.env.SMTP_USER ?? "no-reply@hubly.app";
+  // Always set a friendly From name so inboxes display "Hubly <…>".
+  return /^[^<]+<.+>$/.test(sender) ? sender : `Hubly <${sender}>`;
 }
 
 export function adminRecipient(): string | null {

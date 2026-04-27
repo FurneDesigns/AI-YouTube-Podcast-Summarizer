@@ -43,7 +43,7 @@ export function UpgradeSuccessBanner() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.25 }}
-          className="mx-auto mb-6 flex max-w-7xl items-center gap-3 rounded-2xl border border-[var(--acid)]/30 bg-[linear-gradient(180deg,rgba(214,255,55,0.08),transparent)] p-4"
+          className="mx-auto mb-6 flex max-w-6xl items-center gap-3 rounded-2xl border border-[var(--acid)]/30 bg-[linear-gradient(180deg,rgba(214,255,55,0.08),transparent)] p-4"
         >
           <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--acid)]/40 bg-[var(--acid)]/15 text-[var(--acid)]">
             <CheckCircle2 className="h-4 w-4" />

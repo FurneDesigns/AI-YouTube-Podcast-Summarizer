@@ -82,6 +82,27 @@ export const secondary: Record<string, string> = {
   "upgrade.plan.hours.pro": "30 h / month",
   "upgrade.plan.hours.business": "100 h / month",
 
+  /* Anonymous (pre-signup) gate modal */
+  "anon.badge.duration": "45-min limit",
+  "anon.badge.quota": "Free summary used",
+  "anon.title.duration.a": "Heads up — that's a",
+  "anon.title.duration.b": "long one",
+  "anon.title.quota.a": "You've used your",
+  "anon.title.quota.b": "free summary",
+  "anon.body.duration.prefix": "This video is",
+  "anon.body.duration.middle": "long. Without an account we cap free summaries at",
+  "anon.body.duration.suffix": " per video.",
+  "anon.body.quota":
+    "You already used your one free summary. Create a free account and you'll get 2 hours of video every month — plus a saved history of every summary.",
+  "anon.free.eyebrow": "Free account",
+  "anon.free.title.a": "2 hours / month,",
+  "anon.free.title.b": "on the house",
+  "anon.free.bullet.hours": "2 hours of video summaries every month, no card needed",
+  "anon.free.bullet.history": "All your summaries saved, organized by project",
+  "anon.free.bullet.translate": "Translate, export and share in 12 languages",
+  "anon.cta.later": "Maybe later",
+  "anon.cta.signup": "Create free account",
+
   /* Manage-billing modal (paying users) */
   "billing.badge": "Manage billing",
   "billing.title.a": "Your",

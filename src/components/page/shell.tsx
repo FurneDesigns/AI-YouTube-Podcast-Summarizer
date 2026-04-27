@@ -1,22 +1,53 @@
 /**
  * PageShell
  *
- * Shared layout for all secondary pages: Nav at top, content slot,
- * Footer at bottom, with a small top hero spacer.
+ * Shared layout for marketing / secondary pages: Nav at top, content
+ * slot, Footer at bottom. Mounts the floating ToolSidebar (left rail
+ * on md+, bottom horizontal pill on mobile) and reserves the matching
+ * gutter so content never slides under either control.
  *
- * Inputs: children.
+ * Props:
+ *   - sidebar     : render the link-mode tool rail (default true).
+ *                   Pages that mount their own sidebar (dashboard) set
+ *                   this to false but keep `offset` true.
+ *   - offset      : reserve the desktop left gutter + mobile bottom
+ *                   gutter on `<main>` (default true).
+ *   - activeSlug  : highlight a tool in the rail.
+ *
+ * Inputs: children, sidebar, offset, activeSlug.
  * Outputs: <main>.
  *
- * Dependencies: landing nav + footer.
+ * Dependencies: landing nav + footer, ToolSidebar.
  */
 import { NavServer } from "@/components/landing/nav-server";
 import { Footer } from "@/components/landing/footer";
+import { ToolSidebar } from "@/components/layout/tool-sidebar";
+import { cn } from "@/lib/utils";
 
-export function PageShell({ children }: { children: React.ReactNode }) {
+interface PageShellProps {
+  children: React.ReactNode;
+  sidebar?: boolean;
+  offset?: boolean;
+  activeSlug?: string;
+}
+
+/** Tailwind-friendly class string for the sidebar offset. Exported so
+ *  pages that build their own outer layout (home, tool landings) can
+ *  apply the exact same gutters without re-deriving them. */
+export const SIDEBAR_OFFSET_CLASS =
+  "md:pl-[88px] lg:pl-[104px] pb-24 md:pb-0";
+
+export function PageShell({
+  children,
+  sidebar = true,
+  offset = true,
+  activeSlug,
+}: PageShellProps) {
   return (
     <main id="top" className="relative">
       <NavServer />
-      {children}
+      {sidebar && <ToolSidebar mode="link" activeSlug={activeSlug} />}
+      <div className={cn(offset && SIDEBAR_OFFSET_CLASS)}>{children}</div>
       <Footer />
     </main>
   );
