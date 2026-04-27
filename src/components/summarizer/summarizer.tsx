@@ -277,6 +277,8 @@ function mapError(code: string): string {
       return t("error.no_transcript");
     case "AI_FAILURE":
       return t("error.ai_failure");
+    case "EMAIL_NOT_VERIFIED":
+      return t("error.email_not_verified");
     default:
       return t("error.generic");
   }

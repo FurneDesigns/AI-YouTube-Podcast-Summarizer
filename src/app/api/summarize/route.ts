@@ -82,6 +82,13 @@ export async function POST(req: Request) {
   // Usage enforcement (only when authenticated).
   const user = await getCurrentUser();
   if (user) {
+    if (!user.emailVerifiedAt) {
+      return err(
+        "EMAIL_NOT_VERIFIED",
+        "Confirm your email before summarizing videos.",
+        403
+      );
+    }
     const { allowed, snapshot } = await canSummarize(
       user.id,
       transcript.durationSeconds

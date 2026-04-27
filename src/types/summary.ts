@@ -57,6 +57,7 @@ export type SummarizeErrorCode =
   | "TRANSCRIPT_NOT_AVAILABLE"
   | "AI_FAILURE"
   | "RATE_LIMIT"
+  | "EMAIL_NOT_VERIFIED"
   | "UNKNOWN";
 
 export interface SummarizeError {

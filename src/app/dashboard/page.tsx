@@ -20,8 +20,9 @@ import { PageShell } from "@/components/page/shell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UsageBar } from "@/components/account/usage-bar";
-import { VerifyBanner } from "@/components/account/verify-banner";
+import { LockedDashboard } from "@/components/account/locked-dashboard";
 import { WelcomeModal } from "@/components/account/welcome-modal";
+import { VerifiedModal } from "@/components/account/verified-modal";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getUsageSnapshot } from "@/lib/auth/usage";
 import { listSummaries } from "@/lib/db/store";
@@ -38,6 +39,16 @@ export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
 
+  // Account is locked until the email is verified.
+  if (!user.emailVerifiedAt) {
+    return (
+      <PageShell>
+        <WelcomeModal name={user.name} email={user.email} />
+        <LockedDashboard name={user.name} email={user.email} />
+      </PageShell>
+    );
+  }
+
   const [snapshot, summaries] = await Promise.all([
     getUsageSnapshot(user.id),
     listSummaries(user.id),
@@ -51,11 +62,7 @@ export default async function DashboardPage() {
   return (
     <PageShell>
       <WelcomeModal name={user.name} email={user.email} />
-      {!user.emailVerifiedAt && (
-        <section className="px-4 pt-6">
-          <VerifyBanner email={user.email} />
-        </section>
-      )}
+      <VerifiedModal name={user.name} />
       <section className="px-4 pt-12 pb-10 md:pt-16">
         <div className="mx-auto max-w-7xl">
           <span className="eyebrow">

@@ -93,6 +93,8 @@ export const dictionary: Record<Locale, Dict> = {
       "We couldn’t find a transcript for this video. Try another one with captions enabled.",
     "error.ai_failure": "The AI ran into a problem. Please try again.",
     "error.generic": "Something went wrong. Please try again.",
+    "error.email_not_verified":
+      "Confirm your email first — we sent you a magic link.",
     "error.dismiss": "Dismiss",
 
     // Output tabs
@@ -346,6 +348,8 @@ export const dictionary: Record<Locale, Dict> = {
       "No encontramos un transcript para este vídeo. Prueba con otro con subtítulos.",
     "error.ai_failure": "La IA tuvo un problema. Inténtalo de nuevo.",
     "error.generic": "Algo salió mal. Inténtalo de nuevo.",
+    "error.email_not_verified":
+      "Confirma tu email primero — te enviamos un enlace.",
     "error.dismiss": "Cerrar",
 
     "tabs.summary": "Resumen",
