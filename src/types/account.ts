@@ -57,6 +57,25 @@ export interface UsageRecord {
   createdAt: number;
 }
 
+export interface Project {
+  id: string;
+  userId: string;
+  name: string;
+  /** Brand-friendly hex value, e.g. "#a855f7". */
+  color: string;
+  createdAt: number;
+}
+
+/** Six-color palette projects can pick from. */
+export const PROJECT_COLORS: { id: string; hex: string; label: string }[] = [
+  { id: "violet",  hex: "#a855f7", label: "Violet" },
+  { id: "pink",    hex: "#ec4899", label: "Pink" },
+  { id: "indigo",  hex: "#6366f1", label: "Indigo" },
+  { id: "cyan",    hex: "#22d3ee", label: "Cyan" },
+  { id: "amber",   hex: "#fbbf24", label: "Amber" },
+  { id: "acid",    hex: "#d6ff37", label: "Acid" },
+];
+
 export interface SavedSummary {
   id: string;
   userId: string;
@@ -64,6 +83,8 @@ export interface SavedSummary {
   summary: StructuredSummary;
   transcript: string;
   createdAt: number;
+  archived: boolean;
+  projectId: string | null;
 }
 
 export interface UsageSnapshot {

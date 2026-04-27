@@ -11,10 +11,11 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Check, Sparkles } from "lucide-react";
+import { Check, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n/dictionary";
@@ -28,7 +29,8 @@ interface Tier {
   hoursKey: string;
   features: string[];
   highlight?: boolean;
-  cta: "/" | "#contact" | "/contact";
+  /** "checkout" → POST /api/stripe/checkout. URL → external link. */
+  cta: "checkout" | "/" | "/contact";
 }
 
 const TIERS: Tier[] = [
@@ -49,7 +51,7 @@ const TIERS: Tier[] = [
       "pricing.feature.export",
       "pricing.feature.history_full",
     ],
-    cta: "/",
+    cta: "checkout",
   },
   {
     id: "pro",
@@ -63,7 +65,7 @@ const TIERS: Tier[] = [
       "pricing.feature.faq",
       "pricing.feature.export",
     ],
-    cta: "/",
+    cta: "checkout",
   },
   {
     id: "business",
@@ -76,12 +78,53 @@ const TIERS: Tier[] = [
       "pricing.feature.faq",
       "pricing.feature.export",
     ],
-    cta: "/contact",
+    cta: "checkout",
   },
 ];
 
 export function PricingGrid() {
+  const router = useRouter();
   const [yearly, setYearly] = useState(false);
+  const [pendingTier, setPendingTier] = useState<TierId | null>(null);
+  const [, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  const startCheckout = (tier: TierId) => {
+    if (tier === "free") {
+      router.push("/sign-up");
+      return;
+    }
+    setError(null);
+    setPendingTier(tier);
+    startTransition(async () => {
+      try {
+        const res = await fetch("/api/stripe/checkout", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ plan: tier }),
+        });
+        const json = (await res.json()) as { url?: string; error?: string; message?: string };
+        if (res.status === 401) {
+          // Send unauthenticated users to sign in, then return.
+          router.push(`/sign-in?next=${encodeURIComponent("/pricing")}`);
+          return;
+        }
+        if (res.status === 403 && json.error === "EMAIL_NOT_VERIFIED") {
+          setError("Confirm your email first to upgrade.");
+          return;
+        }
+        if (!json.url) {
+          setError(json.message ?? "Couldn't start checkout. Please try again.");
+          return;
+        }
+        window.location.href = json.url;
+      } catch {
+        setError("Couldn't reach Stripe. Please try again.");
+      } finally {
+        setPendingTier(null);
+      }
+    });
+  };
 
   return (
     <section className="px-4 pb-16">
@@ -107,6 +150,12 @@ export function PricingGrid() {
             </ToggleBtn>
           </div>
         </div>
+
+        {error && (
+          <div className="mb-6 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-100">
+            {error}
+          </div>
+        )}
 
         {/* Grid */}
         <div className="grid gap-3 lg:grid-cols-4">
@@ -189,15 +238,34 @@ export function PricingGrid() {
                   ))}
                 </ul>
 
-                <Link href={tier.cta} className="mt-7">
+                {tier.cta === "checkout" ? (
                   <Button
-                    className="w-full"
+                    className="mt-7 w-full"
                     variant={tier.highlight ? "acid" : "secondary"}
                     size="md"
+                    onClick={() => startCheckout(tier.id)}
+                    disabled={pendingTier !== null}
                   >
-                    {t(`pricing.${tier.id}.cta`)}
+                    {pendingTier === tier.id ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Redirecting…
+                      </>
+                    ) : (
+                      t(`pricing.${tier.id}.cta`)
+                    )}
                   </Button>
-                </Link>
+                ) : (
+                  <Link href={tier.cta} className="mt-7">
+                    <Button
+                      className="w-full"
+                      variant={tier.highlight ? "acid" : "secondary"}
+                      size="md"
+                    >
+                      {t(`pricing.${tier.id}.cta`)}
+                    </Button>
+                  </Link>
+                )}
               </motion.div>
             );
           })}

@@ -15,6 +15,7 @@ import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 import type {
+  Project,
   SavedSummary,
   Subscription,
   UsageRecord,
@@ -26,9 +27,16 @@ interface DbShape {
   subscriptions: Subscription[];
   usage: UsageRecord[];
   summaries: SavedSummary[];
+  projects: Project[];
 }
 
-const EMPTY_DB: DbShape = { users: [], subscriptions: [], usage: [], summaries: [] };
+const EMPTY_DB: DbShape = {
+  users: [],
+  subscriptions: [],
+  usage: [],
+  summaries: [],
+  projects: [],
+};
 
 const DB_PATH =
   process.env.SCRIPTY_DB_PATH ?? join(tmpdir(), "scripty", "db.json");
@@ -115,6 +123,23 @@ export const fsStore = {
     const db = await readDb();
     return db.subscriptions.find((s) => s.userId === userId) ?? null;
   },
+  async upsertSubscription(input: Subscription): Promise<void> {
+    return enqueue(async () => {
+      const db = await readDb();
+      const idx = db.subscriptions.findIndex((s) => s.userId === input.userId);
+      if (idx === -1) db.subscriptions.push(input);
+      else db.subscriptions[idx] = input;
+      await persist();
+    });
+  },
+  async findSubscriptionByCustomerId(
+    customerId: string
+  ): Promise<Subscription | null> {
+    const db = await readDb();
+    return (
+      db.subscriptions.find((s) => s.stripeCustomerId === customerId) ?? null
+    );
+  },
   async recordUsage(input: {
     userId: string;
     videoId: string;
@@ -141,12 +166,17 @@ export const fsStore = {
       .filter((r) => (sinceEpochMs ? r.createdAt >= sinceEpochMs : true));
   },
   async saveSummary(
-    input: Omit<SavedSummary, "id" | "createdAt">
+    input: Omit<SavedSummary, "id" | "createdAt" | "archived" | "projectId"> & {
+      archived?: boolean;
+      projectId?: string | null;
+    }
   ): Promise<SavedSummary> {
     return enqueue(async () => {
       const db = await readDb();
       const saved: SavedSummary = {
         ...input,
+        archived: input.archived ?? false,
+        projectId: input.projectId ?? null,
         id: randomUUID(),
         createdAt: Date.now(),
       };
@@ -159,7 +189,98 @@ export const fsStore = {
     const db = await readDb();
     return db.summaries
       .filter((s) => s.userId === userId)
+      .map((s) => ({
+        ...s,
+        archived: s.archived ?? false,
+        projectId: s.projectId ?? null,
+      }))
       .sort((a, b) => b.createdAt - a.createdAt);
+  },
+  async findSummaryById(id: string): Promise<SavedSummary | null> {
+    const db = await readDb();
+    const s = db.summaries.find((x) => x.id === id);
+    if (!s) return null;
+    return { ...s, archived: s.archived ?? false, projectId: s.projectId ?? null };
+  },
+  async deleteSummary(id: string, userId: string): Promise<void> {
+    return enqueue(async () => {
+      const db = await readDb();
+      db.summaries = db.summaries.filter(
+        (s) => !(s.id === id && s.userId === userId)
+      );
+      await persist();
+    });
+  },
+  async setSummaryArchived(
+    id: string,
+    userId: string,
+    archived: boolean
+  ): Promise<void> {
+    return enqueue(async () => {
+      const db = await readDb();
+      const s = db.summaries.find((x) => x.id === id && x.userId === userId);
+      if (s) s.archived = archived;
+      await persist();
+    });
+  },
+  async setSummaryProject(
+    id: string,
+    userId: string,
+    projectId: string | null
+  ): Promise<void> {
+    return enqueue(async () => {
+      const db = await readDb();
+      const s = db.summaries.find((x) => x.id === id && x.userId === userId);
+      if (s) s.projectId = projectId;
+      await persist();
+    });
+  },
+
+  /* ---------- Projects ---------- */
+  async listProjects(userId: string): Promise<Project[]> {
+    const db = await readDb();
+    return db.projects
+      .filter((p) => p.userId === userId)
+      .sort((a, b) => a.createdAt - b.createdAt);
+  },
+  async createProject(input: {
+    userId: string;
+    name: string;
+    color: string;
+  }): Promise<Project> {
+    return enqueue(async () => {
+      const db = await readDb();
+      const project: Project = {
+        id: randomUUID(),
+        userId: input.userId,
+        name: input.name.trim(),
+        color: input.color,
+        createdAt: Date.now(),
+      };
+      db.projects.push(project);
+      await persist();
+      return project;
+    });
+  },
+  async deleteProject(id: string, userId: string): Promise<void> {
+    return enqueue(async () => {
+      const db = await readDb();
+      db.projects = db.projects.filter(
+        (p) => !(p.id === id && p.userId === userId)
+      );
+      db.summaries.forEach((s) => {
+        if (s.projectId === id) s.projectId = null;
+      });
+      await persist();
+    });
+  },
+  async renameProject(id: string, userId: string, name: string): Promise<void> {
+    return enqueue(async () => {
+      const db = await readDb();
+      const p = db.projects.find((x) => x.id === id && x.userId === userId);
+      if (p) p.name = name.trim();
+      await persist();
+    });
   },
 };
 

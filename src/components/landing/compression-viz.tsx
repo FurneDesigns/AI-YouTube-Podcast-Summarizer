@@ -19,9 +19,11 @@ import { SectionHeader } from "./section-header";
 import { t } from "@/lib/i18n/dictionary";
 
 const INPUT_BARS = Array.from({ length: 64 }, (_, i) => {
-  // Pseudo-random heights derived from index for stable hydration
+  // Pseudo-random heights derived from index for stable hydration.
+  // Rounded to integers so the server-rendered `style="height: …px"`
+  // matches what React computes on the client.
   const v = Math.sin(i * 1.7) * 30 + Math.cos(i * 0.9) * 18;
-  return Math.max(8, Math.min(60, 30 + v));
+  return Math.max(8, Math.min(60, Math.round(30 + v)));
 });
 
 const OUTPUT_BARS = [
@@ -89,7 +91,8 @@ export function CompressionViz() {
                     }}
                     style={{
                       height: `${h}px`,
-                      background: `linear-gradient(180deg, rgba(99,102,241,0.95), rgba(236,72,153,0.85))`,
+                      backgroundImage:
+                        "linear-gradient(180deg, rgba(99,102,241,0.95), rgba(236,72,153,0.85))",
                       transformOrigin: "bottom",
                       borderRadius: "2px",
                       flex: "1 1 0",
@@ -161,12 +164,18 @@ export function CompressionViz() {
                   >
                     <span
                       className="w-full rounded-md"
-                      style={{
-                        height: `${b.h}px`,
-                        background: i === 1
-                          ? "var(--acid)"
-                          : "linear-gradient(180deg, var(--brand-2), var(--brand-3))",
-                      }}
+                      style={
+                        i === 1
+                          ? {
+                              height: `${b.h}px`,
+                              backgroundColor: "var(--acid)",
+                            }
+                          : {
+                              height: `${b.h}px`,
+                              backgroundImage:
+                                "linear-gradient(180deg, var(--brand-2), var(--brand-3))",
+                            }
+                      }
                     />
                   </motion.div>
                 ))}

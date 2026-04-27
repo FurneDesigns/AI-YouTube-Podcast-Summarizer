@@ -18,6 +18,7 @@ import {
   bigint,
   integer,
   jsonb,
+  boolean,
   index,
   uniqueIndex,
   timestamp,
@@ -65,6 +66,22 @@ export const usageRecords = pgTable(
   })
 );
 
+export const projects = pgTable(
+  "projects",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    color: text("color").notNull(),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (t) => ({
+    userIdx: index("projects_user_idx").on(t.userId),
+  })
+);
+
 export const summaries = pgTable(
   "summaries",
   {
@@ -72,13 +89,19 @@ export const summaries = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    projectId: text("project_id").references(() => projects.id, {
+      onDelete: "set null",
+    }),
     meta: jsonb("meta").$type<VideoMeta>().notNull(),
     summary: jsonb("summary").$type<StructuredSummary>().notNull(),
     transcript: text("transcript").notNull(),
+    archived: boolean("archived").notNull().default(false),
     createdAt: bigint("created_at", { mode: "number" }).notNull(),
   },
   (t) => ({
     userIdx: index("summaries_user_idx").on(t.userId),
+    projectIdx: index("summaries_project_idx").on(t.projectId),
+    archivedIdx: index("summaries_archived_idx").on(t.archived),
   })
 );
 

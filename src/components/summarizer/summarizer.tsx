@@ -20,6 +20,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 // the lint trap by exposing a controlled API: when `url`/`onUrlChange` are
 // provided the parent owns the value; otherwise we keep it local.
 import { AnimatePresence, motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Sparkles, AlertCircle, PlaySquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -28,6 +29,10 @@ import { SummaryView } from "./summary-view";
 import { UpgradeModal } from "@/components/account/upgrade-modal";
 import { extractVideoId } from "@/lib/youtube/parse";
 import { t } from "@/lib/i18n/dictionary";
+import {
+  emitUsage,
+  DEFAULT_ESTIMATED_SECONDS,
+} from "@/lib/events/usage";
 import type { SummarizeResponse, SummarizeSuccess } from "@/types/summary";
 
 interface RateLimitUsage {
@@ -48,6 +53,7 @@ interface SummarizerProps {
 }
 
 export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: SummarizerProps) {
+  const router = useRouter();
   const [internalUrl, setInternalUrl] = useState(initialUrl);
   const isControlled = urlProp !== undefined;
   const url = isControlled ? urlProp : internalUrl;
@@ -62,6 +68,7 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
   const [upgradeUsage, setUpgradeUsage] = useState<RateLimitUsage | null>(null);
   const stageTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const abortRef = useRef<AbortController | null>(null);
+  const usageStartedRef = useRef(false);
 
   const stopStageTimers = () => {
     stageTimers.current.forEach(clearTimeout);
@@ -95,6 +102,10 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
       setStatus("loading");
       driveStages();
 
+      // Tell every UsageBar on the page that minutes are accruing now.
+      emitUsage({ type: "start", estimatedSeconds: DEFAULT_ESTIMATED_SECONDS });
+      usageStartedRef.current = true;
+
       abortRef.current?.abort();
       abortRef.current = new AbortController();
 
@@ -110,6 +121,10 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
         };
         stopStageTimers();
         if (!json.ok) {
+          if (usageStartedRef.current) {
+            emitUsage({ type: "cancel" });
+            usageStartedRef.current = false;
+          }
           if (json.error === "RATE_LIMIT") {
             setUpgradeUsage(json.usage ?? null);
             setStatus("idle");
@@ -119,17 +134,31 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
           setStatus("error");
           return;
         }
+        // Lock the live tick to the real video duration, then refresh the
+        // server data so the bar lands on the canonical post-AI value.
+        emitUsage({
+          type: "finish",
+          actualSeconds: json.meta.durationSeconds ?? 0,
+        });
+        usageStartedRef.current = false;
         setStage(3);
         setData(json);
         setStatus("success");
+        // Refresh server components (dashboard plan card, history, etc.)
+        // a touch after the finish-tick so the visual transition reads.
+        setTimeout(() => router.refresh(), 1200);
       } catch (e) {
         if ((e as Error)?.name === "AbortError") return;
+        if (usageStartedRef.current) {
+          emitUsage({ type: "cancel" });
+          usageStartedRef.current = false;
+        }
         stopStageTimers();
         setError(t("error.generic"));
         setStatus("error");
       }
     },
-    [url, driveStages]
+    [url, driveStages, router]
   );
 
   const reset = () => {
@@ -157,7 +186,11 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.25 }}
           >
-            <Card gradient className="p-2 md:p-2 glow-brand">
+            <Card
+              gradient
+              className="p-2 md:p-2 glow-brand"
+              data-attention={status === "loading" ? "loading" : undefined}
+            >
               <form
                 onSubmit={(e) => {
                   e.preventDefault();

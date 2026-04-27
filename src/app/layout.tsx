@@ -81,7 +81,13 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
-      <body className="relative min-h-full flex flex-col overflow-x-hidden">
+      {/* suppressHydrationWarning: some browser extensions (ColorZilla, Grammarly,
+          dark-mode plugins, password managers) inject attributes onto <body>
+          that React would otherwise complain about. */}
+      <body
+        className="relative min-h-full flex flex-col overflow-x-hidden"
+        suppressHydrationWarning
+      >
         <CursorTracker />
         <div className="relative flex flex-1 flex-col">{children}</div>
       </body>

@@ -23,9 +23,16 @@ import { UsageBar } from "@/components/account/usage-bar";
 import { LockedDashboard } from "@/components/account/locked-dashboard";
 import { WelcomeModal } from "@/components/account/welcome-modal";
 import { VerifiedModal } from "@/components/account/verified-modal";
+import { ManageBillingButton } from "@/components/account/manage-billing-button";
+import { UpgradeSuccessBanner } from "@/components/account/upgrade-success-banner";
+import { SummarizerSection } from "@/components/landing/summarizer-section";
+import { StartAttention } from "@/components/account/start-attention";
+import { SummariesSection } from "@/components/dashboard/summaries-section";
+import { listProjects } from "@/lib/db/store";
+import { getSubscription, listSummaries } from "@/lib/db/store";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getUsageSnapshot } from "@/lib/auth/usage";
-import { listSummaries } from "@/lib/db/store";
+import { syncFromStripe } from "@/lib/stripe/sync";
 import { formatDuration } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -35,9 +42,26 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function DashboardPage() {
+interface PageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function DashboardPage({ searchParams }: PageProps) {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
+
+  // After a successful Stripe Checkout the user lands on /dashboard
+  // ?upgrade=success. Reconcile the local subscription from Stripe before
+  // rendering — covers the case where the webhook is slow or hasn't been
+  // configured yet (so users always see the right plan post-payment).
+  const sp = await searchParams;
+  if (sp.upgrade === "success") {
+    try {
+      await syncFromStripe(user.id);
+    } catch (err) {
+      console.error("[dashboard] post-upgrade sync failed", err);
+    }
+  }
 
   // Account is locked until the email is verified.
   if (!user.emailVerifiedAt) {
@@ -49,10 +73,13 @@ export default async function DashboardPage() {
     );
   }
 
-  const [snapshot, summaries] = await Promise.all([
+  const [snapshot, summaries, subscription, projects] = await Promise.all([
     getUsageSnapshot(user.id),
     listSummaries(user.id),
+    getSubscription(user.id),
+    listProjects(user.id),
   ]);
+  const isPaying = Boolean(subscription?.stripeCustomerId && snapshot.plan.id !== "free");
 
   const totalSeconds = summaries.reduce(
     (acc, s) => acc + (s.meta.durationSeconds ?? 0),
@@ -63,7 +90,10 @@ export default async function DashboardPage() {
     <PageShell>
       <WelcomeModal name={user.name} email={user.email} />
       <VerifiedModal name={user.name} />
-      <section className="px-4 pt-12 pb-10 md:pt-16">
+      <section className="px-4 pt-6">
+        <UpgradeSuccessBanner />
+      </section>
+      <section className="px-4 pt-6 pb-10 md:pt-10">
         <div className="mx-auto max-w-7xl">
           <span className="eyebrow">
             <span className="text-foreground/65">D · 01</span>
@@ -82,13 +112,13 @@ export default async function DashboardPage() {
                 Here’s your account, your plan, and everything you’ve summarized.
               </p>
             </div>
-            <Link href="/">
+            <a href="#start">
               <Button variant="acid" size="md">
                 <Sparkles className="h-4 w-4" />
                 New summary
                 <ArrowRight className="h-4 w-4" />
               </Button>
-            </Link>
+            </a>
           </div>
         </div>
       </section>
@@ -122,11 +152,15 @@ export default async function DashboardPage() {
                       )} of summarization`}
                 </p>
               </div>
-              <Link href="/pricing">
-                <Button variant="secondary" size="sm">
-                  {snapshot.plan.id === "business" ? "Manage" : "Upgrade"}
-                </Button>
-              </Link>
+              {isPaying ? (
+                <ManageBillingButton />
+              ) : (
+                <Link href="/pricing">
+                  <Button variant="secondary" size="sm">
+                    Upgrade
+                  </Button>
+                </Link>
+              )}
             </div>
             <div className="mt-6">
               <UsageBar
@@ -164,12 +198,34 @@ export default async function DashboardPage() {
         </div>
       </section>
 
+      {/* Inline summarizer — keeps the user inside the dashboard */}
+      <section id="start" className="px-4 pb-10 scroll-mt-24">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex items-baseline gap-3">
+            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
+              D · 02 — Start a summary
+            </span>
+            <span className="h-px flex-1 bg-white/8" />
+          </div>
+          <h2 className="mt-5 text-2xl tracking-tight md:text-3xl">
+            Paste a{" "}
+            <span className="display italic text-foreground/95">YouTube</span>{" "}
+            URL.
+          </h2>
+        </div>
+        <div className="mt-6">
+          <StartAttention>
+            <SummarizerSection showSamples={false} widthClass="max-w-7xl" />
+          </StartAttention>
+        </div>
+      </section>
+
       {/* History */}
       <section className="px-4 pb-24">
         <div className="mx-auto max-w-7xl">
           <div className="flex items-baseline gap-3">
             <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
-              D · 02 — History
+              D · 03 — History
             </span>
             <span className="h-px flex-1 bg-white/8" />
           </div>
@@ -183,54 +239,20 @@ export default async function DashboardPage() {
               <p className="text-foreground/70">
                 You haven’t saved any summaries yet.
               </p>
-              <Link href="/" className="mt-5 inline-block">
+              <a href="#start" className="mt-5 inline-block">
                 <Button variant="acid" size="md">
                   Try your first summary
                   <ArrowRight className="h-4 w-4" />
                 </Button>
-              </Link>
+              </a>
             </div>
           ) : (
-            <ul className="mt-8 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-              {summaries.map((s) => (
-                <li
-                  key={s.id}
-                  className="group overflow-hidden rounded-3xl border border-white/8 bg-white/[0.025] transition-colors hover:border-white/20"
-                >
-                  <a
-                    href={`https://www.youtube.com/watch?v=${s.meta.videoId}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={s.meta.thumbnailUrl}
-                      alt={s.meta.title}
-                      className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                    />
-                  </a>
-                  <div className="p-5">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
-                      {new Date(s.createdAt).toLocaleDateString("en-US", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
-                      {s.meta.durationSeconds
-                        ? ` · ${formatDuration(s.meta.durationSeconds)}`
-                        : ""}
-                    </p>
-                    <h3 className="mt-2 line-clamp-2 text-base font-medium tracking-tight">
-                      {s.summary.title || s.meta.title}
-                    </h3>
-                    <p className="mt-2 line-clamp-3 text-sm text-foreground/65">
-                      {s.summary.shortSummary}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-8">
+              <SummariesSection
+                initialSummaries={summaries}
+                initialProjects={projects}
+              />
+            </div>
           )}
         </div>
       </section>

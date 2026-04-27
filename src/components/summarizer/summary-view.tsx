@@ -17,8 +17,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   BookOpen,
   Check,
+  ChevronDown,
+  ChevronUp,
   ClipboardCopy,
-  Download,
   ExternalLink,
   ListChecks,
   ListOrdered,
@@ -32,8 +33,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, type TabItem } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { DownloadMenu } from "./download-menu";
 import { t } from "@/lib/i18n/dictionary";
-import { summaryToMarkdown } from "@/lib/export/markdown";
+import { exportSummary } from "@/lib/export/formats";
 import {
   formatDuration,
   splitIntoParagraphs,
@@ -44,8 +46,18 @@ import type { SummarizeSuccess } from "@/types/summary";
 
 interface Props {
   data: SummarizeSuccess;
-  onRegenerate: () => void;
-  onReset: () => void;
+  /** Hide the entire card surrounding chrome (header, toolbar, padding).
+   *  Used when embedding inside a saved-summary accordion that already
+   *  has its own header.
+   */
+  embedded?: boolean;
+  /** Enable click-to-expand UX. Header is always shown; toolbar + body
+   *  collapse when `collapsed` is true. Used by the dashboard history. */
+  collapsible?: boolean;
+  collapsed?: boolean;
+  onToggleCollapsed?: () => void;
+  onRegenerate?: () => void;
+  onReset?: () => void;
   loading?: boolean;
 }
 
@@ -58,8 +70,18 @@ type TabId =
   | "faq"
   | "transcript";
 
-export function SummaryView({ data, onRegenerate, onReset, loading }: Props) {
+export function SummaryView({
+  data,
+  embedded = false,
+  collapsible = false,
+  collapsed = false,
+  onToggleCollapsed,
+  onRegenerate,
+  onReset,
+  loading,
+}: Props) {
   const { summary, meta, transcript } = data;
+  const isCollapsed = collapsible && collapsed;
   const [tab, setTab] = useState<TabId>("summary");
   const [copied, setCopied] = useState(false);
 
@@ -77,9 +99,10 @@ export function SummaryView({ data, onRegenerate, onReset, loading }: Props) {
   );
 
   const markdown = useMemo(
-    () => summaryToMarkdown(summary, meta),
-    [summary, meta]
+    () => exportSummary("markdown", { summary, meta, transcript }).content,
+    [summary, meta, transcript]
   );
+  const slug = useMemo(() => slugify(summary.title || "summary"), [summary.title]);
 
   async function copy() {
     try {
@@ -91,20 +114,72 @@ export function SummaryView({ data, onRegenerate, onReset, loading }: Props) {
     }
   }
 
-  function download() {
-    const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${slugify(summary.title || "summary")}.md`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
   return (
-    <Card gradient className="relative overflow-hidden p-0">
-      {/* Header */}
-      <div className="flex flex-col gap-5 p-6 md:flex-row md:items-center md:gap-6 md:p-8">
+    <Card
+      gradient={!embedded}
+      className={
+        embedded
+          ? "relative overflow-hidden border-0 bg-transparent p-0 [&]:border-transparent"
+          : "relative overflow-hidden p-0"
+      }
+    >
+      {!embedded && collapsible && (
+        <button
+          type="button"
+          aria-expanded={!isCollapsed}
+          aria-label={isCollapsed ? "View full summary" : "Hide details"}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleCollapsed?.();
+          }}
+          className="absolute right-4 top-4 z-20 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[var(--ink-0)]/75 px-3.5 py-1.5 text-xs font-medium text-foreground/85 shadow-[0_4px_18px_-6px_rgba(0,0,0,0.5)] backdrop-blur-md transition-colors hover:border-[var(--acid)]/40 hover:bg-[var(--ink-0)]/90 hover:text-foreground"
+        >
+          {isCollapsed ? (
+            <>
+              <ChevronDown className="h-3.5 w-3.5" />
+              View full summary
+            </>
+          ) : (
+            <>
+              <ChevronUp className="h-3.5 w-3.5" />
+              Hide details
+            </>
+          )}
+        </button>
+      )}
+
+      {!embedded && (
+      <>
+      {/* Header — clickable region when collapsible */}
+      <div
+        role={collapsible ? "button" : undefined}
+        tabIndex={collapsible ? 0 : undefined}
+        aria-expanded={collapsible ? !isCollapsed : undefined}
+        onClick={
+          collapsible
+            ? (e) => {
+                if ((e.target as HTMLElement).closest("a, button, [role='menu']")) return;
+                onToggleCollapsed?.();
+              }
+            : undefined
+        }
+        onKeyDown={
+          collapsible
+            ? (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onToggleCollapsed?.();
+                }
+              }
+            : undefined
+        }
+        className={
+          "flex flex-col gap-5 p-6 md:flex-row md:items-center md:gap-6 md:p-8" +
+          (collapsible
+            ? " cursor-pointer transition-colors hover:bg-white/[0.015]"
+            : "")
+        }
+      >
         <a
           href={`https://www.youtube.com/watch?v=${meta.videoId}`}
           target="_blank"
@@ -153,7 +228,22 @@ export function SummaryView({ data, onRegenerate, onReset, loading }: Props) {
             </div>
           )}
         </div>
+
       </div>
+      </>
+      )}
+
+      {/* Toolbar + body collapse together when in collapsible/collapsed mode. */}
+      <AnimatePresence initial={false}>
+        {!isCollapsed && (
+          <motion.div
+            key="body"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            style={{ overflow: "hidden" }}
+          >
 
       {/* Toolbar */}
       <div className="flex flex-col gap-3 border-y border-white/5 bg-black/20 px-4 py-3 md:flex-row md:flex-wrap md:items-center md:gap-2 md:px-6">
@@ -178,36 +268,35 @@ export function SummaryView({ data, onRegenerate, onReset, loading }: Props) {
               </>
             )}
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={download}
-            aria-label={t("action.download")}
-            className="px-2.5 md:px-4"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">{t("action.download")}</span>
-            <span className="inline md:hidden sm:inline">.md</span>
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onRegenerate}
-            disabled={loading}
-            aria-label={t("action.regenerate")}
-            className="px-2.5 md:px-4"
-          >
-            <RefreshCcw className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{t("action.regenerate")}</span>
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={onReset}
-            className="ml-auto md:ml-0"
-          >
-            {t("action.new")}
-          </Button>
+          <DownloadMenu
+            summary={summary}
+            meta={meta}
+            transcript={transcript}
+            slug={slug}
+          />
+          {onRegenerate && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onRegenerate}
+              disabled={loading}
+              aria-label={t("action.regenerate")}
+              className="px-2.5 md:px-4"
+            >
+              <RefreshCcw className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{t("action.regenerate")}</span>
+            </Button>
+          )}
+          {onReset && (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={onReset}
+              className="ml-auto md:ml-0"
+            >
+              {t("action.new")}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -326,6 +415,9 @@ export function SummaryView({ data, onRegenerate, onReset, loading }: Props) {
           </motion.div>
         </AnimatePresence>
       </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </Card>
   );
 }
@@ -360,7 +452,7 @@ function SummaryProse({
   const words = useMemo(() => wordCount(`${lead} ${detailed}`), [lead, detailed]);
 
   return (
-    <article className="mx-auto max-w-3xl">
+    <article className="w-full">
       {/* Meta strip */}
       <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
         <span>≈ {Math.max(1, Math.round(seconds / 60))} min read</span>
@@ -426,7 +518,7 @@ function TranscriptProse({ text }: { text: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="w-full">
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
         <span>{paragraphs.length} paragraphs</span>
         <span aria-hidden>·</span>

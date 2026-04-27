@@ -14,10 +14,11 @@
  */
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, gte } from "drizzle-orm";
+import { and, asc, desc, eq, gte } from "drizzle-orm";
 import { getDb, schema } from "./client";
 import { fsStore } from "./store-fs";
 import type {
+  Project,
   SavedSummary,
   Subscription,
   UsageRecord,
@@ -110,6 +111,51 @@ export async function getSubscription(userId: string): Promise<Subscription | nu
   };
 }
 
+export async function upsertSubscription(input: Subscription): Promise<void> {
+  const db = getDb();
+  if (!db) return fsStore.upsertSubscription(input);
+  // Drizzle has onConflictDoUpdate for upsert.
+  await db
+    .insert(schema.subscriptions)
+    .values({
+      userId: input.userId,
+      plan: input.plan,
+      stripeCustomerId: input.stripeCustomerId ?? null,
+      stripeSubscriptionId: input.stripeSubscriptionId ?? null,
+      periodStart: input.periodStart,
+    })
+    .onConflictDoUpdate({
+      target: schema.subscriptions.userId,
+      set: {
+        plan: input.plan,
+        stripeCustomerId: input.stripeCustomerId ?? null,
+        stripeSubscriptionId: input.stripeSubscriptionId ?? null,
+        periodStart: input.periodStart,
+      },
+    });
+}
+
+export async function findSubscriptionByCustomerId(
+  customerId: string
+): Promise<Subscription | null> {
+  const db = getDb();
+  if (!db) return fsStore.findSubscriptionByCustomerId(customerId);
+  const rows = await db
+    .select()
+    .from(schema.subscriptions)
+    .where(eq(schema.subscriptions.stripeCustomerId, customerId))
+    .limit(1);
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    userId: row.userId,
+    plan: row.plan,
+    stripeCustomerId: row.stripeCustomerId ?? undefined,
+    stripeSubscriptionId: row.stripeSubscriptionId ?? undefined,
+    periodStart: row.periodStart,
+  };
+}
+
 /* ---------- Usage ---------- */
 
 export async function recordUsage(input: {
@@ -149,12 +195,17 @@ export async function listUsage(
 /* ---------- Saved summaries ---------- */
 
 export async function saveSummary(
-  input: Omit<SavedSummary, "id" | "createdAt">
+  input: Omit<SavedSummary, "id" | "createdAt" | "archived" | "projectId"> & {
+    archived?: boolean;
+    projectId?: string | null;
+  }
 ): Promise<SavedSummary> {
   const db = getDb();
   if (!db) return fsStore.saveSummary(input);
   const saved: SavedSummary = {
     ...input,
+    archived: input.archived ?? false,
+    projectId: input.projectId ?? null,
     id: newId(),
     createdAt: Date.now(),
   };
@@ -165,9 +216,118 @@ export async function saveSummary(
 export async function listSummaries(userId: string): Promise<SavedSummary[]> {
   const db = getDb();
   if (!db) return fsStore.listSummaries(userId);
-  return await db
+  const rows = await db
     .select()
     .from(schema.summaries)
     .where(eq(schema.summaries.userId, userId))
     .orderBy(desc(schema.summaries.createdAt));
+  return rows.map((r) => ({ ...r, projectId: r.projectId ?? null }));
+}
+
+export async function findSummaryById(id: string): Promise<SavedSummary | null> {
+  const db = getDb();
+  if (!db) return fsStore.findSummaryById(id);
+  const rows = await db
+    .select()
+    .from(schema.summaries)
+    .where(eq(schema.summaries.id, id))
+    .limit(1);
+  const row = rows[0];
+  if (!row) return null;
+  return { ...row, projectId: row.projectId ?? null };
+}
+
+export async function deleteSummary(id: string, userId: string): Promise<void> {
+  const db = getDb();
+  if (!db) return fsStore.deleteSummary(id, userId);
+  await db
+    .delete(schema.summaries)
+    .where(
+      and(eq(schema.summaries.id, id), eq(schema.summaries.userId, userId))
+    );
+}
+
+export async function setSummaryArchived(
+  id: string,
+  userId: string,
+  archived: boolean
+): Promise<void> {
+  const db = getDb();
+  if (!db) return fsStore.setSummaryArchived(id, userId, archived);
+  await db
+    .update(schema.summaries)
+    .set({ archived })
+    .where(
+      and(eq(schema.summaries.id, id), eq(schema.summaries.userId, userId))
+    );
+}
+
+export async function setSummaryProject(
+  id: string,
+  userId: string,
+  projectId: string | null
+): Promise<void> {
+  const db = getDb();
+  if (!db) return fsStore.setSummaryProject(id, userId, projectId);
+  await db
+    .update(schema.summaries)
+    .set({ projectId })
+    .where(
+      and(eq(schema.summaries.id, id), eq(schema.summaries.userId, userId))
+    );
+}
+
+/* ---------- Projects ---------- */
+
+export async function listProjects(userId: string): Promise<Project[]> {
+  const db = getDb();
+  if (!db) return fsStore.listProjects(userId);
+  return await db
+    .select()
+    .from(schema.projects)
+    .where(eq(schema.projects.userId, userId))
+    .orderBy(asc(schema.projects.createdAt));
+}
+
+export async function createProject(input: {
+  userId: string;
+  name: string;
+  color: string;
+}): Promise<Project> {
+  const db = getDb();
+  if (!db) return fsStore.createProject(input);
+  const project: Project = {
+    id: newId(),
+    userId: input.userId,
+    name: input.name.trim(),
+    color: input.color,
+    createdAt: Date.now(),
+  };
+  await db.insert(schema.projects).values(project);
+  return project;
+}
+
+export async function deleteProject(id: string, userId: string): Promise<void> {
+  const db = getDb();
+  if (!db) return fsStore.deleteProject(id, userId);
+  await db
+    .delete(schema.projects)
+    .where(
+      and(eq(schema.projects.id, id), eq(schema.projects.userId, userId))
+    );
+}
+
+export async function renameProject(
+  id: string,
+  userId: string,
+  name: string
+): Promise<void> {
+  const db = getDb();
+  if (!db) return fsStore.renameProject(id, userId, name);
+  await db
+    .update(schema.projects)
+    .set({ name: name.trim() })
+    .where(
+      and(eq(schema.projects.id, id), eq(schema.projects.userId, userId))
+    );
 }
