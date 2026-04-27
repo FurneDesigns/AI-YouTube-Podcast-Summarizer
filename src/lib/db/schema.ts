@@ -33,6 +33,7 @@ export const users = pgTable(
     passwordHash: text("password_hash").notNull(),
     name: text("name").notNull(),
     createdAt: bigint("created_at", { mode: "number" }).notNull(),
+    emailVerifiedAt: bigint("email_verified_at", { mode: "number" }),
   },
   (t) => ({
     emailUnique: uniqueIndex("users_email_unique").on(t.email),

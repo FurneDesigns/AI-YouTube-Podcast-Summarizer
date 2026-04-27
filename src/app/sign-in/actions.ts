@@ -26,6 +26,7 @@ import {
   sendWelcomeEmail,
   sendSignupAdminNotification,
 } from "@/lib/email/send";
+import { buildVerificationUrl } from "@/lib/auth/verification";
 
 const signInSchema = z.object({
   email: z.string().email(),
@@ -104,11 +105,15 @@ export async function signUpAction(
   await setSessionCookie(user.id);
 
   // Fire-and-forget — SMTP latency must not block the redirect.
-  // sendWelcomeEmail / sendSignupAdminNotification swallow errors internally.
-  void sendWelcomeEmail({ name: user.name, email: user.email });
+  const verificationUrl = buildVerificationUrl(user.id, user.email);
+  void sendWelcomeEmail({
+    name: user.name,
+    email: user.email,
+    verificationUrl,
+  });
   void sendSignupAdminNotification({ name: user.name, email: user.email });
 
-  redirect("/dashboard");
+  redirect("/dashboard?welcome=1");
 }
 
 export async function signOutAction(): Promise<void> {

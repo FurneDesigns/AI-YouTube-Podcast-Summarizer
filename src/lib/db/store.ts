@@ -69,6 +69,7 @@ export async function createUser(input: {
     passwordHash: input.passwordHash,
     name: input.name.trim(),
     createdAt: Date.now(),
+    emailVerifiedAt: null,
   };
   await db.insert(schema.users).values(user);
   await db.insert(schema.subscriptions).values({
@@ -77,6 +78,15 @@ export async function createUser(input: {
     periodStart: Date.now(),
   });
   return user;
+}
+
+export async function markEmailVerified(userId: string): Promise<void> {
+  const db = getDb();
+  if (!db) return fsStore.markEmailVerified(userId);
+  await db
+    .update(schema.users)
+    .set({ emailVerifiedAt: Date.now() })
+    .where(eq(schema.users.id, userId));
 }
 
 /* ---------- Subscriptions ---------- */

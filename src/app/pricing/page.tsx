@@ -124,7 +124,8 @@ export default function PricingPage() {
             {t("pricing.compare.subtitle")}
           </p>
 
-          <div className="mt-10 overflow-x-auto rounded-3xl border border-white/8 bg-white/[0.02]">
+          {/* Desktop: classic 4-column table */}
+          <div className="mt-10 hidden overflow-x-auto rounded-3xl border border-white/8 bg-white/[0.02] md:block">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead>
                 <tr className="border-b border-white/8 text-foreground/55">
@@ -173,6 +174,70 @@ export default function PricingPage() {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile: one accordion-style card per plan */}
+          <div className="mt-8 space-y-3 md:hidden">
+            {PLAN_HEADS.map((plan, planIdx) => {
+              const isPro = planIdx === 2;
+              return (
+                <details
+                  key={plan}
+                  open={isPro}
+                  className={
+                    "group overflow-hidden rounded-3xl border bg-white/[0.02] " +
+                    (isPro ? "border-[var(--acid)]/35" : "border-white/8")
+                  }
+                >
+                  <summary
+                    className={
+                      "flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 " +
+                      (isPro ? "bg-[linear-gradient(180deg,rgba(214,255,55,0.08),transparent)]" : "")
+                    }
+                  >
+                    <span className="flex items-baseline gap-3">
+                      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/45">
+                        0{planIdx + 1}
+                      </span>
+                      <span
+                        className={
+                          "text-base font-medium tracking-tight " +
+                          (isPro ? "text-[var(--acid)]" : "text-foreground")
+                        }
+                      >
+                        {plan}
+                      </span>
+                      {isPro && (
+                        <span className="rounded-full border border-[var(--acid)]/40 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--acid)]">
+                          Most popular
+                        </span>
+                      )}
+                    </span>
+                    <span
+                      aria-hidden
+                      className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45 transition-transform group-open:rotate-180"
+                    >
+                      ▾
+                    </span>
+                  </summary>
+                  <ul className="divide-y divide-white/5 px-2 pb-2">
+                    {COMPARE_ROWS.map((row) => (
+                      <li
+                        key={row.label}
+                        className="flex items-baseline justify-between gap-4 px-3 py-3"
+                      >
+                        <span className="text-sm text-foreground/75">
+                          {row.label}
+                        </span>
+                        <span className="text-right">
+                          <Cell value={row.cols[planIdx]} highlight={isPro} />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              );
+            })}
           </div>
         </div>
       </section>

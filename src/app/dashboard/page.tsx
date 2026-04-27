@@ -20,6 +20,8 @@ import { PageShell } from "@/components/page/shell";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { UsageBar } from "@/components/account/usage-bar";
+import { VerifyBanner } from "@/components/account/verify-banner";
+import { WelcomeModal } from "@/components/account/welcome-modal";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getUsageSnapshot } from "@/lib/auth/usage";
 import { listSummaries } from "@/lib/db/store";
@@ -48,6 +50,12 @@ export default async function DashboardPage() {
 
   return (
     <PageShell>
+      <WelcomeModal name={user.name} email={user.email} />
+      {!user.emailVerifiedAt && (
+        <section className="px-4 pt-6">
+          <VerifyBanner email={user.email} />
+        </section>
+      )}
       <section className="px-4 pt-12 pb-10 md:pt-16">
         <div className="mx-auto max-w-7xl">
           <span className="eyebrow">

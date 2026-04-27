@@ -130,23 +130,13 @@ export function PricingGrid() {
                 data-spotlight
               >
                 {tier.highlight && (
-                  <>
-                    <span
-                      aria-hidden
-                      className="absolute -right-16 -top-16 h-40 w-40 rounded-full opacity-30 blur-3xl"
-                      style={{
-                        background:
-                          "linear-gradient(135deg, var(--brand-1), var(--brand-3))",
-                      }}
-                    />
-                    <Badge
-                      variant="brand"
-                      className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap"
-                    >
-                      <Sparkles className="h-3 w-3" />
-                      {t("pricing.pro.badge")}
-                    </Badge>
-                  </>
+                  <Badge
+                    variant="brand"
+                    className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    {t("pricing.pro.badge")}
+                  </Badge>
                 )}
 
                 <div>

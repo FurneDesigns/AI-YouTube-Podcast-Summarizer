@@ -35,6 +35,8 @@ export interface User {
   /** Display name. */
   name: string;
   createdAt: number; // epoch ms
+  /** epoch ms when the user clicked the email confirmation link, null until verified. */
+  emailVerifiedAt: number | null;
 }
 
 export interface Subscription {

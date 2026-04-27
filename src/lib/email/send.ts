@@ -38,7 +38,11 @@ async function safeSend(args: {
   }
 }
 
-export async function sendWelcomeEmail(input: { name: string; email: string }): Promise<void> {
+export async function sendWelcomeEmail(input: {
+  name: string;
+  email: string;
+  verificationUrl: string;
+}): Promise<void> {
   const tpl = welcomeEmail(input);
   await safeSend({ to: input.email, ...tpl });
 }

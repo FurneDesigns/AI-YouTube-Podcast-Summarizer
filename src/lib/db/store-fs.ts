@@ -90,6 +90,7 @@ export const fsStore = {
         passwordHash: input.passwordHash,
         name: input.name.trim(),
         createdAt: Date.now(),
+        emailVerifiedAt: null,
       };
       db.users.push(user);
       db.subscriptions.push({
@@ -99,6 +100,15 @@ export const fsStore = {
       });
       await persist();
       return user;
+    });
+  },
+  async markEmailVerified(userId: string): Promise<void> {
+    return enqueue(async () => {
+      const db = await readDb();
+      const u = db.users.find((x) => x.id === userId);
+      if (!u) return;
+      u.emailVerifiedAt = Date.now();
+      await persist();
     });
   },
   async getSubscription(userId: string): Promise<Subscription | null> {
