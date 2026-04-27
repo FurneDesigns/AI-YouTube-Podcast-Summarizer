@@ -21,6 +21,7 @@ import {
   MoreVertical,
   Trash2,
 } from "lucide-react";
+import { useT } from "@/lib/i18n/provider";
 import type { Project, SavedSummary } from "@/types/account";
 
 interface Props {
@@ -38,6 +39,7 @@ export function CardActions({
   onArchive,
   onDelete,
 }: Props) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [submenu, setSubmenu] = useState<"none" | "project" | "delete">("none");
@@ -67,7 +69,7 @@ export function CardActions({
     <div ref={ref} className="relative">
       <button
         type="button"
-        aria-label="Card actions"
+        aria-label={t("dashboard.summary.aria.actions")}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={(e) => {
@@ -101,7 +103,7 @@ export function CardActions({
                   >
                     <span className="flex items-center gap-3">
                       <FolderInput className="h-4 w-4 text-foreground/55" />
-                      Move to project
+                      {t("dashboard.summary.move")}
                     </span>
                     <ChevronRight className="h-3.5 w-3.5 text-foreground/40" />
                   </button>
@@ -118,12 +120,12 @@ export function CardActions({
                     {summary.archived ? (
                       <>
                         <ArchiveRestore className="h-4 w-4 text-foreground/55" />
-                        Restore from archive
+                        {t("dashboard.summary.unarchive")}
                       </>
                     ) : (
                       <>
                         <Archive className="h-4 w-4 text-foreground/55" />
-                        Archive
+                        {t("dashboard.summary.archive")}
                       </>
                     )}
                   </button>
@@ -135,7 +137,7 @@ export function CardActions({
                     className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-rose-300 transition-colors hover:bg-rose-500/10"
                   >
                     <Trash2 className="h-4 w-4" />
-                    Delete
+                    {t("dashboard.summary.delete")}
                   </button>
                 </li>
               </ul>
@@ -144,7 +146,7 @@ export function CardActions({
             {submenu === "project" && (
               <div>
                 <p className="border-b border-white/8 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
-                  Move to project
+                  {t("dashboard.summary.move")}
                 </p>
                 <ul className="max-h-64 overflow-y-auto">
                   <li>
@@ -157,7 +159,7 @@ export function CardActions({
                       className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-foreground/85 transition-colors hover:bg-white/5"
                     >
                       <span className="inline-block h-2.5 w-2.5 rounded-full border border-white/20" />
-                      <span className="flex-1">Unfiled</span>
+                      <span className="flex-1">{t("dashboard.filter.unfiled")}</span>
                       {!summary.projectId && (
                         <span className="text-[10px] text-foreground/45">·</span>
                       )}
@@ -186,7 +188,7 @@ export function CardActions({
                   ))}
                   {projects.length === 0 && (
                     <li className="px-4 py-3 text-xs text-foreground/55">
-                      No projects yet — create one from the filter bar.
+                      {t("dashboard.summary.no_projects")}
                     </li>
                   )}
                 </ul>
@@ -195,7 +197,7 @@ export function CardActions({
                   onClick={() => setSubmenu("none")}
                   className="block w-full border-t border-white/8 px-4 py-2.5 text-left text-xs text-foreground/65 transition-colors hover:bg-white/5"
                 >
-                  ← Back
+                  ← {t("action.back")}
                 </button>
               </div>
             )}
@@ -203,10 +205,10 @@ export function CardActions({
             {submenu === "delete" && (
               <div className="p-4">
                 <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-rose-300">
-                  Delete this summary?
+                  {t("dashboard.summary.delete.title")}
                 </p>
                 <p className="mt-2 text-xs text-foreground/65">
-                  This is permanent. The transcript and AI output will be removed from your account.
+                  {t("dashboard.summary.delete.body")}
                 </p>
                 <div className="mt-4 flex items-center justify-end gap-2">
                   <button
@@ -214,7 +216,7 @@ export function CardActions({
                     onClick={() => setSubmenu("none")}
                     className="rounded-full px-3 py-1.5 text-xs text-foreground/70 hover:text-foreground"
                   >
-                    Cancel
+                    {t("action.cancel")}
                   </button>
                   <button
                     type="button"
@@ -224,7 +226,7 @@ export function CardActions({
                     }}
                     className="rounded-full bg-rose-500 px-3 py-1.5 text-xs font-medium text-white hover:brightness-110"
                   >
-                    Delete
+                    {t("action.delete")}
                   </button>
                 </div>
               </div>

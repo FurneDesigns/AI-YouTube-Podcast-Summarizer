@@ -22,6 +22,7 @@ import { SummaryView } from "@/components/summarizer/summary-view";
 import { CardActions } from "./card-actions";
 import { formatDuration } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { useT } from "@/lib/i18n/provider";
 import type { Project, SavedSummary } from "@/types/account";
 import type { SummarizeSuccess } from "@/types/summary";
 
@@ -46,6 +47,7 @@ export function SummaryCard({
   onArchive,
   onDelete,
 }: Props) {
+  const t = useT();
   const [opening, setOpening] = useState(false);
 
   const summarizeSuccess: SummarizeSuccess = {
@@ -132,7 +134,7 @@ export function SummaryCard({
           </div>
           {summary.archived && (
             <span className="absolute bottom-2 right-2 rounded-full border border-white/15 bg-[var(--ink-0)]/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/65 backdrop-blur-md">
-              Archived
+              {t("dashboard.summary.archived")}
             </span>
           )}
         </div>
@@ -142,7 +144,7 @@ export function SummaryCard({
           <div className="flex flex-wrap items-center gap-2 text-xs text-foreground/55">
             <Badge variant="brand">
               <Sparkles className="h-3 w-3" />
-              AI
+              {t("summary.ai_badge")}
             </Badge>
             {project && (
               <span
@@ -157,7 +159,7 @@ export function SummaryCard({
               </span>
             )}
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40">
-              {new Date(summary.createdAt).toLocaleDateString("en-US", {
+              {new Date(summary.createdAt).toLocaleDateString(undefined, {
                 day: "numeric",
                 month: "short",
                 year: "numeric",

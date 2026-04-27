@@ -19,9 +19,10 @@
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import { PreviewCard } from "./preview-card";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 
 export function Hero() {
+  const t = useT();
   return (
     <section className="relative isolate px-4 pt-6 pb-10 md:pt-10 md:pb-16">
       <div className="mx-auto grid max-w-7xl items-start gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-14">
@@ -48,12 +49,18 @@ export function Hero() {
           >
             <span className="block">{t("hero.title.line1")}</span>
             <span className="mt-1 block">
-              <span className="display italic text-foreground/90">into</span>{" "}
-              <span className="mark">
-                <span>minutes</span>
+              <span className="display italic text-foreground/90">
+                {t("hero.title.line2.a")}
               </span>{" "}
-              <span className="display italic text-foreground/90">of</span>{" "}
-              <span className="gradient-text-static">insight.</span>
+              <span className="mark">
+                <span>{t("hero.title.line2.b")}</span>
+              </span>{" "}
+              <span className="display italic text-foreground/90">
+                {t("hero.title.line2.c")}
+              </span>{" "}
+              <span className="gradient-text-static">
+                {t("hero.title.line2.d")}
+              </span>
             </span>
           </motion.h1>
 

@@ -18,8 +18,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/provider";
 
 export function VerifiedModal({ name }: { name: string }) {
+  const t = useT();
   const router = useRouter();
   const params = useSearchParams();
   const fromQuery = params.get("verified") === "1";
@@ -64,7 +66,7 @@ export function VerifiedModal({ name }: { name: string }) {
           >
             <button
               onClick={() => setOpen(false)}
-              aria-label="Close"
+              aria-label={t("action.close")}
               className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full text-foreground/55 hover:bg-white/5 hover:text-foreground"
             >
               <X className="h-4 w-4" />
@@ -81,31 +83,30 @@ export function VerifiedModal({ name }: { name: string }) {
 
             <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-[var(--acid)]/15 px-3 py-1 text-[10px] font-mono uppercase tracking-[0.18em] text-[var(--acid)]">
               <Sparkles className="h-3 w-3" />
-              All set
+              {t("verified.badge")}
             </span>
 
             <h2 className="mt-3 text-balance text-3xl tracking-tight md:text-4xl">
-              Email{" "}
+              {t("verified.title.a")}{" "}
               <span className="display italic text-foreground/95">
-                confirmed
+                {t("verified.title.b")}
               </span>
               .
             </h2>
 
             <p className="mt-3 text-foreground/70">
-              You’re all set, {firstName}. Your two free hours of
-              summarization are ready — paste any YouTube URL and we’ll do
-              the rest.
+              {t("verified.body.prefix")} {firstName}
+              {t("verified.body.suffix")}
             </p>
 
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
               <Button variant="ghost" size="md" onClick={() => setOpen(false)}>
-                Stay here
+                {t("verified.cta.stay")}
               </Button>
               <Link href="/" onClick={() => setOpen(false)}>
                 <Button variant="acid" size="md">
                   <Sparkles className="h-4 w-4" />
-                  Try a summary
+                  {t("verified.cta.try")}
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>

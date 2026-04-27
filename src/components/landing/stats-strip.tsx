@@ -13,7 +13,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 
 interface StatDef {
   valueKey: string;
@@ -62,6 +62,7 @@ function Stat({
   suffix,
   active,
 }: StatDef & { active: boolean }) {
+  const t = useT();
   const raw = t(valueKey);
   const target = parseFloat(raw.replace(/[,]/g, ""));
   const v = useTickValue(target, active);

@@ -11,6 +11,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useT } from "@/lib/i18n/provider";
 
 interface Props {
   number?: string;
@@ -21,6 +22,7 @@ interface Props {
 }
 
 export function PageHero({ number, eyebrow, title, subtitle, updated }: Props) {
+  const t = useT();
   return (
     <header className="relative px-4 pt-8 pb-12 md:pt-16 md:pb-20">
       <div className="mx-auto max-w-7xl">
@@ -56,7 +58,7 @@ export function PageHero({ number, eyebrow, title, subtitle, updated }: Props) {
 
         {updated && (
           <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40">
-            ◦ Last updated {updated}
+            ◦ {t("legal.last_updated")} {updated}
           </p>
         )}
       </div>

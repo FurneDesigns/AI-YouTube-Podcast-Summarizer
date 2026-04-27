@@ -9,10 +9,11 @@ import { useActionState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthInput } from "@/components/auth/auth-input";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 import { signUpAction, type ActionResult } from "../sign-in/actions";
 
 export function SignUpForm() {
+  const t = useT();
   const [state, action, pending] = useActionState<ActionResult | undefined, FormData>(
     signUpAction,
     undefined

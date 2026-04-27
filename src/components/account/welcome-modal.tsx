@@ -18,6 +18,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Mail, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResendButton } from "@/app/verify/resend-button";
+import { useT } from "@/lib/i18n/provider";
 
 interface Props {
   name: string;
@@ -27,6 +28,7 @@ interface Props {
 }
 
 export function WelcomeModal({ name, email, forceOpen }: Props) {
+  const t = useT();
   const router = useRouter();
   const params = useSearchParams();
   const fromQuery = params.get("welcome") === "1";
@@ -72,7 +74,7 @@ export function WelcomeModal({ name, email, forceOpen }: Props) {
           >
             <button
               onClick={() => setOpen(false)}
-              aria-label="Close"
+              aria-label={t("action.close")}
               className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full text-foreground/55 hover:bg-white/5 hover:text-foreground"
             >
               <X className="h-4 w-4" />
@@ -89,11 +91,11 @@ export function WelcomeModal({ name, email, forceOpen }: Props) {
 
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--acid)]/15 px-3 py-1 text-[10px] font-mono uppercase tracking-[0.18em] text-[var(--acid)]">
               <Sparkles className="h-3 w-3" />
-              Welcome aboard
+              {t("welcome.badge")}
             </span>
 
             <h2 className="mt-4 text-balance text-3xl tracking-tight md:text-4xl">
-              Thanks,{" "}
+              {t("welcome.title.prefix")}{" "}
               <span className="display italic text-foreground/95">
                 {firstName}
               </span>
@@ -101,18 +103,15 @@ export function WelcomeModal({ name, email, forceOpen }: Props) {
             </h2>
 
             <p className="mt-3 text-foreground/70">
-              One last step. We just emailed{" "}
-              <span className="text-foreground">{email}</span> with a magic
-              link — click it to confirm your address and unlock your free
-              two hours of summaries.
+              {t("welcome.body").replace("{email}", email)}
             </p>
 
             <div className="mt-5 rounded-2xl border border-white/8 bg-white/[0.025] p-4">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
-                Didn’t get it?
+                {t("welcome.didnt_get")}
               </p>
               <p className="mt-2 text-sm text-foreground/70">
-                Check spam, or have us resend the email. Links last 7 days.
+                {t("welcome.didnt_get.body")}
               </p>
             </div>
 
@@ -122,7 +121,7 @@ export function WelcomeModal({ name, email, forceOpen }: Props) {
                 size="md"
                 onClick={() => setOpen(false)}
               >
-                Got it
+                {t("welcome.cta")}
               </Button>
               <ResendButton variant="acid" />
               <span className="hidden sm:inline-flex items-center gap-2 text-sm text-foreground/50">

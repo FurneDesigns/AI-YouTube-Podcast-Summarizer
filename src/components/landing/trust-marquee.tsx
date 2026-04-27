@@ -11,7 +11,7 @@
  */
 "use client";
 
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 
 const ITEMS = [
   "Notion",
@@ -27,6 +27,7 @@ const ITEMS = [
 ];
 
 export function TrustMarquee() {
+  const t = useT();
   return (
     <section className="relative py-10">
       <p className="mx-auto mb-6 max-w-7xl px-4 font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/40">

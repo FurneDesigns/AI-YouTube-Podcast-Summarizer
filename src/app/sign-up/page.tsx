@@ -8,7 +8,7 @@ import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { SignUpForm } from "./sign-up-form";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { t } from "@/lib/i18n/dictionary";
+import { getServerT } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Create account",
@@ -19,14 +19,18 @@ export const metadata: Metadata = {
 
 export default async function SignUpPage() {
   if (await getCurrentUser()) redirect("/dashboard");
+  const t = await getServerT();
   return (
     <AuthShell
       number="A · 02"
-      eyebrow="Create account"
+      eyebrow={t("auth.signup.eyebrow")}
       title={
         <>
-          Make a{" "}
-          <span className="display italic text-foreground/95">free</span> account.
+          {t("auth.signup.title.make")}{" "}
+          <span className="display italic text-foreground/95">
+            {t("auth.signup.title.free")}
+          </span>{" "}
+          {t("auth.signup.title.account")}
         </>
       }
       subtitle={t("auth.signup.subtitle")}

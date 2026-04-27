@@ -2,17 +2,13 @@
  * Privacy page (/privacy)
  *
  * Plain-English privacy policy. Editorial typography via the shared
- * Prose component.
- *
- * Inputs: none.
- * Outputs: <main>.
- *
- * Dependencies: page primitives.
+ * Prose component. All copy comes from the i18n dictionary.
  */
 import type { Metadata } from "next";
 import { PageShell } from "@/components/page/shell";
 import { PageHero } from "@/components/page/page-hero";
 import { Prose } from "@/components/page/prose";
+import { getServerT } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -21,96 +17,70 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const t = await getServerT();
+  const PRIVACY_EMAIL = "privacy@scripty.app";
+  const intro = t("privacy.intro");
+  const [introA, introB] = intro.split("{emailLink}");
+  const rights = t("privacy.rights.body");
+  const [rightsA, rightsB] = rights.split("{emailLink}");
+
   return (
     <PageShell>
       <PageHero
-        number="L · 01"
-        eyebrow="Privacy"
+        number={t("privacy.number")}
+        eyebrow={t("privacy.eyebrow")}
         title={
           <>
-            Your data, in{" "}
-            <span className="display italic text-foreground/95">plain English.</span>
+            {t("privacy.title.a")}{" "}
+            <span className="display italic text-foreground/95">
+              {t("privacy.title.b")}
+            </span>
           </>
         }
-        subtitle="No dark patterns, no surprise data sharing, no tracking beyond what we need to keep the lights on."
-        updated="2026-04-27"
+        subtitle={t("privacy.subtitle")}
+        updated={t("privacy.updated")}
       />
       <Prose>
         <p>
-          This policy explains what data Scripty collects when you use our
-          AI YouTube &amp; Podcast Summarizer, why we collect it, where it
-          lives, and how to ask us to delete it. If anything below is
-          unclear, email{" "}
-          <a href="mailto:privacy@scripty.app">privacy@scripty.app</a> and a
-          human will reply.
+          {introA}
+          <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>
+          {introB}
         </p>
 
-        <h2>What we collect</h2>
+        <h2>{t("privacy.h.collect")}</h2>
         <ul>
-          <li>
-            <strong>Account data</strong> — email, hashed password (or magic-
-            link token), display name. Used to authenticate you.
-          </li>
-          <li>
-            <strong>Usage data</strong> — minutes of video processed, tied to
-            your account. Used to enforce plan limits and bill correctly.
-          </li>
-          <li>
-            <strong>Saved summaries</strong> — only the summaries you
-            explicitly save. Transcripts are processed in memory and are not
-            persisted unless you save them.
-          </li>
-          <li>
-            <strong>Operational logs</strong> — request status, error codes,
-            anonymized timing data. Retained for 30 days for debugging.
-          </li>
+          <li>{t("privacy.collect.account")}</li>
+          <li>{t("privacy.collect.usage")}</li>
+          <li>{t("privacy.collect.summaries")}</li>
+          <li>{t("privacy.collect.logs")}</li>
         </ul>
 
-        <h2>What we don’t collect</h2>
+        <h2>{t("privacy.h.dont_collect")}</h2>
         <ul>
-          <li>We don’t track you across the web.</li>
-          <li>We don’t sell your data, ever.</li>
-          <li>
-            We don’t store the raw transcript of every video you summarize.
-          </li>
-          <li>We don’t train models on your saved summaries.</li>
+          <li>{t("privacy.dont.tracking")}</li>
+          <li>{t("privacy.dont.sell")}</li>
+          <li>{t("privacy.dont.transcripts")}</li>
+          <li>{t("privacy.dont.train")}</li>
         </ul>
 
-        <h2>Where the data lives</h2>
+        <h2>{t("privacy.h.where")}</h2>
+        <p>{t("privacy.where.body")}</p>
+
+        <h2>{t("privacy.h.rights")}</h2>
         <p>
-          Scripty runs on Vercel and uses a managed Postgres database
-          (regions in Europe and North America). Stripe handles billing
-          data; we never see your full card number. AI inference is
-          performed via the OpenAI API per OpenAI’s data usage policy.
+          {rightsA}
+          <a href={`mailto:${PRIVACY_EMAIL}`}>{PRIVACY_EMAIL}</a>
+          {rightsB}
         </p>
 
-        <h2>Your rights</h2>
-        <p>
-          You can request a copy of all your data, correct anything that’s
-          wrong, or ask us to delete your account at any time. Email{" "}
-          <a href="mailto:privacy@scripty.app">privacy@scripty.app</a> and we’ll
-          act within 30 days. If you’re in the EU/UK, you have GDPR rights;
-          if you’re in California, CCPA rights apply.
-        </p>
+        <h2>{t("privacy.h.cookies")}</h2>
+        <p>{t("privacy.cookies.body")}</p>
 
-        <h2>Cookies</h2>
-        <p>
-          We use a small number of first-party cookies for authentication
-          and remembering your language preference. We don’t use
-          third-party advertising cookies.
-        </p>
+        <h2>{t("privacy.h.changes")}</h2>
+        <p>{t("privacy.changes.body")}</p>
 
-        <h2>Changes to this policy</h2>
-        <p>
-          When we make material changes we’ll bump the date at the top of
-          this page and email account holders. Older versions are kept on
-          request.
-        </p>
-
-        <blockquote>
-          Privacy at Scripty is a product principle, not a checkbox.
-        </blockquote>
+        <blockquote>{t("privacy.quote")}</blockquote>
       </Prose>
     </PageShell>
   );

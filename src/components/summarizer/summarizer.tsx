@@ -28,7 +28,7 @@ import { LoadingStages, type Stage } from "./loading-stages";
 import { SummaryView } from "./summary-view";
 import { UpgradeModal } from "@/components/account/upgrade-modal";
 import { extractVideoId } from "@/lib/youtube/parse";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 import {
   emitUsage,
   DEFAULT_ESTIMATED_SECONDS,
@@ -53,6 +53,7 @@ interface SummarizerProps {
 }
 
 export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: SummarizerProps) {
+  const t = useT();
   const router = useRouter();
   const [internalUrl, setInternalUrl] = useState(initialUrl);
   const isControlled = urlProp !== undefined;
@@ -130,7 +131,7 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
             setStatus("idle");
             return;
           }
-          setError(mapError(json.error));
+          setError(mapError(t, json.error));
           setStatus("error");
           return;
         }
@@ -158,7 +159,7 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
         setStatus("error");
       }
     },
-    [url, driveStages, router]
+    [url, driveStages, router, t]
   );
 
   const reset = () => {
@@ -302,7 +303,7 @@ export function Summarizer({ url: urlProp, onUrlChange, initialUrl = "" }: Summa
   );
 }
 
-function mapError(code: string): string {
+function mapError(t: (key: string) => string, code: string): string {
   switch (code) {
     case "INVALID_URL":
       return t("error.invalid_url");

@@ -12,7 +12,7 @@
 "use client";
 
 import { Headphones, GraduationCap, Mic } from "lucide-react";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 
 const SAMPLES = [
   {
@@ -36,6 +36,7 @@ const SAMPLES = [
 ] as const;
 
 export function SampleChips({ onPick }: { onPick: (url: string) => void }) {
+  const t = useT();
   return (
     <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:gap-3">
       <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40 shrink-0">

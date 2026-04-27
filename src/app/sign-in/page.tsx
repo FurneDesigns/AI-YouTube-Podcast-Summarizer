@@ -13,7 +13,7 @@ import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { SignInForm } from "./sign-in-form";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { t } from "@/lib/i18n/dictionary";
+import { getServerT } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -24,14 +24,17 @@ export const metadata: Metadata = {
 
 export default async function SignInPage() {
   if (await getCurrentUser()) redirect("/dashboard");
+  const t = await getServerT();
   return (
     <AuthShell
       number="A · 01"
-      eyebrow="Sign in"
+      eyebrow={t("auth.signin.eyebrow")}
       title={
         <>
-          Welcome{" "}
-          <span className="display italic text-foreground/95">back.</span>
+          {t("auth.signin.title.welcome")}{" "}
+          <span className="display italic text-foreground/95">
+            {t("auth.signin.title.back")}
+          </span>
         </>
       }
       subtitle={t("auth.signin.subtitle")}

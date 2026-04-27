@@ -7,12 +7,13 @@
  * Inputs: none.
  * Outputs: <main>.
  *
- * Dependencies: page primitives, contact form.
+ * Dependencies: page primitives, contact form, i18n server helper.
  */
 import type { Metadata } from "next";
 import { Mail, MessageCircle, Code2, Activity } from "lucide-react";
 import { PageShell } from "@/components/page/shell";
 import { PageHero } from "@/components/page/page-hero";
+import { getServerT } from "@/lib/i18n/server";
 import { ContactForm } from "./contact-form";
 
 export const metadata: Metadata = {
@@ -25,43 +26,47 @@ export const metadata: Metadata = {
 const CHANNELS = [
   {
     icon: Mail,
-    label: "Email",
+    labelKey: "contact.channel.email",
     value: "hello@scripty.app",
     href: "mailto:hello@scripty.app",
   },
   {
     icon: MessageCircle,
-    label: "X / Twitter",
+    labelKey: "contact.channel.twitter",
     value: "@scripty_app",
     href: "https://x.com/scripty_app",
   },
   {
     icon: Code2,
-    label: "GitHub",
+    labelKey: "contact.channel.github",
     value: "scripty/feedback",
     href: "https://github.com/",
   },
   {
     icon: Activity,
-    label: "Status",
-    value: "All systems normal",
+    labelKey: "contact.channel.status",
+    valueKey: "contact.channel.status.value",
     href: "/",
   },
-];
+] as const;
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const t = await getServerT();
   return (
     <PageShell>
       <PageHero
-        number="C · 01"
-        eyebrow="Contact"
+        number={t("contact.number")}
+        eyebrow={t("contact.eyebrow")}
         title={
           <>
-            Say <span className="display italic text-foreground/95">hi</span>.
-            We read everything.
+            {t("contact.title.a")}{" "}
+            <span className="display italic text-foreground/95">
+              {t("contact.title.b")}
+            </span>
+            {t("contact.title.c")}
           </>
         }
-        subtitle="Whether it’s a bug, a feature idea, a partnership or just a kind note — your inbox-to-inbox shortcut is below."
+        subtitle={t("contact.subtitle")}
       />
 
       <section className="px-4 pb-24">
@@ -69,13 +74,15 @@ export default function ContactPage() {
           {/* Channels */}
           <aside>
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
-              ◦ Channels
+              ◦ {t("contact.channels.label")}
             </p>
             <ul className="mt-4 divide-y divide-white/5 rounded-3xl border border-white/8 bg-white/[0.02]">
               {CHANNELS.map((c) => {
                 const Icon = c.icon;
+                const value =
+                  "valueKey" in c ? t(c.valueKey) : c.value;
                 return (
-                  <li key={c.label}>
+                  <li key={c.labelKey}>
                     <a
                       href={c.href}
                       target={c.href.startsWith("http") ? "_blank" : undefined}
@@ -87,10 +94,10 @@ export default function ContactPage() {
                       </span>
                       <span className="flex-1 min-w-0">
                         <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
-                          {c.label}
+                          {t(c.labelKey)}
                         </span>
                         <span className="block truncate text-sm text-foreground/85">
-                          {c.value}
+                          {value}
                         </span>
                       </span>
                     </a>
@@ -101,14 +108,13 @@ export default function ContactPage() {
 
             <div className="mt-6 rounded-3xl border border-white/8 bg-white/[0.02] p-5">
               <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
-                Office hours
+                {t("contact.hours.title")}
               </p>
               <p className="mt-3 text-sm leading-relaxed text-foreground/75">
-                We’re a small team in Europe. Replies are usually back within
-                a working day, often faster.
+                {t("contact.hours.body")}
               </p>
               <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-foreground/55">
-                Mon–Fri · 09:00–18:00 CET
+                {t("contact.hours.window")}
               </p>
             </div>
           </aside>

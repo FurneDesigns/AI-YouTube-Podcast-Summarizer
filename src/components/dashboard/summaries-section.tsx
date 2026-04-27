@@ -27,6 +27,7 @@ import {
   deleteSummaryAction,
   setArchivedAction,
 } from "@/app/dashboard/actions";
+import { useT } from "@/lib/i18n/provider";
 import type { Project, SavedSummary } from "@/types/account";
 import type { SummarizeSuccess } from "@/types/summary";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,7 @@ export function SummariesSection({
   initialSummaries,
   initialProjects,
 }: Props) {
+  const t = useT();
   const [summaries, setSummaries] = useState<SavedSummary[]>(initialSummaries);
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [search, setSearch] = useState("");
@@ -235,7 +237,7 @@ export function SummariesSection({
                   </span>
                   <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40">
                     ·{" "}
-                    {new Date(s.createdAt).toLocaleDateString("en-US", {
+                    {new Date(s.createdAt).toLocaleDateString(undefined, {
                       day: "numeric",
                       month: "short",
                       year: "numeric",
@@ -258,7 +260,7 @@ export function SummariesSection({
                   )}
                   {s.archived && (
                     <span className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/65">
-                      Archived
+                      {t("dashboard.summary.archived")}
                     </span>
                   )}
                   <span className="h-px flex-1 bg-white/8" />
@@ -348,6 +350,7 @@ function ProjectChip({
   count: number;
   onDelete: () => void;
 }) {
+  const t = useT();
   const ref = useRef<HTMLSpanElement>(null);
   const [confirming, setConfirming] = useState(false);
 
@@ -396,7 +399,7 @@ function ProjectChip({
         </button>
         <button
           type="button"
-          aria-label={`Delete ${project.name}`}
+          aria-label={`${t("action.delete")} ${project.name}`}
           onClick={(e) => {
             e.stopPropagation();
             setConfirming((v) => !v);
@@ -419,11 +422,10 @@ function ProjectChip({
             className="absolute left-0 top-full z-50 mt-2 w-64 origin-top-left rounded-2xl border border-white/10 bg-[var(--ink-1)]/95 p-4 backdrop-blur-xl shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7)]"
           >
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-rose-300">
-              Delete this project?
+              {t("dashboard.project.delete.title")}
             </p>
             <p className="mt-2 text-xs leading-relaxed text-foreground/70">
-              Summaries inside <span className="text-foreground">{project.name}</span>{" "}
-              will be moved to <span className="text-foreground">Unfiled</span> — they won&apos;t be deleted.
+              {t("dashboard.project.delete.body")}
             </p>
             <div className="mt-4 flex items-center justify-end gap-2">
               <button
@@ -431,7 +433,7 @@ function ProjectChip({
                 onClick={() => setConfirming(false)}
                 className="rounded-full px-3 py-1.5 text-xs text-foreground/70 hover:text-foreground"
               >
-                Cancel
+                {t("action.cancel")}
               </button>
               <button
                 type="button"
@@ -441,7 +443,7 @@ function ProjectChip({
                 }}
                 className="rounded-full bg-rose-500 px-3 py-1.5 text-xs font-medium text-white hover:brightness-110"
               >
-                Delete
+                {t("action.delete")}
               </button>
             </div>
           </motion.div>

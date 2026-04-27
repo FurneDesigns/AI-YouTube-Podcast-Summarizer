@@ -12,9 +12,10 @@
 
 import Link from "next/link";
 import { BrainCircuit } from "lucide-react";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 
 export function Footer() {
+  const t = useT();
   return (
     <footer className="relative border-t border-white/5 px-4 pb-10 pt-16">
       <div className="mx-auto max-w-7xl">
@@ -34,7 +35,7 @@ export function Footer() {
           </div>
 
           <FooterCol
-            label="Product"
+            label={t("footer.col.product")}
             links={[
               { href: "/product", label: t("nav.product") },
               { href: "/pricing", label: t("nav.pricing") },
@@ -42,7 +43,7 @@ export function Footer() {
             ]}
           />
           <FooterCol
-            label="Company"
+            label={t("footer.col.company")}
             links={[
               { href: "/contact", label: t("footer.links.contact") },
               { href: "/privacy", label: t("footer.links.privacy") },
@@ -50,7 +51,7 @@ export function Footer() {
             ]}
           />
           <FooterCol
-            label="Resources"
+            label={t("footer.col.resources")}
             links={[
               { href: "/llms.txt", label: "llms.txt" },
               { href: "/ai-profile.json", label: "ai-profile.json" },
@@ -66,7 +67,7 @@ export function Footer() {
             {t("footer.copyright")}
           </span>
           <span className="font-mono uppercase tracking-[0.18em]">
-            ◦ Crafted with serif &amp; gradient
+            {t("footer.note")}
           </span>
         </div>
       </div>

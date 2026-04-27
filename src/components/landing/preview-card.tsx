@@ -14,19 +14,27 @@
 
 import { motion } from "framer-motion";
 import { Check, Sparkles } from "lucide-react";
+import { useT } from "@/lib/i18n/provider";
 
 const BAR_HEIGHTS = [22, 36, 18, 44, 30, 52, 28, 40, 24, 48, 32, 20, 38, 26, 34, 46, 22, 30];
 
 const CHAPTERS = [
-  { t: "00:00", label: "Introduction", w: "75%" },
-  { t: "08:42", label: "The framework", w: "92%" },
-  { t: "21:15", label: "Case study: scaling", w: "60%" },
-  { t: "34:50", label: "Closing thoughts", w: "82%" },
-];
+  { t: "00:00", labelKey: "preview.chapters.intro", w: "75%" },
+  { t: "08:42", labelKey: "preview.chapters.framework", w: "92%" },
+  { t: "21:15", labelKey: "preview.chapters.case_study", w: "60%" },
+  { t: "34:50", labelKey: "preview.chapters.closing", w: "82%" },
+] as const;
 
-const TOPICS = ["Product", "Strategy", "AI", "Iteration", "Frameworks"];
+const TOPIC_KEYS = [
+  "preview.topics.product",
+  "preview.topics.strategy",
+  "preview.topics.ai",
+  "preview.topics.iteration",
+  "preview.topics.frameworks",
+] as const;
 
 export function PreviewCard() {
+  const t = useT();
   return (
     <motion.div
       initial={{ opacity: 0, y: 18 }}
@@ -41,11 +49,11 @@ export function PreviewCard() {
             <Sparkles className="h-3 w-3" />
           </span>
           <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-foreground/50">
-            Live preview · 02:14:08
+            {t("preview.live_label")}
           </span>
           <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-emerald-400/10 px-2 py-0.5 text-[10px] font-mono uppercase tracking-[0.14em] text-emerald-300">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            ready
+            {t("preview.status_ready")}
           </span>
         </div>
 
@@ -66,12 +74,15 @@ export function PreviewCard() {
 
         {/* Title + short summary */}
         <h3 className="mt-5 text-xl tracking-tight">
-          <span className="display italic text-foreground/95">How frameworks</span>{" "}
-          <span className="text-foreground">eat productivity</span>
+          <span className="display italic text-foreground/95">
+            {t("preview.title.a")}
+          </span>{" "}
+          <span className="text-foreground">{t("preview.title.b")}</span>
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-foreground/70">
-          The guest argues that <span className="text-foreground">learning velocity</span>{" "}
-          beats output velocity — and shares the four-step loop they use with new hires.
+          {t("preview.subtitle.a")}{" "}
+          <span className="text-foreground">{t("preview.subtitle.b")}</span>{" "}
+          {t("preview.subtitle.c")}
         </p>
 
         {/* Chapter rows with progress bars */}
@@ -87,7 +98,7 @@ export function PreviewCard() {
               <span className="font-mono text-[10px] text-foreground/45 w-12 shrink-0">
                 {c.t}
               </span>
-              <span className="text-sm text-foreground/85 truncate">{c.label}</span>
+              <span className="text-sm text-foreground/85 truncate">{t(c.labelKey)}</span>
               <span className="ml-auto h-1 w-16 overflow-hidden rounded-full bg-white/5">
                 <motion.span
                   initial={{ width: 0 }}
@@ -102,12 +113,12 @@ export function PreviewCard() {
 
         {/* Topics */}
         <div className="mt-4 flex flex-wrap gap-1.5">
-          {TOPICS.map((tag) => (
+          {TOPIC_KEYS.map((key) => (
             <span
-              key={tag}
+              key={key}
               className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-0.5 text-[11px] text-foreground/65"
             >
-              {tag}
+              {t(key)}
             </span>
           ))}
         </div>
@@ -115,13 +126,13 @@ export function PreviewCard() {
         {/* Footer */}
         <div className="mt-4 flex items-center gap-2 border-t border-white/5 pt-4 text-[11px] text-foreground/50">
           <Check className="h-3 w-3 text-[var(--acid)]" />
-          <span>Generated in 4.2s · 12 chapters · 8 takeaways</span>
+          <span>{t("preview.footer")}</span>
         </div>
 
         {/* Floating accent badge */}
         <span className="absolute -right-3 -top-3 hidden md:inline-flex rotate-[8deg] items-center gap-1.5 rounded-full bg-[var(--acid)] px-3 py-1 text-[11px] font-medium text-[color:var(--ink-0)] shadow-[0_8px_30px_-6px_rgba(214,255,55,0.5)]">
           <Sparkles className="h-3 w-3" />
-          AI-native
+          {t("preview.badge_ai_native")}
         </span>
       </div>
     </motion.div>

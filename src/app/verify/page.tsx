@@ -18,6 +18,7 @@ import { PageHero } from "@/components/page/page-hero";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { verifyVerificationToken } from "@/lib/auth/verification";
 import { findUserById, markEmailVerified } from "@/lib/db/store";
+import { getServerT } from "@/lib/i18n/server";
 import { ResendButton } from "./resend-button";
 
 export const metadata: Metadata = {
@@ -34,12 +35,13 @@ interface PageProps {
 export default async function VerifyPage({ searchParams }: PageProps) {
   const { token } = await searchParams;
   const payload = verifyVerificationToken(token);
+  const t = await getServerT();
 
   if (!payload) {
     return (
       <ErrorPage
-        title="That link isn’t valid."
-        body="The link may have expired (links last 7 days) or been used before. Sign in to send yourself a fresh one."
+        title={t("verify.error.invalid.title")}
+        body={t("verify.error.invalid.body")}
       />
     );
   }
@@ -48,8 +50,8 @@ export default async function VerifyPage({ searchParams }: PageProps) {
   if (!user || user.email !== payload.email) {
     return (
       <ErrorPage
-        title="We couldn’t verify that email."
-        body="This account no longer exists or its email has changed. Try signing in to refresh the link."
+        title={t("verify.error.unknown.title")}
+        body={t("verify.error.unknown.body")}
       />
     );
   }
@@ -66,12 +68,13 @@ export default async function VerifyPage({ searchParams }: PageProps) {
   redirect("/sign-in?verified=1");
 }
 
-function ErrorPage({ title, body }: { title: string; body: string }) {
+async function ErrorPage({ title, body }: { title: string; body: string }) {
+  const t = await getServerT();
   return (
     <PageShell>
       <PageHero
         number="A · 03"
-        eyebrow="Verification"
+        eyebrow={t("auth.signin.eyebrow")}
         title={title}
         subtitle={body}
       />
@@ -82,7 +85,7 @@ function ErrorPage({ title, body }: { title: string; body: string }) {
               <XCircle className="h-7 w-7" />
             </span>
             <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
-              Try again
+              {t("action.continue")}
             </p>
             <div className="mt-6 flex flex-col items-center gap-3">
               <ResendButton />
@@ -91,7 +94,7 @@ function ErrorPage({ title, body }: { title: string; body: string }) {
                 className="text-sm text-foreground/70 underline decoration-[var(--acid)]/60 underline-offset-4 hover:text-foreground"
               >
                 <Mail className="mr-1 inline h-3.5 w-3.5" />
-                Sign in to retry
+                {t("verify.signin_retry")}
               </Link>
             </div>
           </div>

@@ -16,7 +16,7 @@ import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { SectionHeader } from "./section-header";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 
 const INPUT_BARS = Array.from({ length: 64 }, (_, i) => {
   // Pseudo-random heights derived from index for stable hydration.
@@ -27,14 +27,15 @@ const INPUT_BARS = Array.from({ length: 64 }, (_, i) => {
 });
 
 const OUTPUT_BARS = [
-  { h: 56, label: "Intro" },
-  { h: 72, label: "Framework" },
-  { h: 48, label: "Case study" },
-  { h: 64, label: "Q&A" },
-  { h: 40, label: "Closing" },
-];
+  { h: 56, labelKey: "compression.chapters.intro" },
+  { h: 72, labelKey: "compression.chapters.framework" },
+  { h: 48, labelKey: "compression.chapters.case_study" },
+  { h: 64, labelKey: "compression.chapters.qa" },
+  { h: 40, labelKey: "compression.chapters.closing" },
+] as const;
 
 export function CompressionViz() {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-20%" });
 
@@ -102,15 +103,15 @@ export function CompressionViz() {
                 ))}
               </div>
               <div className="mt-3 flex flex-col gap-1 font-mono text-[10px] uppercase tracking-[0.16em] text-foreground/40 sm:flex-row sm:items-center sm:justify-between">
-                <span>raw transcript · 22,418 words</span>
-                <span>noise · filler · repetition</span>
+                <span>{t("compression.input.note1")}</span>
+                <span>{t("compression.input.note2")}</span>
               </div>
             </div>
 
             {/* CONNECTOR */}
             <div className="hidden flex-col items-center gap-3 lg:flex">
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40">
-                compress
+                {t("compression.connector.compress")}
               </span>
               <motion.span
                 initial={{ scale: 0.6, opacity: 0 }}
@@ -121,7 +122,7 @@ export function CompressionViz() {
                 <ArrowRight className="h-5 w-5" />
               </motion.span>
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40">
-                ratio · 168×
+                {t("compression.connector.ratio")}
               </span>
             </div>
             <div className="my-2 flex items-center gap-3 lg:hidden">
@@ -130,7 +131,7 @@ export function CompressionViz() {
                 <ArrowRight className="h-4 w-4 rotate-90" />
               </span>
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40">
-                ratio · 168×
+                {t("compression.connector.ratio")}
               </span>
               <span className="h-px flex-1 bg-white/8" />
             </div>
@@ -151,7 +152,7 @@ export function CompressionViz() {
               <div className="mt-4 flex h-20 items-end gap-1.5 overflow-hidden rounded-2xl border border-[var(--acid)]/25 bg-[linear-gradient(180deg,rgba(214,255,55,0.08),transparent)] p-2 sm:h-24 sm:gap-3 sm:p-3">
                 {OUTPUT_BARS.map((b, i) => (
                   <motion.div
-                    key={b.label}
+                    key={b.labelKey}
                     initial={{ scaleY: 0, opacity: 0 }}
                     animate={inView ? { scaleY: 1, opacity: 1 } : {}}
                     transition={{
@@ -183,8 +184,8 @@ export function CompressionViz() {
 
               <div className="mt-3 grid grid-cols-5 gap-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-foreground/50 sm:gap-3 sm:text-[10px] sm:tracking-[0.14em]">
                 {OUTPUT_BARS.map((b) => (
-                  <span key={b.label} className="truncate text-center">
-                    {b.label}
+                  <span key={b.labelKey} className="truncate text-center">
+                    {t(b.labelKey)}
                   </span>
                 ))}
               </div>

@@ -13,7 +13,7 @@
 
 import { motion } from "framer-motion";
 import { SectionHeader } from "./section-header";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
 const QUOTES = [
@@ -41,6 +41,7 @@ const QUOTES = [
 ] as const;
 
 export function Testimonials() {
+  const t = useT();
   return (
     <section className="relative px-4 py-24">
       <div className="mx-auto max-w-7xl">
@@ -49,8 +50,10 @@ export function Testimonials() {
           eyebrow={t("section.testimonials.eyebrow")}
           title={
             <>
-              Built for people who{" "}
-              <span className="display italic text-foreground/95">actually press play.</span>
+              {t("section.testimonials.title.prefix")}{" "}
+              <span className="display italic text-foreground/95">
+                {t("section.testimonials.title.accent")}
+              </span>
             </>
           }
         />

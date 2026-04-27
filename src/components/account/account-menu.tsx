@@ -14,9 +14,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, LayoutDashboard, LogOut } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, UserRound } from "lucide-react";
 import { signOutAction } from "@/app/sign-in/actions";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 
 export function AccountMenu({
   name,
@@ -25,6 +25,7 @@ export function AccountMenu({
   name: string;
   email: string;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const initials = name
@@ -75,14 +76,23 @@ export function AccountMenu({
             transition={{ duration: 0.15 }}
             className="absolute right-0 mt-2 w-64 origin-top-right overflow-hidden rounded-2xl border border-white/10 bg-[var(--ink-1)]/95 backdrop-blur-xl shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7)]"
           >
-            <div className="border-b border-white/8 p-4">
+            <Link
+              href="/profile"
+              onClick={() => setOpen(false)}
+              className="block border-b border-white/8 p-4 transition-colors hover:bg-white/5"
+              aria-label={t("auth.profile")}
+            >
               <p className="text-sm font-medium tracking-tight text-foreground">
                 {name}
               </p>
               <p className="mt-0.5 truncate text-xs text-foreground/55">
                 {email}
               </p>
-            </div>
+              <p className="mt-2 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--acid)]">
+                <UserRound className="h-3 w-3" />
+                {t("auth.profile")} →
+              </p>
+            </Link>
             <Link
               href="/dashboard"
               className="flex items-center gap-3 px-4 py-3 text-sm text-foreground/85 transition-colors hover:bg-white/5"

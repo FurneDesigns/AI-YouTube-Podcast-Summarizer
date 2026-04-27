@@ -12,7 +12,11 @@
  */
 import "server-only";
 import { adminRecipient, getTransport, senderAddress } from "./transport";
-import { newSignupAdminEmail, welcomeEmail } from "./templates";
+import {
+  contactInquiryEmail,
+  newSignupAdminEmail,
+  welcomeEmail,
+} from "./templates";
 
 async function safeSend(args: {
   to: string;
@@ -55,4 +59,30 @@ export async function sendSignupAdminNotification(input: {
   if (!to) return;
   const tpl = newSignupAdminEmail(input);
   await safeSend({ to, ...tpl });
+}
+
+/**
+ * Sends a /contact form submission to the admin inbox. Throws on
+ * configuration / SMTP errors so the server action surfaces a real
+ * error to the user instead of silently dropping the message.
+ */
+export async function sendContactInquiry(input: {
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+}): Promise<void> {
+  const to = adminRecipient();
+  if (!to) throw new Error("GMAIL_RECIPIENT is not configured.");
+  const transport = getTransport();
+  if (!transport) throw new Error("SMTP transport is not configured.");
+  const tpl = contactInquiryEmail(input);
+  await transport.sendMail({
+    from: senderAddress(),
+    to,
+    replyTo: `${input.name} <${input.email}>`,
+    subject: tpl.subject,
+    html: tpl.html,
+    text: tpl.text,
+  });
 }

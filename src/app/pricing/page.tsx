@@ -27,7 +27,7 @@ import { PageShell } from "@/components/page/shell";
 import { PageHero } from "@/components/page/page-hero";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { t } from "@/lib/i18n/dictionary";
+import { getServerT } from "@/lib/i18n/server";
 import { PricingGrid } from "./pricing-grid";
 
 export const metadata: Metadata = {
@@ -44,23 +44,65 @@ const TRUST = [
   { icon: Receipt, key: "pricing.trust.vat" },
 ] as const;
 
-/** Feature comparison rows. `cols` order matches plans: free, starter, pro, business. */
-const COMPARE_ROWS: { label: string; cols: (boolean | string)[] }[] = [
-  { label: "Hours of video / month", cols: ["2h total", "10h", "30h", "100h"] },
-  { label: "Short summary", cols: [true, true, true, true] },
-  { label: "Detailed summary", cols: [false, true, true, true] },
-  { label: "Chapters with timestamps", cols: [false, true, true, true] },
-  { label: "Key takeaways", cols: ["Basic", "Detailed", "Advanced", "Advanced"] },
-  { label: "Important quotes", cols: [false, false, true, true] },
-  { label: "Action items", cols: [false, false, true, true] },
-  { label: "FAQ generation", cols: [false, false, true, true] },
-  { label: "Markdown export", cols: [false, true, true, true] },
-  { label: "Saved history", cols: ["Limited", "Full", "Full", "Full"] },
-  { label: "Priority processing", cols: [false, false, false, true] },
-  { label: "Email support", cols: ["Community", "Standard", "Priority", "Dedicated"] },
+/** Feature comparison rows. Cell values may be:
+ *   - boolean → renders ✓ / —
+ *   - string  → translation key resolved at render time
+ *  Order matches plans: free, starter, pro, business.
+ */
+type Cell = boolean | string;
+const COMPARE_ROWS: { labelKey: string; cols: Cell[] }[] = [
+  {
+    labelKey: "pricing.compare.row.hours",
+    cols: [
+      "pricing.compare.value.hours.free",
+      "pricing.compare.value.hours.starter",
+      "pricing.compare.value.hours.pro",
+      "pricing.compare.value.hours.business",
+    ],
+  },
+  { labelKey: "pricing.compare.row.short", cols: [true, true, true, true] },
+  { labelKey: "pricing.compare.row.detailed", cols: [false, true, true, true] },
+  { labelKey: "pricing.compare.row.chapters", cols: [false, true, true, true] },
+  {
+    labelKey: "pricing.compare.row.takeaways",
+    cols: [
+      "pricing.compare.value.takeaways.basic",
+      "pricing.compare.value.takeaways.detailed",
+      "pricing.compare.value.takeaways.advanced",
+      "pricing.compare.value.takeaways.advanced",
+    ],
+  },
+  { labelKey: "pricing.compare.row.quotes", cols: [false, false, true, true] },
+  { labelKey: "pricing.compare.row.actions", cols: [false, false, true, true] },
+  { labelKey: "pricing.compare.row.faq", cols: [false, false, true, true] },
+  { labelKey: "pricing.compare.row.export", cols: [false, true, true, true] },
+  {
+    labelKey: "pricing.compare.row.history",
+    cols: [
+      "pricing.compare.value.history.limited",
+      "pricing.compare.value.history.full",
+      "pricing.compare.value.history.full",
+      "pricing.compare.value.history.full",
+    ],
+  },
+  { labelKey: "pricing.compare.row.priority", cols: [false, false, false, true] },
+  {
+    labelKey: "pricing.compare.row.support",
+    cols: [
+      "pricing.compare.value.support.community",
+      "pricing.compare.value.support.standard",
+      "pricing.compare.value.support.priority",
+      "pricing.compare.value.support.dedicated",
+    ],
+  },
 ];
 
-const PLAN_HEADS = ["Free", "Starter", "Pro", "Business"];
+const PLAN_HEAD_KEYS: ["pricing.free.name", "pricing.starter.name", "pricing.pro.name", "pricing.business.name"] = [
+  "pricing.free.name",
+  "pricing.starter.name",
+  "pricing.pro.name",
+  "pricing.business.name",
+];
 
 const FAQS = [
   ["pricing.faq.q1", "pricing.faq.a1"],
@@ -69,20 +111,23 @@ const FAQS = [
   ["pricing.faq.q4", "pricing.faq.a4"],
 ] as const;
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  const t = await getServerT();
   return (
     <PageShell>
       <PageHero
         number="P · 02"
-        eyebrow="Pricing"
+        eyebrow={t("pricing.eyebrow")}
         title={
           <>
-            Plans that{" "}
-            <span className="display italic text-foreground/95">scale</span>{" "}
-            with you.
+            {t("pricing.hero.title.a")}{" "}
+            <span className="display italic text-foreground/95">
+              {t("pricing.hero.title.b")}
+            </span>{" "}
+            {t("pricing.hero.title.c")}
           </>
         }
-        subtitle="Start free with 2 hours of video. Upgrade only when you need more — no card on file, cancel anytime."
+        subtitle={t("pricing.hero.subtitle")}
       />
 
       {/* Trust strip */}
@@ -117,8 +162,10 @@ export default function PricingPage() {
             <span className="h-px flex-1 bg-white/8" />
           </div>
           <h2 className="mt-5 text-balance text-3xl tracking-tight md:text-5xl">
-            Every feature,{" "}
-            <span className="display italic text-foreground/95">every tier.</span>
+            {t("pricing.compare.title.a")}{" "}
+            <span className="display italic text-foreground/95">
+              {t("pricing.compare.title.b")}
+            </span>
           </h2>
           <p className="mt-3 max-w-2xl text-foreground/65">
             {t("pricing.compare.subtitle")}
@@ -132,7 +179,7 @@ export default function PricingPage() {
                   <th className="py-4 pl-6 pr-4 font-mono text-[10px] uppercase tracking-[0.18em]">
                     {t("pricing.compare.feature")}
                   </th>
-                  {PLAN_HEADS.map((h, i) => (
+                  {PLAN_HEAD_KEYS.map((h, i) => (
                     <th
                       key={h}
                       className={
@@ -140,7 +187,7 @@ export default function PricingPage() {
                         (i === 2 ? "text-[var(--acid)]" : "text-foreground/55")
                       }
                     >
-                      {h}
+                      {t(h)}
                     </th>
                   ))}
                 </tr>
@@ -148,14 +195,14 @@ export default function PricingPage() {
               <tbody>
                 {COMPARE_ROWS.map((row, ri) => (
                   <tr
-                    key={row.label}
+                    key={row.labelKey}
                     className={
                       "border-b border-white/5 last:border-b-0 " +
                       (ri % 2 === 1 ? "bg-white/[0.015]" : "")
                     }
                   >
                     <td className="py-4 pl-6 pr-4 text-foreground/85">
-                      {row.label}
+                      {t(row.labelKey)}
                     </td>
                     {row.cols.map((cell, ci) => (
                       <td
@@ -167,7 +214,10 @@ export default function PricingPage() {
                             : "")
                         }
                       >
-                        <Cell value={cell} highlight={ci === 2} />
+                        <Cell
+                          value={typeof cell === "string" ? t(cell) : cell}
+                          highlight={ci === 2}
+                        />
                       </td>
                     ))}
                   </tr>
@@ -178,11 +228,11 @@ export default function PricingPage() {
 
           {/* Mobile: one accordion-style card per plan */}
           <div className="mt-8 space-y-3 md:hidden">
-            {PLAN_HEADS.map((plan, planIdx) => {
+            {PLAN_HEAD_KEYS.map((planKey, planIdx) => {
               const isPro = planIdx === 2;
               return (
                 <details
-                  key={plan}
+                  key={planKey}
                   open={isPro}
                   className={
                     "group overflow-hidden rounded-3xl border bg-white/[0.02] " +
@@ -205,11 +255,11 @@ export default function PricingPage() {
                           (isPro ? "text-[var(--acid)]" : "text-foreground")
                         }
                       >
-                        {plan}
+                        {t(planKey)}
                       </span>
                       {isPro && (
                         <span className="rounded-full border border-[var(--acid)]/40 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-[var(--acid)]">
-                          Most popular
+                          {t("pricing.pro.badge")}
                         </span>
                       )}
                     </span>
@@ -221,19 +271,25 @@ export default function PricingPage() {
                     </span>
                   </summary>
                   <ul className="divide-y divide-white/5 px-2 pb-2">
-                    {COMPARE_ROWS.map((row) => (
-                      <li
-                        key={row.label}
-                        className="flex items-baseline justify-between gap-4 px-3 py-3"
-                      >
-                        <span className="text-sm text-foreground/75">
-                          {row.label}
-                        </span>
-                        <span className="text-right">
-                          <Cell value={row.cols[planIdx]} highlight={isPro} />
-                        </span>
-                      </li>
-                    ))}
+                    {COMPARE_ROWS.map((row) => {
+                      const cell = row.cols[planIdx];
+                      return (
+                        <li
+                          key={row.labelKey}
+                          className="flex items-baseline justify-between gap-4 px-3 py-3"
+                        >
+                          <span className="text-sm text-foreground/75">
+                            {t(row.labelKey)}
+                          </span>
+                          <span className="text-right">
+                            <Cell
+                              value={typeof cell === "string" ? t(cell) : cell}
+                              highlight={isPro}
+                            />
+                          </span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </details>
               );
@@ -254,13 +310,13 @@ export default function PricingPage() {
               <span className="display italic text-foreground/95">.</span>
             </h2>
             <p className="mt-3 max-w-md text-foreground/65">
-              Anything else? We’re happy to help.
+              {t("pricing.faq.aside.lead")}
             </p>
             <Link
               href="/contact"
               className="group mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-foreground/85 transition-colors hover:border-[var(--acid)]/40 hover:bg-white/[0.05] hover:text-foreground"
             >
-              Talk to our team
+              {t("pricing.faq.aside.cta")}
               <ArrowRight className="h-3.5 w-3.5 text-[var(--acid)] transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
@@ -297,27 +353,28 @@ export default function PricingPage() {
             <div>
               <Badge variant="brand" className="mb-4">
                 <Sparkles className="h-3 w-3" />
-                Enterprise
+                {t("pricing.enterprise.badge")}
               </Badge>
               <h2 className="text-balance text-3xl tracking-tight md:text-5xl">
-                Need more than{" "}
-                <span className="display italic">100 hours</span>?
+                {t("pricing.enterprise.title.a")}{" "}
+                <span className="display italic">
+                  {t("pricing.enterprise.title.b")}
+                </span>
+                {t("pricing.enterprise.title.c")}
               </h2>
               <p className="mt-3 max-w-xl text-foreground/65">
-                Custom limits, SSO, SLA, dedicated support and on-prem options
-                are available. Tell us what you’re building and we’ll tailor
-                a plan around it.
+                {t("pricing.enterprise.body")}
               </p>
             </div>
             <div className="flex flex-col items-start gap-3 md:items-end">
               <Link href="/contact">
                 <Button variant="acid" size="lg">
-                  Talk to sales
+                  {t("pricing.enterprise.cta")}
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40">
-                ◦ Reply within one business day
+                {t("pricing.enterprise.note")}
               </p>
             </div>
           </div>

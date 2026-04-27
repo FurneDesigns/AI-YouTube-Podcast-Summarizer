@@ -1,0 +1,75 @@
+/**
+ * ES — secondary pages + modals.
+ */
+export const secondary: Record<string, string> = {
+  "verify.success.title.a": "Email",
+  "verify.success.title.b": "confirmado.",
+  "verify.success.body.prefix": "Todo listo,",
+  "verify.success.body.suffix":
+    ". Tus dos horas gratis de resúmenes están activas.",
+  "verify.error.invalid.title": "Ese enlace no es válido.",
+  "verify.error.invalid.body":
+    "Puede que haya caducado (los enlaces duran 7 días) o ya se haya usado. Inicia sesión para enviarte uno nuevo.",
+  "verify.error.unknown.title": "No pudimos verificar ese email.",
+  "verify.error.unknown.body":
+    "Esta cuenta ya no existe o el email ha cambiado. Inicia sesión para refrescar el enlace.",
+  "verify.resend": "Reenviar confirmación",
+  "verify.resend.sending": "Enviando…",
+  "verify.resend.sent": "Email enviado",
+  "verify.signin_retry": "Inicia sesión y reintenta",
+
+  "welcome.badge": "Bienvenido a bordo",
+  "welcome.title.prefix": "Gracias,",
+  "welcome.body":
+    "Un último paso. Te acabamos de enviar un enlace mágico — haz clic para confirmar tu email y desbloquear tus dos horas gratis de resúmenes.",
+  "welcome.didnt_get": "¿No te llegó?",
+  "welcome.didnt_get.body":
+    "Mira en spam, o haznos reenviar el email. Los enlaces duran 7 días.",
+  "welcome.cta": "Entendido",
+
+  "verified.badge": "Todo listo",
+  "verified.title.a": "Email",
+  "verified.title.b": "confirmado",
+  "verified.body.prefix": "Todo listo,",
+  "verified.body.suffix":
+    ". Tus dos horas gratis de resúmenes están activas — pega cualquier URL de YouTube y nos ocupamos.",
+  "verified.cta.try": "Probar un resumen",
+  "verified.cta.stay": "Quedarme aquí",
+
+  "locked.eyebrow": "Cuenta en pausa",
+  "locked.title.prefix": "Un último paso,",
+  "locked.body":
+    "Tu panel, uso e historial están bloqueados hasta que confirmes tu email. Te enviamos un enlace mágico al correo de abajo — haz clic y se desbloquea todo.",
+  "locked.sent_to": "enviado a",
+  "locked.note":
+    "◦ El enlace dura 7 días · revisa spam si no lo ves",
+  "locked.steps.s1.title": "Abre tu bandeja",
+  "locked.steps.s1.body":
+    "Mandamos el enlace al email de abajo. Mira en spam si no lo ves.",
+  "locked.steps.s2.title": "Pulsa “Confirmar mi email”",
+  "locked.steps.s2.body":
+    "Lleva al enlace mágico y demuestra que la dirección es tuya.",
+  "locked.steps.s3.title": "Vuelve aquí",
+  "locked.steps.s3.body":
+    "Tu panel, uso e historial se desbloquean automáticamente.",
+
+  "verify_banner.title": "Email aún sin verificar",
+  "verify_banner.body.prefix": "Te enviamos un enlace de confirmación a",
+  "verify_banner.body.suffix":
+    ". Haz clic para desbloquearlo todo.",
+
+  "upgrade.badge": "Límite alcanzado",
+  "upgrade.title.a": "Hora de",
+  "upgrade.title.b": "subir de nivel",
+  "upgrade.body.prefix": "Has consumido tu plan",
+  "upgrade.body.suffix":
+    ". Sube de plan para seguir sin interrupciones.",
+  "upgrade.cta.see": "Ver planes",
+  "upgrade.cta.later": "Quizás luego",
+
+  "upgrade.success.title": "Plan mejorado",
+  "upgrade.success.body.with_plan":
+    "Bienvenido a {plan}. Los nuevos límites mensuales están activos.",
+  "upgrade.success.body.generic":
+    "Tu nuevo plan está activo. Más límites mensuales desbloqueados.",
+};

@@ -11,27 +11,13 @@
  */
 import { Lock, Inbox, MailCheck, MousePointerClick } from "lucide-react";
 import { ResendButton } from "@/app/verify/resend-button";
+import { useT } from "@/lib/i18n/provider";
 
 const STEPS = [
-  {
-    icon: Inbox,
-    n: "01",
-    title: "Open your inbox",
-    body: "We sent the link to the address below. Check spam if you don’t see it.",
-  },
-  {
-    icon: MousePointerClick,
-    n: "02",
-    title: "Click “Confirm my email”",
-    body: "Hits the magic link in the email and proves you own the address.",
-  },
-  {
-    icon: MailCheck,
-    n: "03",
-    title: "Come back here",
-    body: "Your dashboard, usage and history will unlock automatically.",
-  },
-];
+  { icon: Inbox, n: "01", titleKey: "locked.steps.s1.title", bodyKey: "locked.steps.s1.body" },
+  { icon: MousePointerClick, n: "02", titleKey: "locked.steps.s2.title", bodyKey: "locked.steps.s2.body" },
+  { icon: MailCheck, n: "03", titleKey: "locked.steps.s3.title", bodyKey: "locked.steps.s3.body" },
+] as const;
 
 export function LockedDashboard({
   name,
@@ -40,6 +26,7 @@ export function LockedDashboard({
   name: string;
   email: string;
 }) {
+  const t = useT();
   const firstName = name.split(" ")[0] || "there";
   return (
     <section className="px-4 pt-12 pb-24 md:pt-16">
@@ -54,11 +41,11 @@ export function LockedDashboard({
             <div className="relative">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--acid)]/40 bg-[var(--acid)]/15 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--acid)]">
                 <Lock className="h-3 w-3" />
-                Account on hold
+                {t("locked.eyebrow")}
               </span>
 
               <h1 className="mt-5 text-balance text-[40px] leading-[1.04] tracking-tight md:text-[58px] font-medium">
-                One last step,{" "}
+                {t("locked.title.prefix")}{" "}
                 <span className="display italic text-foreground/95">
                   {firstName}
                 </span>
@@ -66,16 +53,13 @@ export function LockedDashboard({
               </h1>
 
               <p className="mt-5 max-w-xl text-foreground/70 md:text-lg">
-                Your dashboard, usage and summary history are{" "}
-                <span className="text-foreground">locked</span> until you
-                confirm your email. We sent a magic link to the address below —
-                clicking it unlocks everything.
+                {t("locked.body")}
               </p>
 
               <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm">
                   <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
-                    sent to
+                    {t("locked.sent_to")}
                   </span>
                   <span className="font-medium text-foreground">{email}</span>
                 </span>
@@ -83,7 +67,7 @@ export function LockedDashboard({
               </div>
 
               <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
-                ◦ Link valid for 7 days · check spam if it’s missing
+                {t("locked.note")}
               </p>
             </div>
 
@@ -104,10 +88,10 @@ export function LockedDashboard({
                         {s.n}
                       </p>
                       <p className="mt-1 text-base font-medium tracking-tight">
-                        {s.title}
+                        {t(s.titleKey)}
                       </p>
                       <p className="mt-1 text-sm leading-relaxed text-foreground/65">
-                        {s.body}
+                        {t(s.bodyKey)}
                       </p>
                     </div>
                   </li>

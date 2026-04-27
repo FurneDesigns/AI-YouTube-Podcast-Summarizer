@@ -15,6 +15,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Loader2, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createProjectAction } from "@/app/dashboard/actions";
+import { useT } from "@/lib/i18n/provider";
 import { PROJECT_COLORS, type Project } from "@/types/account";
 
 interface Props {
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export function NewProjectForm({ onCreated }: Props) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [color, setColor] = useState(PROJECT_COLORS[0].id);
@@ -63,7 +65,7 @@ export function NewProjectForm({ onCreated }: Props) {
           onClick={() => setOpen(true)}
         >
           <Plus className="h-3.5 w-3.5" />
-          New project
+          {t("dashboard.project.new")}
         </Button>
       ) : (
         <AnimatePresence>
@@ -78,7 +80,7 @@ export function NewProjectForm({ onCreated }: Props) {
               autoFocus
               type="text"
               maxLength={40}
-              placeholder="Project name…"
+              placeholder={t("dashboard.project.placeholder")}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="min-w-0 flex-1 bg-transparent text-sm text-foreground placeholder:text-foreground/40 outline-none"
@@ -109,13 +111,13 @@ export function NewProjectForm({ onCreated }: Props) {
               {pending ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                "Create"
+                t("dashboard.project.create")
               )}
             </Button>
             <button
               type="button"
               onClick={reset}
-              aria-label="Cancel"
+              aria-label={t("action.cancel")}
               className="inline-flex h-7 w-7 items-center justify-center rounded-full text-foreground/55 hover:bg-white/5 hover:text-foreground"
             >
               <X className="h-3.5 w-3.5" />

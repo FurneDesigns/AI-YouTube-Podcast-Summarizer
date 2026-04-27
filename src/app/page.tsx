@@ -26,10 +26,11 @@ import { Testimonials } from "@/components/landing/testimonials";
 import { Faq } from "@/components/landing/faq";
 import { CtaBanner } from "@/components/landing/cta-banner";
 import { Footer } from "@/components/landing/footer";
-import { t } from "@/lib/i18n/dictionary";
+import { getServerT } from "@/lib/i18n/server";
 import { FAQ_KEYS } from "@/lib/landing/faq-keys";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const t = await getServerT();
   const faqLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",

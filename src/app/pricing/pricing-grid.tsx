@@ -18,7 +18,7 @@ import { motion } from "framer-motion";
 import { Check, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
 type TierId = "free" | "starter" | "pro" | "business";
@@ -83,6 +83,7 @@ const TIERS: Tier[] = [
 ];
 
 export function PricingGrid() {
+  const t = useT();
   const router = useRouter();
   const [yearly, setYearly] = useState(false);
   const [pendingTier, setPendingTier] = useState<TierId | null>(null);

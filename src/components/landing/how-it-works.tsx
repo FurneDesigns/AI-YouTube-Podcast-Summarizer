@@ -15,33 +15,34 @@
 import { motion } from "framer-motion";
 import { Link as LinkIcon, Brain, FileText } from "lucide-react";
 import { SectionHeader } from "./section-header";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 
 const STEPS = [
   {
     icon: LinkIcon,
     titleKey: "section.how.s1.title",
     bodyKey: "section.how.s1.body",
-    badge: "01 — Input",
+    badgeKey: "section.how.s1.badge",
     accent: "from-indigo-400 to-violet-500",
   },
   {
     icon: Brain,
     titleKey: "section.how.s2.title",
     bodyKey: "section.how.s2.body",
-    badge: "02 — Process",
+    badgeKey: "section.how.s2.badge",
     accent: "from-fuchsia-500 to-rose-500",
   },
   {
     icon: FileText,
     titleKey: "section.how.s3.title",
     bodyKey: "section.how.s3.body",
-    badge: "03 — Output",
+    badgeKey: "section.how.s3.badge",
     accent: "from-cyan-400 to-indigo-500",
   },
 ] as const;
 
 export function HowItWorks() {
+  const t = useT();
   return (
     <section className="relative px-4 py-24">
       <div className="mx-auto max-w-7xl">
@@ -50,9 +51,11 @@ export function HowItWorks() {
           eyebrow={t("section.how.eyebrow")}
           title={
             <>
-              {t("section.how.title").split("three")[0]}
-              <span className="display italic text-foreground/95">three</span>
-              {t("section.how.title").split("three")[1] ?? ""}
+              {t("section.how.title.prefix")}{" "}
+              <span className="display italic text-foreground/95">
+                {t("section.how.title.accent")}
+              </span>{" "}
+              {t("section.how.title.suffix")}
             </>
           }
         />
@@ -123,12 +126,13 @@ export function HowItWorks() {
 function StepCard({
   step,
 }: {
-  step: { titleKey: string; bodyKey: string; badge: string };
+  step: { titleKey: string; bodyKey: string; badgeKey: string };
 }) {
+  const t = useT();
   return (
     <div className="inline-block max-w-md text-left">
       <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
-        {step.badge}
+        {t(step.badgeKey)}
       </span>
       <h3 className="mt-3 text-2xl tracking-tight md:text-3xl">
         {t(step.titleKey)}

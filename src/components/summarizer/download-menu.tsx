@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n/provider";
 import {
   exportSummary,
   type ExportFormat,
@@ -31,14 +32,15 @@ interface Props {
   slug: string;
 }
 
-const OPTIONS: { id: ExportFormat; label: string; ext: string; hint: string }[] = [
-  { id: "markdown", label: "Markdown",   ext: ".md",   hint: "Editorial · Notion · Obsidian" },
-  { id: "text",     label: "Plain text", ext: ".txt",  hint: "Universal · email-friendly" },
-  { id: "json",     label: "JSON",       ext: ".json", hint: "Structured · for APIs / scripts" },
-  { id: "html",     label: "HTML",       ext: ".html", hint: "Standalone styled page" },
+const OPTIONS: { id: ExportFormat; labelKey: string; ext: string; hintKey: string }[] = [
+  { id: "markdown", labelKey: "download.option.markdown.label", ext: ".md",   hintKey: "download.option.markdown.hint" },
+  { id: "text",     labelKey: "download.option.text.label",     ext: ".txt",  hintKey: "download.option.text.hint" },
+  { id: "json",     labelKey: "download.option.json.label",     ext: ".json", hintKey: "download.option.json.hint" },
+  { id: "html",     labelKey: "download.option.html.label",     ext: ".html", hintKey: "download.option.html.hint" },
 ];
 
 export function DownloadMenu({ summary, meta, transcript, slug }: Props) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -79,11 +81,11 @@ export function DownloadMenu({ summary, meta, transcript, slug }: Props) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Download summary"
+        aria-label={t("download.aria")}
         className="px-3 md:px-4"
       >
         <Download className="h-3.5 w-3.5" />
-        <span>Download</span>
+        <span>{t("download.label")}</span>
         <ChevronDown
           className={
             "h-3.5 w-3.5 text-foreground/55 transition-transform " +
@@ -104,7 +106,7 @@ export function DownloadMenu({ summary, meta, transcript, slug }: Props) {
           >
             <div className="border-b border-white/8 px-4 py-3">
               <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
-                Download as
+                {t("download.menu_label")}
               </p>
             </div>
             <ul>
@@ -122,10 +124,10 @@ export function DownloadMenu({ summary, meta, transcript, slug }: Props) {
                     </span>
                     <span className="flex-1 min-w-0">
                       <span className="block text-sm font-medium text-foreground">
-                        {opt.label}
+                        {t(opt.labelKey)}
                       </span>
                       <span className="block truncate text-[11px] text-foreground/50">
-                        {opt.hint}
+                        {t(opt.hintKey)}
                       </span>
                     </span>
                   </button>

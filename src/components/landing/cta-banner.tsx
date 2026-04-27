@@ -14,9 +14,10 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 
 export function CtaBanner() {
+  const t = useT();
   return (
     <section className="relative px-4 py-20">
       <motion.div
@@ -43,16 +44,17 @@ export function CtaBanner() {
         <div className="relative z-10 grid gap-8 p-8 md:grid-cols-[1.4fr_1fr] md:items-end md:p-14">
           <div>
             <span className="eyebrow text-white/70 before:bg-white/40">
-              <span>Ready · let&apos;s compress</span>
+              <span>{t("cta.eyebrow")}</span>
             </span>
             <h2 className="mt-5 text-balance text-[44px] leading-[1.05] tracking-tight text-white md:text-6xl">
-              <span>Stop watching.</span>{" "}
-              <span className="display italic">Start</span>{" "}
-              <span className="mark mark--cream"><span>knowing.</span></span>
+              <span>{t("cta.title.a")}</span>{" "}
+              <span className="display italic">{t("cta.title.b")}</span>{" "}
+              <span className="mark mark--cream">
+                <span>{t("cta.title.c")}</span>
+              </span>
             </h2>
             <p className="mt-4 max-w-lg text-white/80 md:text-lg">
-              Drop a YouTube URL. Get a structured, multilingual summary
-              in seconds. Free for the first two hours — no credit card.
+              {t("cta.body")}
             </p>
           </div>
 

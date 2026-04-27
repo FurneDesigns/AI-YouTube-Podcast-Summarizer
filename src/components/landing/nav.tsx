@@ -18,7 +18,8 @@ import Link from "next/link";
 import { BrainCircuit } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AccountMenu } from "@/components/account/account-menu";
-import { t } from "@/lib/i18n/dictionary";
+import { LanguageSelector } from "@/components/landing/language-selector";
+import { useT } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
 const VERSION_TAG = "v1.0 · April 2026";
@@ -28,6 +29,7 @@ interface NavProps {
 }
 
 export function Nav({ account }: NavProps = {}) {
+  const t = useT();
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 14);
@@ -79,6 +81,7 @@ export function Nav({ account }: NavProps = {}) {
           </span>
 
           <div className="ml-auto flex items-center gap-2 md:ml-4">
+            <LanguageSelector />
             {account ? (
               <AccountMenu name={account.name} email={account.email} />
             ) : (

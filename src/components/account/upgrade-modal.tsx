@@ -16,6 +16,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Sparkles, X, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UsageBar } from "./usage-bar";
+import { useT } from "@/lib/i18n/provider";
 
 interface Props {
   open: boolean;
@@ -24,6 +25,7 @@ interface Props {
 }
 
 export function UpgradeModal({ open, onClose, usage }: Props) {
+  const t = useT();
   return (
     <AnimatePresence>
       {open && (
@@ -52,7 +54,7 @@ export function UpgradeModal({ open, onClose, usage }: Props) {
           >
             <button
               onClick={onClose}
-              aria-label="Close"
+              aria-label={t("action.close")}
               className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full text-foreground/55 hover:bg-white/5 hover:text-foreground"
             >
               <X className="h-4 w-4" />
@@ -60,15 +62,19 @@ export function UpgradeModal({ open, onClose, usage }: Props) {
 
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--acid)]/15 px-3 py-1 text-[10px] font-mono uppercase tracking-[0.18em] text-[var(--acid)]">
               <Zap className="h-3 w-3" />
-              Limit reached
+              {t("upgrade.badge")}
             </span>
 
             <h2 className="mt-4 text-balance text-3xl tracking-tight">
-              Time to{" "}
-              <span className="display italic text-foreground/95">level up</span>.
+              {t("upgrade.title.a")}{" "}
+              <span className="display italic text-foreground/95">
+                {t("upgrade.title.b")}
+              </span>
+              .
             </h2>
             <p className="mt-2 text-foreground/65">
-              You’ve used your {usage?.plan ?? "free"} allowance. Upgrade to keep summarizing without interruption.
+              {t("upgrade.body.prefix")} {usage?.plan ?? "free"}
+              {t("upgrade.body.suffix")}
             </p>
 
             {usage && (
@@ -88,12 +94,12 @@ export function UpgradeModal({ open, onClose, usage }: Props) {
                 onClick={onClose}
                 className="text-sm text-foreground/65 hover:text-foreground"
               >
-                Maybe later
+                {t("upgrade.cta.later")}
               </button>
               <Link href="/pricing">
                 <Button variant="acid" size="md">
                   <Sparkles className="h-4 w-4" />
-                  See plans
+                  {t("upgrade.cta.see")}
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>

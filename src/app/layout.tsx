@@ -13,6 +13,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { CursorTracker } from "@/components/ui/cursor-tracker";
+import { LocaleProvider } from "@/lib/i18n/provider";
+import { getServerLocale } from "@/lib/i18n/server";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -73,12 +75,13 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const locale = await getServerLocale();
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
       {/* suppressHydrationWarning: some browser extensions (ColorZilla, Grammarly,
@@ -89,7 +92,9 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <CursorTracker />
-        <div className="relative flex flex-1 flex-col">{children}</div>
+        <LocaleProvider locale={locale}>
+          <div className="relative flex flex-1 flex-col">{children}</div>
+        </LocaleProvider>
       </body>
     </html>
   );

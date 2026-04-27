@@ -21,7 +21,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { SectionHeader } from "./section-header";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
 const SMALL = [
@@ -33,6 +33,7 @@ const SMALL = [
 ] as const;
 
 export function Features() {
+  const t = useT();
   return (
     <section id="features" className="relative px-4 py-24">
       <div className="mx-auto max-w-7xl">
@@ -41,8 +42,10 @@ export function Features() {
           eyebrow={t("section.features.eyebrow")}
           title={
             <>
-              Everything you need to{" "}
-              <span className="display italic text-foreground/95">learn faster.</span>
+              {t("section.features.title.prefix")}{" "}
+              <span className="display italic text-foreground/95">
+                {t("section.features.title.accent")}
+              </span>
             </>
           }
         />
@@ -142,6 +145,7 @@ function FeatureHeader({
   titleKey: string;
   bodyKey: string;
 }) {
+  const t = useT();
   return (
     <div className="mb-5">
       <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-foreground/85">

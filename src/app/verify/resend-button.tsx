@@ -10,6 +10,7 @@ import { useTransition, useState } from "react";
 import { Loader2, Send, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { resendVerificationAction } from "./actions";
+import { useT } from "@/lib/i18n/provider";
 
 export function ResendButton({
   size = "md",
@@ -18,6 +19,7 @@ export function ResendButton({
   size?: "sm" | "md";
   variant?: "secondary" | "acid";
 }) {
+  const t = useT();
   const [pending, startTransition] = useTransition();
   const [done, setDone] = useState(false);
 
@@ -37,17 +39,17 @@ export function ResendButton({
       {pending ? (
         <>
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          Sending…
+          {t("verify.resend.sending")}
         </>
       ) : done ? (
         <>
           <Check className="h-3.5 w-3.5" />
-          Email sent
+          {t("verify.resend.sent")}
         </>
       ) : (
         <>
           <Send className="h-3.5 w-3.5" />
-          Resend confirmation
+          {t("verify.resend")}
         </>
       )}
     </Button>

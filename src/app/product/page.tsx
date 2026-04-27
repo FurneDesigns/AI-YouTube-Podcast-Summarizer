@@ -4,10 +4,13 @@
  * Deeper dive into what Scripty does: pipeline overview, output anatomy,
  * supported content types, and a CTA back to the home summarizer.
  *
+ * All copy is sourced from the i18n dictionary (`product.*` and shared
+ * `section.features.*` namespaces).
+ *
  * Inputs: none.
  * Outputs: <main>.
  *
- * Dependencies: page primitives, ui, framer-motion, lucide-react.
+ * Dependencies: page primitives, ui, lucide-react, i18n server helper.
  */
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -25,6 +28,7 @@ import { PageShell } from "@/components/page/shell";
 import { PageHero } from "@/components/page/page-hero";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { getServerT } from "@/lib/i18n/server";
 
 export const metadata: Metadata = {
   title: "Product",
@@ -33,80 +37,62 @@ export const metadata: Metadata = {
   alternates: { canonical: "/product" },
 };
 
-const PIPELINE = [
-  {
-    n: "01",
-    title: "URL → videoId",
-    body: "We accept any YouTube URL form (watch, youtu.be, shorts, embed) and extract the videoId in milliseconds.",
-  },
-  {
-    n: "02",
-    title: "Transcript fetch",
-    body: "If captions are available we pull them directly. No transcript? We surface a clear error so you’re never left guessing.",
-  },
-  {
-    n: "03",
-    title: "Smart chunking",
-    body: "Long transcripts are split at sentence boundaries into ~12k-character chunks so we stay well within the model’s context.",
-  },
-  {
-    n: "04",
-    title: "Partial summaries",
-    body: "Each chunk gets a dense factual digest that preserves names, numbers, frameworks and arguments — no fluff.",
-  },
-  {
-    n: "05",
-    title: "Final merge",
-    body: "Digests are merged in a single JSON-mode call into a structured response — title, summary, chapters, quotes, action items, FAQ.",
-  },
-  {
-    n: "06",
-    title: "Validation",
-    body: "Every response is validated against a Zod schema before reaching the UI. No malformed AI output ever leaks through.",
-  },
+const PIPELINE_KEYS = [
+  { n: "01", titleKey: "product.pipeline.s1.title", bodyKey: "product.pipeline.s1.body" },
+  { n: "02", titleKey: "product.pipeline.s2.title", bodyKey: "product.pipeline.s2.body" },
+  { n: "03", titleKey: "product.pipeline.s3.title", bodyKey: "product.pipeline.s3.body" },
+  { n: "04", titleKey: "product.pipeline.s4.title", bodyKey: "product.pipeline.s4.body" },
+  { n: "05", titleKey: "product.pipeline.s5.title", bodyKey: "product.pipeline.s5.body" },
+  { n: "06", titleKey: "product.pipeline.s6.title", bodyKey: "product.pipeline.s6.body" },
 ];
 
-const FEATURES = [
-  { icon: Braces, title: "Structured JSON output", body: "Reliable schema with chapters, quotes, action items and FAQs." },
-  { icon: Layers, title: "Smart chunking", body: "Handles 2-hour videos by summarizing progressively, then merging." },
-  { icon: Globe, title: "Multilingual", body: "Built i18n-first. Summaries in your reader’s language." },
-  { icon: Search, title: "SEO & AI-ready", body: "Schema.org, sitemap, llms.txt — discoverable by humans and agents." },
-  { icon: Zap, title: "Lightning fast", body: "Streamed responses, edge-friendly routes, no blocking UI." },
-  { icon: ShieldCheck, title: "Privacy-aware", body: "We don’t store transcripts unless you explicitly save them." },
+const FEATURE_KEYS = [
+  { icon: Braces, titleKey: "section.features.f1.title", bodyKey: "section.features.f1.body" },
+  { icon: Layers, titleKey: "section.features.f2.title", bodyKey: "section.features.f2.body" },
+  { icon: Globe, titleKey: "section.features.f3.title", bodyKey: "section.features.f3.body" },
+  { icon: Search, titleKey: "section.features.f4.title", bodyKey: "section.features.f4.body" },
+  { icon: Zap, titleKey: "section.features.f5.title", bodyKey: "section.features.f5.body" },
+  { icon: ShieldCheck, titleKey: "section.features.f6.title", bodyKey: "section.features.f6.body" },
 ];
 
 const SCHEMA_KEYS = [
-  ["title", "Punchy title for the video"],
-  ["shortSummary", "Two-to-three sentence elevator pitch"],
-  ["detailedSummary", "200–400 word rich summary"],
-  ["keyTakeaways", "Five-to-eight strong takeaways"],
-  ["chapters", "Title, timestamp, summary"],
-  ["importantQuotes", "Text + speaker + timestamp"],
-  ["actionItems", "Concrete things to act on"],
-  ["topics", "Single-phrase tags"],
-  ["faq", "Q&A pairs grounded in the source"],
+  ["title", "product.schema.title.hint"],
+  ["shortSummary", "product.schema.shortSummary.hint"],
+  ["detailedSummary", "product.schema.detailedSummary.hint"],
+  ["keyTakeaways", "product.schema.keyTakeaways.hint"],
+  ["chapters", "product.schema.chapters.hint"],
+  ["importantQuotes", "product.schema.importantQuotes.hint"],
+  ["actionItems", "product.schema.actionItems.hint"],
+  ["topics", "product.schema.topics.hint"],
+  ["faq", "product.schema.faq.hint"],
 ] as const;
 
-export default function ProductPage() {
+export default async function ProductPage() {
+  const t = await getServerT();
   return (
     <PageShell>
       <PageHero
-        number="P · 01"
-        eyebrow="Product"
+        number={t("product.number")}
+        eyebrow={t("product.eyebrow")}
         title={
           <>
-            How <span className="display italic text-foreground/95">Scripty</span>{" "}
-            turns video into{" "}
-            <span className="gradient-text-static">structured insight.</span>
+            {t("product.title.a")}{" "}
+            <span className="display italic text-foreground/95">
+              {t("product.title.b")}
+            </span>{" "}
+            {t("product.title.c")}{" "}
+            <span className="gradient-text-static">
+              {t("product.title.d")}
+            </span>
           </>
         }
-        subtitle="Six steps from URL to JSON. Each step is fast, validated and replaceable. Here’s the full picture."
+        subtitle={t("product.subtitle")}
       />
 
       {/* Pipeline grid */}
       <section className="px-4 pb-20">
         <div className="mx-auto grid max-w-7xl gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {PIPELINE.map((step) => (
+          {PIPELINE_KEYS.map((step) => (
             <div
               key={step.n}
               className="spotlight relative rounded-3xl border border-white/8 bg-white/[0.025] p-6"
@@ -115,9 +101,11 @@ export default function ProductPage() {
               <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
                 {step.n}
               </span>
-              <h2 className="mt-3 text-xl tracking-tight">{step.title}</h2>
+              <h2 className="mt-3 text-xl tracking-tight">
+                {t(step.titleKey)}
+              </h2>
               <p className="mt-2 text-sm leading-relaxed text-foreground/65">
-                {step.body}
+                {t(step.bodyKey)}
               </p>
             </div>
           ))}
@@ -129,13 +117,16 @@ export default function ProductPage() {
         <div className="mx-auto max-w-7xl">
           <div className="flex items-center gap-3">
             <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
-              P · 02 — Output anatomy
+              {t("product.anatomy.eyebrow")}
             </span>
             <span className="h-px flex-1 bg-white/8" />
           </div>
           <h2 className="mt-5 text-balance text-3xl tracking-tight md:text-5xl">
-            One <span className="display italic text-foreground/95">predictable</span>{" "}
-            JSON shape.
+            {t("product.anatomy.title.a")}{" "}
+            <span className="display italic text-foreground/95">
+              {t("product.anatomy.title.b")}
+            </span>{" "}
+            {t("product.anatomy.title.c")}
           </h2>
 
           <div className="mt-10 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
@@ -174,13 +165,16 @@ export default function ProductPage() {
               </pre>
             </div>
             <ul className="divide-y divide-white/5 rounded-3xl border border-white/8 bg-white/[0.02]">
-              {SCHEMA_KEYS.map(([key, hint]) => (
-                <li key={key} className="flex items-baseline justify-between gap-6 px-5 py-4">
+              {SCHEMA_KEYS.map(([key, hintKey]) => (
+                <li
+                  key={key}
+                  className="flex items-baseline justify-between gap-6 px-5 py-4"
+                >
                   <code className="font-mono text-sm text-[var(--lavender)]">
                     {key}
                   </code>
                   <span className="text-right text-sm text-foreground/65">
-                    {hint}
+                    {t(hintKey)}
                   </span>
                 </li>
               ))}
@@ -194,21 +188,24 @@ export default function ProductPage() {
         <div className="mx-auto max-w-7xl">
           <div className="flex items-center gap-3">
             <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
-              P · 03 — Built for ergonomics
+              {t("product.features.eyebrow")}
             </span>
             <span className="h-px flex-1 bg-white/8" />
           </div>
           <h2 className="mt-5 text-balance text-3xl tracking-tight md:text-5xl">
-            Small things that{" "}
-            <span className="display italic text-foreground/95">add up</span>.
+            {t("product.features.title.a")}{" "}
+            <span className="display italic text-foreground/95">
+              {t("product.features.title.b")}
+            </span>
+            {t("product.features.title.c")}
           </h2>
 
           <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f) => {
+            {FEATURE_KEYS.map((f, i) => {
               const Icon = f.icon;
               return (
                 <div
-                  key={f.title}
+                  key={i}
                   className="spotlight relative rounded-3xl border border-white/8 bg-white/[0.025] p-6"
                   data-spotlight
                 >
@@ -216,10 +213,10 @@ export default function ProductPage() {
                     <Icon className="h-4 w-4" />
                   </span>
                   <h3 className="mt-4 text-lg tracking-tight md:text-xl">
-                    {f.title}
+                    {t(f.titleKey)}
                   </h3>
                   <p className="mt-1 text-sm leading-relaxed text-foreground/65">
-                    {f.body}
+                    {t(f.bodyKey)}
                   </p>
                 </div>
               );
@@ -234,19 +231,21 @@ export default function ProductPage() {
           <div className="max-w-xl">
             <Badge variant="brand">
               <Sparkles className="h-3 w-3" />
-              Ready in seconds
+              {t("product.cta.badge")}
             </Badge>
             <h2 className="mt-4 text-balance text-3xl tracking-tight md:text-4xl">
-              Try it on a podcast you’ve been{" "}
-              <span className="display italic">postponing.</span>
+              {t("product.cta.title.a")}{" "}
+              <span className="display italic">
+                {t("product.cta.title.b")}
+              </span>
             </h2>
             <p className="mt-3 text-foreground/65">
-              Free for the first two hours of video. No card needed.
+              {t("product.cta.body")}
             </p>
           </div>
           <Link href="/" className="shrink-0">
             <Button variant="acid" size="lg">
-              Try free
+              {t("product.cta.button")}
               <ArrowRight className="h-4 w-4" />
             </Button>
           </Link>

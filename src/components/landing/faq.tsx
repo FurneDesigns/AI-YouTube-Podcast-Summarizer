@@ -14,10 +14,11 @@
 import { ChevronDown } from "lucide-react";
 import { motion } from "framer-motion";
 import { SectionHeader } from "./section-header";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 import { FAQ_KEYS } from "@/lib/landing/faq-keys";
 
 export function Faq() {
+  const t = useT();
   return (
     <section id="faq" className="relative px-4 py-24">
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1fr_1.4fr]">
@@ -26,11 +27,13 @@ export function Faq() {
           eyebrow={t("section.faq.eyebrow")}
           title={
             <>
-              Questions,{" "}
-              <span className="display italic text-foreground/95">answered.</span>
+              {t("section.faq.title.prefix")}{" "}
+              <span className="display italic text-foreground/95">
+                {t("section.faq.title.accent")}
+              </span>
             </>
           }
-          subtitle="Short, direct, no marketing fluff."
+          subtitle={t("section.faq.subtitle")}
           align="left"
         />
         <div className="rounded-3xl border border-white/8 bg-white/[0.02]">

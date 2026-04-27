@@ -19,7 +19,7 @@ import {
   Presentation,
 } from "lucide-react";
 import { SectionHeader } from "./section-header";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 
 const CASES = [
   {
@@ -53,6 +53,7 @@ const CASES = [
 ] as const;
 
 export function UseCases() {
+  const t = useT();
   return (
     <section className="relative px-4 py-24">
       <div className="mx-auto max-w-7xl">
@@ -61,9 +62,13 @@ export function UseCases() {
           eyebrow={t("section.usecases.eyebrow")}
           title={
             <>
-              {t("section.usecases.title").split("long-form")[0]}
-              <span className="display italic text-foreground/95">long-form</span>
-              {t("section.usecases.title").split("long-form")[1] ?? ""}
+              {t("section.usecases.title.prefix")}{" "}
+              <span className="display italic text-foreground/95">
+                {t("section.usecases.title.accent")}
+              </span>
+              {t("section.usecases.title.suffix")
+                ? " " + t("section.usecases.title.suffix")
+                : ""}
             </>
           }
         />

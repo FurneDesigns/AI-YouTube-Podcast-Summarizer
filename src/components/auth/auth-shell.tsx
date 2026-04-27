@@ -9,6 +9,7 @@
  */
 import Link from "next/link";
 import { PageShell } from "@/components/page/shell";
+import { getServerT } from "@/lib/i18n/server";
 
 interface Props {
   number: string;
@@ -21,7 +22,7 @@ interface Props {
   altHref: string;
 }
 
-export function AuthShell({
+export async function AuthShell({
   number,
   eyebrow,
   title,
@@ -31,6 +32,7 @@ export function AuthShell({
   altLinkLabel,
   altHref,
 }: Props) {
+  const t = await getServerT();
   return (
     <PageShell>
       <section className="px-4 pt-12 pb-24 md:pt-16">
@@ -50,9 +52,9 @@ export function AuthShell({
               </p>
 
               <ul className="mt-10 space-y-2 font-mono text-[12px] uppercase tracking-[0.16em] text-foreground/55">
-                <li>◦ 2 hours of summarization free</li>
-                <li>◦ Markdown export · multilingual</li>
-                <li>◦ No card required to start</li>
+                <li>◦ {t("auth.shell.v1")}</li>
+                <li>◦ {t("auth.shell.v2")}</li>
+                <li>◦ {t("auth.shell.v3")}</li>
               </ul>
             </div>
 

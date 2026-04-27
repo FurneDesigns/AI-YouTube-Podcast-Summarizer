@@ -14,14 +14,16 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import { useT } from "@/lib/i18n/provider";
 
 const ITEMS = [
-  { tag: "Input", value: "2h 14m", label: "average podcast length" },
-  { tag: "Output", value: "47s", label: "to read full summary" },
-  { tag: "Detected", value: "12", label: "chapters · 8 takeaways" },
+  { tagKey: "stats_band.in.tag", valueKey: "stats_band.in.value", labelKey: "stats_band.in.label" },
+  { tagKey: "stats_band.out.tag", valueKey: "stats_band.out.value", labelKey: "stats_band.out.label" },
+  { tagKey: "stats_band.detected.tag", valueKey: "stats_band.detected.value", labelKey: "stats_band.detected.label" },
 ];
 
 export function HeroStatsBand() {
+  const t = useT();
   return (
     <section className="relative px-4 pt-2 pb-10">
       <motion.div
@@ -34,17 +36,17 @@ export function HeroStatsBand() {
         <div className="grid grid-cols-1 divide-y divide-white/8 md:grid-cols-3 md:divide-x md:divide-y-0">
           {ITEMS.map((item, i) => (
             <div
-              key={item.tag}
+              key={item.tagKey}
               className="relative px-6 py-8 md:px-10 md:py-10"
             >
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
-                0{i + 1} · {item.tag}
+                0{i + 1} · {t(item.tagKey)}
               </span>
               <div className="ticker-num mt-3 text-5xl font-medium leading-none tracking-tight md:text-6xl">
-                <span className="gradient-text-static">{item.value}</span>
+                <span className="gradient-text-static">{t(item.valueKey)}</span>
               </div>
               <div className="mt-3 text-sm leading-snug text-foreground/55">
-                {item.label}
+                {t(item.labelKey)}
               </div>
               {i < ITEMS.length - 1 && (
                 <span

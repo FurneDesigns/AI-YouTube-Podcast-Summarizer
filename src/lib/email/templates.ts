@@ -67,6 +67,41 @@ Didn’t create a Scripty account? You can safely ignore this email.
   return { subject, html, text };
 }
 
+/* ---------- Contact form ---------- */
+
+export function contactInquiryEmail(opts: {
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+}): RenderedEmail {
+  const subject = `[${opts.topic}] ${opts.name} <${opts.email}>`;
+  const html = renderEmail({
+    preheader: `${opts.name} sent a message via /contact`,
+    eyebrow: "Contact form",
+    headline: `New <em style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;">${escape(opts.topic)}</em> message`,
+    intro: opts.message,
+    highlights: [
+      { label: "Name", value: opts.name },
+      { label: "Email", value: opts.email },
+      { label: "Topic", value: opts.topic },
+      { label: "When", value: new Date().toUTCString() },
+    ],
+    cta: { label: "Reply", href: `mailto:${opts.email}` },
+    signoff: "— Scripty contact form",
+  });
+  const text = `New contact message
+
+Name:   ${opts.name}
+Email:  ${opts.email}
+Topic:  ${opts.topic}
+When:   ${new Date().toUTCString()}
+
+${opts.message}
+`;
+  return { subject, html, text };
+}
+
 /* ---------- Admin notification ---------- */
 
 export function newSignupAdminEmail(opts: { name: string; email: string }): RenderedEmail {

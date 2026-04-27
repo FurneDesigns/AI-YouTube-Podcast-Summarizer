@@ -15,8 +15,10 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, X } from "lucide-react";
+import { useT } from "@/lib/i18n/provider";
 
 export function UpgradeSuccessBanner() {
+  const t = useT();
   const router = useRouter();
   const params = useSearchParams();
   const success = params.get("upgrade") === "success";
@@ -48,17 +50,20 @@ export function UpgradeSuccessBanner() {
           </span>
           <div className="flex-1 min-w-0">
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
-              Plan upgraded
+              {t("upgrade.success.title")}
             </p>
             <p className="mt-1 text-sm text-foreground/80">
               {planParam
-                ? `Welcome to ${planParam[0]?.toUpperCase()}${planParam.slice(1)}. New monthly limits are active.`
-                : "Your new plan is active. Higher monthly limits unlocked."}
+                ? t("upgrade.success.body.with_plan").replace(
+                    "{plan}",
+                    `${planParam[0]?.toUpperCase()}${planParam.slice(1)}`
+                  )
+                : t("upgrade.success.body.generic")}
             </p>
           </div>
           <button
             onClick={() => setOpen(false)}
-            aria-label="Dismiss"
+            aria-label={t("action.dismiss")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-full text-foreground/55 hover:bg-white/5 hover:text-foreground"
           >
             <X className="h-4 w-4" />

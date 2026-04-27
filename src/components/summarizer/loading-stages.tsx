@@ -13,7 +13,7 @@
 
 import { motion } from "framer-motion";
 import { Check, Loader2 } from "lucide-react";
-import { t } from "@/lib/i18n/dictionary";
+import { useT } from "@/lib/i18n/provider";
 import { cn } from "@/lib/utils";
 
 export type Stage = 0 | 1 | 2 | 3;
@@ -26,6 +26,7 @@ const STAGE_KEYS = [
 ] as const;
 
 export function LoadingStages({ stage }: { stage: Stage }) {
+  const t = useT();
   return (
     <div className="space-y-3" role="status" aria-live="polite">
       {STAGE_KEYS.map((key, i) => {

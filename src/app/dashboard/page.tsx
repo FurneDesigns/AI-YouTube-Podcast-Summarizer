@@ -33,6 +33,7 @@ import { getSubscription, listSummaries } from "@/lib/db/store";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getUsageSnapshot } from "@/lib/auth/usage";
 import { syncFromStripe } from "@/lib/stripe/sync";
+import { getServerT } from "@/lib/i18n/server";
 import { formatDuration } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -49,6 +50,7 @@ interface PageProps {
 export default async function DashboardPage({ searchParams }: PageProps) {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
+  const t = await getServerT();
 
   // After a successful Stripe Checkout the user lands on /dashboard
   // ?upgrade=success. Reconcile the local subscription from Stripe before
@@ -97,25 +99,25 @@ export default async function DashboardPage({ searchParams }: PageProps) {
         <div className="mx-auto max-w-7xl">
           <span className="eyebrow">
             <span className="text-foreground/65">D · 01</span>
-            <span>Dashboard</span>
+            <span>{t("dashboard.eyebrow")}</span>
           </span>
           <div className="mt-5 flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <div>
               <h1 className="text-balance text-[40px] leading-[1.04] tracking-tight md:text-[56px] font-medium">
-                Hey{" "}
+                {t("dashboard.greeting.prefix")}{" "}
                 <span className="display italic text-foreground/95">
                   {user.name.split(" ")[0]}
                 </span>
-                .
+                {t("dashboard.greeting.suffix")}
               </h1>
               <p className="mt-3 text-foreground/65">
-                Here’s your account, your plan, and everything you’ve summarized.
+                {t("dashboard.subtitle")}
               </p>
             </div>
             <a href="#start">
               <Button variant="acid" size="md">
                 <Sparkles className="h-4 w-4" />
-                New summary
+                {t("dashboard.cta.new")}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </a>
@@ -131,7 +133,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
-                  Current plan
+                  {t("dashboard.plan.eyebrow")}
                 </span>
                 <div className="mt-3 flex items-baseline gap-3">
                   <h2 className="text-3xl font-medium tracking-tight md:text-4xl">
@@ -140,16 +142,18 @@ export default async function DashboardPage({ searchParams }: PageProps) {
                   {snapshot.plan.id !== "business" && (
                     <Badge variant="soft">
                       <Crown className="h-3 w-3 text-[var(--acid)]" />
-                      {snapshot.plan.scope === "total" ? "Lifetime" : "Monthly"}
+                      {snapshot.plan.scope === "total"
+                        ? t("dashboard.plan.scope.total")
+                        : t("dashboard.plan.scope.monthly")}
                     </Badge>
                   )}
                 </div>
                 <p className="mt-2 text-sm text-foreground/65">
                   {snapshot.plan.id === "free"
-                    ? "Free tier · 2 hours of summarization total"
-                    : `€${snapshot.plan.monthlyEur} / month · ${formatDuration(
+                    ? t("dashboard.plan.free_desc")
+                    : `€${snapshot.plan.monthlyEur} / ${t("pricing.toggle.monthly").toLowerCase()} · ${formatDuration(
                         snapshot.plan.allowanceSeconds
-                      )} of summarization`}
+                      )}`}
                 </p>
               </div>
               {isPaying ? (
@@ -157,7 +161,7 @@ export default async function DashboardPage({ searchParams }: PageProps) {
               ) : (
                 <Link href="/pricing">
                   <Button variant="secondary" size="sm">
-                    Upgrade
+                    {t("dashboard.plan.cta.upgrade")}
                   </Button>
                 </Link>
               )}
@@ -175,9 +179,15 @@ export default async function DashboardPage({ searchParams }: PageProps) {
           {/* Stats */}
           <ul className="grid grid-cols-3 overflow-hidden rounded-3xl border border-white/8 bg-white/[0.02]">
             {[
-              ["Summaries", String(summaries.length)],
-              ["Minutes saved", String(Math.round(totalSeconds / 60))],
-              ["Account", new Date(user.createdAt).toLocaleDateString("en-US", { month: "short", year: "numeric" })],
+              [t("dashboard.stats.summaries"), String(summaries.length)],
+              [t("dashboard.stats.minutes"), String(Math.round(totalSeconds / 60))],
+              [
+                t("dashboard.stats.account"),
+                new Date(user.createdAt).toLocaleDateString(undefined, {
+                  month: "short",
+                  year: "numeric",
+                }),
+              ],
             ].map(([label, value], i) => (
               <li
                 key={label}
@@ -203,14 +213,16 @@ export default async function DashboardPage({ searchParams }: PageProps) {
         <div className="mx-auto max-w-7xl">
           <div className="flex items-baseline gap-3">
             <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
-              D · 02 — Start a summary
+              D · 02 — {t("dashboard.start.eyebrow")}
             </span>
             <span className="h-px flex-1 bg-white/8" />
           </div>
           <h2 className="mt-5 text-2xl tracking-tight md:text-3xl">
-            Paste a{" "}
-            <span className="display italic text-foreground/95">YouTube</span>{" "}
-            URL.
+            {t("dashboard.start.title.a")}{" "}
+            <span className="display italic text-foreground/95">
+              {t("dashboard.start.title.b")}
+            </span>{" "}
+            {t("dashboard.start.title.c")}
           </h2>
         </div>
         <div className="mt-6">
@@ -225,23 +237,23 @@ export default async function DashboardPage({ searchParams }: PageProps) {
         <div className="mx-auto max-w-7xl">
           <div className="flex items-baseline gap-3">
             <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
-              D · 03 — History
+              D · 03 — {t("dashboard.history.eyebrow")}
             </span>
             <span className="h-px flex-1 bg-white/8" />
           </div>
           <h2 className="mt-5 text-3xl tracking-tight md:text-4xl">
-            Your{" "}
-            <span className="display italic text-foreground/95">summaries</span>.
+            {t("dashboard.history.title").replace(/\.$/, "")}
+            <span className="display italic text-foreground/95">.</span>
           </h2>
 
           {summaries.length === 0 ? (
             <div className="mt-8 rounded-3xl border border-dashed border-white/10 bg-white/[0.015] p-10 text-center">
               <p className="text-foreground/70">
-                You haven’t saved any summaries yet.
+                {t("dashboard.history.empty")}
               </p>
               <a href="#start" className="mt-5 inline-block">
                 <Button variant="acid" size="md">
-                  Try your first summary
+                  {t("dashboard.history.empty.cta")}
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </a>
