@@ -260,7 +260,14 @@ async function fetchViaWhisper(videoId: string): Promise<TranscriptResult | null
   // on Vercel IPs. The TV / mobile clients fall under different
   // bot-detection rules and almost always work without auth. We try
   // them in order of best audio-bitrate trade-off.
-  const CLIENTS = ["IOS", "TV_EMBEDDED", "ANDROID", "WEB"] as const;
+  const CLIENTS = [
+    "IOS",
+    "MWEB",
+    "WEB_EMBEDDED",
+    "TV_EMBEDDED",
+    "ANDROID",
+    "WEB",
+  ] as const;
   let stream: ReadableStream<Uint8Array> | undefined;
   let lastErr: unknown;
   for (const client of CLIENTS) {
