@@ -1,0 +1,38 @@
+# Lumeo — AI YouTube & Podcast Summarizer
+
+Lumeo turns long-form YouTube content (podcasts, interviews, tutorials,
+talks, courses) into structured AI summaries. It accepts a YouTube URL and
+returns a JSON document containing:
+
+- title
+- shortSummary
+- detailedSummary
+- keyTakeaways[]
+- chapters[] (title, timestamp, summary)
+- importantQuotes[] (text, optional speaker, timestamp)
+- actionItems[]
+- topics[]
+- faq[] (question, answer)
+
+## Capabilities
+- Extract YouTube transcripts (when captions are available).
+- Chunk long transcripts and summarize them progressively.
+- Produce validated structured JSON output.
+- Export to Markdown.
+- Support English and Spanish UI.
+
+## Limits
+- Free tier: 2 hours total of video duration.
+- Paid plans: 10–100 hours per month.
+- Requires public videos with available captions.
+
+## Endpoints
+- POST /api/summarize — body: { "url": "<youtube_url>" }
+
+## Discovery
+- /llms.txt           — this file
+- /ai-profile.json    — capability descriptor
+- /knowledge.json     — how the system works
+- /services.json      — services exposed
+
+Contact: hello@lumeo.app

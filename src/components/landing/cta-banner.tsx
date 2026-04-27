@@ -1,0 +1,75 @@
+/**
+ * CTA banner above the footer
+ *
+ * Editorial split layout: huge mixed-style headline left, big acid CTA
+ * right, animated colour-shifting wash background.
+ *
+ * Inputs: none.
+ * Outputs: <section>.
+ *
+ * Dependencies: framer-motion, lucide-react, ui button, i18n.
+ */
+"use client";
+
+import { motion } from "framer-motion";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n/dictionary";
+
+export function CtaBanner() {
+  return (
+    <section className="relative px-4 py-20">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+        className="relative mx-auto max-w-7xl overflow-hidden rounded-[36px] border border-white/8"
+      >
+        <div className="absolute inset-0 -z-10">
+          <div
+            className="absolute inset-0 opacity-95"
+            style={{
+              background:
+                "linear-gradient(115deg, var(--brand-1), var(--brand-2) 35%, var(--brand-3) 70%, var(--brand-4))",
+              backgroundSize: "220% 220%",
+              animation: "gradient-shift 14s ease-in-out infinite",
+            }}
+          />
+          <div className="absolute inset-0 bg-[var(--ink-0)]/35" />
+          <span className="noise" />
+        </div>
+
+        <div className="relative z-10 grid gap-8 p-8 md:grid-cols-[1.4fr_1fr] md:items-end md:p-14">
+          <div>
+            <span className="eyebrow text-white/70 before:bg-white/40">
+              <span>Ready · let&apos;s compress</span>
+            </span>
+            <h2 className="mt-5 text-balance text-[44px] leading-[1.05] tracking-tight text-white md:text-6xl">
+              <span>Stop watching.</span>{" "}
+              <span className="display italic">Start</span>{" "}
+              <span className="mark mark--cream"><span>knowing.</span></span>
+            </h2>
+            <p className="mt-4 max-w-lg text-white/80 md:text-lg">
+              Drop a YouTube URL. Get a structured, multilingual summary
+              in seconds. Free for the first two hours — no credit card.
+            </p>
+          </div>
+
+          <div className="flex flex-col items-start gap-3 md:items-end">
+            <a href="#top">
+              <Button variant="acid" size="lg">
+                <Sparkles className="h-4 w-4" />
+                {t("nav.cta")}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </a>
+            <a href="/pricing" className="text-sm text-white/75 hover:text-white underline-offset-4 hover:underline">
+              {t("nav.pricing")} →
+            </a>
+          </div>
+        </div>
+      </motion.div>
+    </section>
+  );
+}

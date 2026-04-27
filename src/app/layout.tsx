@@ -1,0 +1,90 @@
+/**
+ * Root layout
+ *
+ * Sets fonts (Geist Sans + Geist Mono + Instrument Serif display), dark theme,
+ * base metadata, ambient background, and the global cursor tracker that powers
+ * the .spotlight utility.
+ *
+ * Inputs: children.
+ * Outputs: <html><body> tree.
+ *
+ * Dependencies: next/font, ambient-background, cursor-tracker, globals.css.
+ */
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { CursorTracker } from "@/components/ui/cursor-tracker";
+import "./globals.css";
+
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+});
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lumeo.app";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Lumeo · AI YouTube & Podcast Summarizer",
+    template: "%s · Lumeo",
+  },
+  description:
+    "Turn long YouTube videos, podcasts, interviews, tutorials and talks into structured summaries, key takeaways, chapters, quotes and action items in seconds.",
+  applicationName: "Lumeo",
+  keywords: [
+    "YouTube summarizer",
+    "podcast summarizer",
+    "AI summary",
+    "transcript summarizer",
+    "AI video summary",
+    "interview summary",
+    "tutorial summary",
+  ],
+  authors: [{ name: "Lumeo" }],
+  alternates: {
+    canonical: "/",
+    languages: { en: "/", es: "/?lang=es" },
+  },
+  openGraph: {
+    type: "website",
+    title: "Lumeo · Turn hours of video into minutes of insight",
+    description:
+      "AI-powered summaries for YouTube videos and podcasts — structured, actionable, multilingual.",
+    url: SITE_URL,
+    siteName: "Lumeo",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Lumeo · AI YouTube & Podcast Summarizer",
+    description:
+      "Turn long videos and podcasts into structured insight — chapters, quotes, action items.",
+  },
+  robots: { index: true, follow: true },
+  category: "technology",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#050409",
+  colorScheme: "dark",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
+    >
+      <body className="relative min-h-full flex flex-col overflow-x-hidden">
+        <CursorTracker />
+        <div className="relative flex flex-1 flex-col">{children}</div>
+      </body>
+    </html>
+  );
+}

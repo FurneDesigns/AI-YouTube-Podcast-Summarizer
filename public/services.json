@@ -1,0 +1,17 @@
+{
+  "services": [
+    {
+      "name": "summarize",
+      "description": "Generate a structured summary from a public YouTube URL.",
+      "endpoint": "POST /api/summarize",
+      "input": { "url": "string" },
+      "output": "SummarizeResponse"
+    }
+  ],
+  "plans": [
+    { "id": "free", "price": "€0", "hours": 2, "scope": "total" },
+    { "id": "starter", "price": "€9/mo", "hours": 10, "scope": "monthly" },
+    { "id": "pro", "price": "€19/mo", "hours": 30, "scope": "monthly" },
+    { "id": "business", "price": "€49/mo", "hours": 100, "scope": "monthly" }
+  ]
+}

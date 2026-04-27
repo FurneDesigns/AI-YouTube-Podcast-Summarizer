@@ -1,0 +1,376 @@
+@import "tailwindcss";
+
+/**
+ * Global styles & design tokens — Editorial / Compression theme.
+ *
+ * Visual concept:
+ * - Deep ink base (#050409) for editorial weight
+ * - Display serif italic for headline accents (mixed with sans body)
+ * - Cream "highlight rectangle" behind keywords (paper-print feel)
+ * - Acid lime accent (#d6ff37) used sparingly as a third color
+ * - Brand gradient (indigo → violet → pink → rose) reserved for moments
+ * - Mesh / aurora gradient for ambient background
+ * - Mouse-tracking spotlight on cards
+ * - Animated waveform bars for the "compression" metaphor
+ *
+ * Used by every page/component.
+ */
+
+:root {
+  /* Base ink palette */
+  --ink-0: #050409;
+  --ink-1: #0a0814;
+  --ink-2: #110d20;
+  --ink-3: #1a1530;
+
+  --paper: #f6f1e8;        /* highlight rectangle */
+  --paper-warm: #ffe8c8;
+  --foreground: #ece8f7;
+  --muted: #8a85a3;
+
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --line-bright: rgba(255, 255, 255, 0.24);
+
+  /* Brand gradient stops */
+  --brand-1: #6366f1;
+  --brand-2: #a855f7;
+  --brand-3: #ec4899;
+  --brand-4: #fb7185;
+
+  /* Accents */
+  --acid: #d6ff37;          /* signature highlight */
+  --cyan: #22d3ee;
+  --lavender: #c4b5fd;
+  --amber: #fbbf24;
+  --emerald: #34d399;
+
+  /* Status */
+  --success: #34d399;
+  --danger: #fb7185;
+
+  /* Background */
+  --background: var(--ink-0);
+  --background-soft: var(--ink-1);
+
+  /* Mouse spotlight (set by JS) */
+  --mx: 50%;
+  --my: 0%;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-background-soft: var(--background-soft);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+
+  --color-ink-0: var(--ink-0);
+  --color-ink-1: var(--ink-1);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+
+  --color-paper: var(--paper);
+  --color-acid: var(--acid);
+  --color-lavender: var(--lavender);
+
+  --color-brand-1: var(--brand-1);
+  --color-brand-2: var(--brand-2);
+  --color-brand-3: var(--brand-3);
+  --color-brand-4: var(--brand-4);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-display), ui-serif, Georgia, "Times New Roman", serif;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+
+  --animate-aurora: aurora 18s linear infinite;
+  --animate-gradient-shift: gradient-shift 14s ease-in-out infinite;
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-float-slow: float 16s ease-in-out infinite;
+  --animate-pulse-glow: pulse-glow 2.6s ease-in-out infinite;
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.5s ease-out both;
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-bar-pulse: bar-pulse 1.6s ease-in-out infinite;
+  --animate-tick: tick 1.2s ease-out both;
+  --animate-trail-draw: trail-draw 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes aurora {
+  0%   { background-position: 0% 50%, 100% 0%, 50% 100%; }
+  50%  { background-position: 100% 50%, 0% 50%, 0% 0%; }
+  100% { background-position: 0% 50%, 100% 0%, 50% 100%; }
+}
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -22px, 0) scale(1.04); }
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(214, 255, 55, 0.35); }
+  50% { box-shadow: 0 0 0 12px rgba(214, 255, 55, 0); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes bar-pulse {
+  0%, 100% { transform: scaleY(0.5); }
+  50% { transform: scaleY(1); }
+}
+@keyframes tick {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes trail-draw {
+  from { stroke-dashoffset: var(--len, 600); }
+  to   { stroke-dashoffset: 0; }
+}
+
+* { -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  /* Editorial mesh / aurora background — three layered radial gradients in motion */
+  background-color: var(--ink-0);
+  background-image:
+    radial-gradient(60% 50% at var(--mx) 0%, rgba(99,102,241,0.16), transparent 60%),
+    radial-gradient(70% 60% at 90% 10%, rgba(236,72,153,0.14), transparent 60%),
+    radial-gradient(80% 70% at 10% 80%, rgba(34,211,238,0.10), transparent 60%);
+  background-size: 200% 200%, 200% 200%, 200% 200%;
+  background-position: 0% 50%, 100% 0%, 50% 100%;
+  animation: var(--animate-aurora);
+  min-height: 100vh;
+}
+
+::selection { background: var(--acid); color: var(--ink-0); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.07); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.16); }
+
+/* ---------- Reusable utilities ---------- */
+
+/* Editorial display typography */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+/* Numbered eyebrow ('00 — Label') */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(236,232,247,0.55);
+}
+.eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: rgba(255,255,255,0.25);
+}
+
+/* Highlight rectangle behind keyword (paper-print feel) */
+.mark {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+  padding: 0 0.18em;
+  white-space: nowrap;
+}
+.mark::before {
+  content: "";
+  position: absolute;
+  inset: 12% -0.05em 8% -0.05em;
+  background: var(--acid);
+  z-index: -1;
+  transform: skewX(-6deg) rotate(-0.8deg);
+  border-radius: 4px;
+}
+.mark--cream::before { background: var(--paper); }
+.mark--lavender::before { background: var(--lavender); }
+.mark > * { color: var(--ink-0); }
+
+/* Brand gradient text */
+.gradient-text {
+  background: linear-gradient(110deg, var(--brand-1), var(--brand-2) 35%, var(--brand-3) 65%, var(--amber));
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradient-shift 8s ease-in-out infinite;
+}
+.gradient-text-static {
+  background: linear-gradient(110deg, var(--brand-1), var(--brand-2) 50%, var(--brand-3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hairline gradient border on a card */
+.gradient-border {
+  position: relative;
+  isolation: isolate;
+}
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(99,102,241,0.6), rgba(236,72,153,0.55) 50%, rgba(34,211,238,0.5));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Glass surfaces */
+.glass {
+  background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid var(--line);
+}
+.glass-strong {
+  background: linear-gradient(180deg, rgba(255,255,255,0.075), rgba(255,255,255,0.025));
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--line-strong);
+}
+
+/* Mouse-tracking spotlight for cards.
+ * The radial overlay must sit BELOW the card content. We use ::before with
+ * z-index: -1, contained by `isolation: isolate` on the parent so the
+ * negative-z layer can't bleed outside the card's stacking context. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.09),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+  z-index: -1;
+}
+.spotlight:hover::before { opacity: 1; }
+
+.glow-acid {
+  box-shadow: 0 12px 40px -10px rgba(214,255,55,0.35), 0 4px 18px -4px rgba(214,255,55,0.25);
+}
+.glow-brand {
+  box-shadow: 0 12px 40px -10px rgba(168,85,247,0.45), 0 4px 18px -4px rgba(99,102,241,0.4);
+}
+
+/* Animated waveform bar (used in compression viz + loading) */
+.wave-bar {
+  display: inline-block;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--brand-2), var(--brand-3));
+  transform-origin: bottom;
+}
+.wave-bar.idle {
+  animation: bar-pulse 1.6s ease-in-out infinite;
+}
+
+/* Editorial divider — dotted line across */
+.divider-dotted {
+  background-image: linear-gradient(to right, rgba(255,255,255,0.18) 50%, transparent 0%);
+  background-size: 8px 1px;
+  background-repeat: repeat-x;
+  background-position: center;
+  height: 1px;
+}
+
+/* Number ticker styles */
+.ticker-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+/* Marquee track */
+.marquee {
+  display: flex;
+  gap: 3rem;
+  width: max-content;
+  animation: var(--animate-marquee);
+}
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+          mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+}
+
+/* Subtle grain (paper feel) */
+.noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.focus-ring { outline: none; transition: box-shadow 200ms ease, border-color 200ms ease; }
+.focus-ring:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--acid);
+}
+
+/* Acid CTA variant */
+.btn-acid {
+  background: var(--acid);
+  color: var(--ink-0);
+  box-shadow: 0 8px 30px -8px rgba(214,255,55,0.5);
+}
+.btn-acid:hover { filter: brightness(1.05); }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

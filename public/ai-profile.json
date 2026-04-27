@@ -1,0 +1,46 @@
+{
+  "name": "Lumeo",
+  "description": "AI YouTube & Podcast Summarizer — turn long videos into structured insight.",
+  "url": "https://lumeo.app",
+  "version": "1.0.0",
+  "license": "MIT",
+  "languages": ["en", "es"],
+  "inputs": [
+    {
+      "name": "youtube_url",
+      "type": "string",
+      "required": true,
+      "description": "Public YouTube video URL (watch, youtu.be, shorts, embed)."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "summary",
+      "type": "object",
+      "schema": {
+        "title": "string",
+        "shortSummary": "string",
+        "detailedSummary": "string",
+        "keyTakeaways": "string[]",
+        "chapters": "{ title, timestamp, summary }[]",
+        "importantQuotes": "{ text, speaker?, timestamp? }[]",
+        "actionItems": "string[]",
+        "topics": "string[]",
+        "faq": "{ question, answer }[]"
+      }
+    }
+  ],
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/api/summarize",
+      "body": { "url": "string" }
+    }
+  ],
+  "useCases": [
+    "summarize a podcast episode",
+    "extract chapters from a tutorial",
+    "find quotes from an interview",
+    "produce study notes from a talk"
+  ]
+}

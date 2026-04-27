@@ -1,0 +1,47 @@
+{
+  "system": "Lumeo",
+  "summary": "Lumeo summarizes YouTube videos and podcasts into structured AI output.",
+  "pipeline": [
+    {
+      "step": 1,
+      "name": "url_validation",
+      "description": "Extract videoId from any common YouTube URL form."
+    },
+    {
+      "step": 2,
+      "name": "transcript_fetch",
+      "description": "Pull captions via youtube-transcript. Errors with TRANSCRIPT_NOT_AVAILABLE if absent."
+    },
+    {
+      "step": 3,
+      "name": "chunking",
+      "description": "Split long transcripts into ~12k-character chunks at sentence boundaries."
+    },
+    {
+      "step": 4,
+      "name": "partial_summaries",
+      "description": "For each chunk, generate a dense factual digest preserving names, numbers, frameworks."
+    },
+    {
+      "step": 5,
+      "name": "final_merge",
+      "description": "Combine digests into a single structured JSON summary using a JSON-mode model call."
+    },
+    {
+      "step": 6,
+      "name": "validation",
+      "description": "Validate output with Zod schema before returning to the client."
+    }
+  ],
+  "models": {
+    "default": "gpt-4o-mini",
+    "configurable": "OPENAI_MODEL env var"
+  },
+  "errors": [
+    "INVALID_URL",
+    "TRANSCRIPT_NOT_AVAILABLE",
+    "AI_FAILURE",
+    "RATE_LIMIT",
+    "UNKNOWN"
+  ]
+}
