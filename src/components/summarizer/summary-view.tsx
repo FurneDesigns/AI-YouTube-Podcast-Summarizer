@@ -34,7 +34,12 @@ import { Tabs, type TabItem } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { t } from "@/lib/i18n/dictionary";
 import { summaryToMarkdown } from "@/lib/export/markdown";
-import { formatDuration } from "@/lib/utils";
+import {
+  formatDuration,
+  splitIntoParagraphs,
+  estimateReadingTimeSeconds,
+  wordCount,
+} from "@/lib/utils";
 import type { SummarizeSuccess } from "@/types/summary";
 
 interface Props {
@@ -151,27 +156,56 @@ export function SummaryView({ data, onRegenerate, onReset, loading }: Props) {
       </div>
 
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-2 border-y border-white/5 bg-black/20 px-4 py-3 md:px-6">
+      <div className="flex flex-col gap-3 border-y border-white/5 bg-black/20 px-4 py-3 md:flex-row md:flex-wrap md:items-center md:gap-2 md:px-6">
         <Tabs items={tabs} value={tab} onChange={(v) => setTab(v as TabId)} />
-        <div className="ml-auto flex items-center gap-2">
-          <Button variant="ghost" size="sm" onClick={copy}>
+        <div className="flex flex-wrap items-center gap-2 md:ml-auto">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={copy}
+            aria-label={t("action.copy")}
+            className="px-2.5 md:px-4"
+          >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5" /> {t("action.copied")}
+                <Check className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{t("action.copied")}</span>
               </>
             ) : (
               <>
-                <ClipboardCopy className="h-3.5 w-3.5" /> {t("action.copy")}
+                <ClipboardCopy className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{t("action.copy")}</span>
               </>
             )}
           </Button>
-          <Button variant="ghost" size="sm" onClick={download}>
-            <Download className="h-3.5 w-3.5" /> {t("action.download")}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={download}
+            aria-label={t("action.download")}
+            className="px-2.5 md:px-4"
+          >
+            <Download className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">{t("action.download")}</span>
+            <span className="inline md:hidden sm:inline">.md</span>
           </Button>
-          <Button variant="outline" size="sm" onClick={onRegenerate} disabled={loading}>
-            <RefreshCcw className="h-3.5 w-3.5" /> {t("action.regenerate")}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onRegenerate}
+            disabled={loading}
+            aria-label={t("action.regenerate")}
+            className="px-2.5 md:px-4"
+          >
+            <RefreshCcw className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">{t("action.regenerate")}</span>
           </Button>
-          <Button variant="primary" size="sm" onClick={onReset}>
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={onReset}
+            className="ml-auto md:ml-0"
+          >
             {t("action.new")}
           </Button>
         </div>
@@ -189,9 +223,10 @@ export function SummaryView({ data, onRegenerate, onReset, loading }: Props) {
             className="prose-invert"
           >
             {tab === "summary" && (
-              <p className="text-base leading-relaxed text-foreground/85 whitespace-pre-line">
-                {summary.detailedSummary}
-              </p>
+              <SummaryProse
+                lead={summary.shortSummary}
+                detailed={summary.detailedSummary}
+              />
             )}
 
             {tab === "takeaways" && (
@@ -287,11 +322,7 @@ export function SummaryView({ data, onRegenerate, onReset, loading }: Props) {
               </div>
             )}
 
-            {tab === "transcript" && (
-              <div className="max-h-[60vh] overflow-y-auto rounded-2xl border border-white/5 bg-black/20 p-5 text-sm leading-relaxed text-foreground/75 whitespace-pre-wrap">
-                {transcript}
-              </div>
-            )}
+            {tab === "transcript" && <TranscriptProse text={transcript} />}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -305,4 +336,132 @@ function slugify(text: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 60) || "summary";
+}
+
+/* ============================================================
+ * Reading-friendly Summary prose
+ * ============================================================
+ * Lead paragraph (display serif, italic, larger) + detailed body
+ * split into paragraphs, with a drop-cap on the first paragraph,
+ * a measure-constrained column and a left-side numbered rail.
+ */
+function SummaryProse({
+  lead,
+  detailed,
+}: {
+  lead: string;
+  detailed: string;
+}) {
+  const paragraphs = useMemo(() => splitIntoParagraphs(detailed, 3), [detailed]);
+  const seconds = useMemo(
+    () => estimateReadingTimeSeconds(`${lead} ${detailed}`),
+    [lead, detailed]
+  );
+  const words = useMemo(() => wordCount(`${lead} ${detailed}`), [lead, detailed]);
+
+  return (
+    <article className="mx-auto max-w-3xl">
+      {/* Meta strip */}
+      <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
+        <span>≈ {Math.max(1, Math.round(seconds / 60))} min read</span>
+        <span aria-hidden>·</span>
+        <span>{words.toLocaleString()} words</span>
+        <span aria-hidden>·</span>
+        <span>generated by AI</span>
+      </div>
+
+      {/* Lead */}
+      <p className="display text-balance text-[22px] leading-[1.45] text-foreground/95 md:text-[26px] md:leading-[1.4]">
+        <span className="not-italic text-foreground/45 mr-1">“</span>
+        {lead}
+        <span className="not-italic text-foreground/45 ml-0.5">”</span>
+      </p>
+
+      <div className="my-7 flex items-center gap-4">
+        <span className="h-px flex-1 bg-white/8" />
+        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/40">
+          Detailed
+        </span>
+        <span className="h-px flex-1 bg-white/8" />
+      </div>
+
+      {/* Body */}
+      <div className="space-y-5 text-[17px] leading-[1.75] text-foreground/85 md:text-[18px]">
+        {paragraphs.map((p, i) => (
+          <p
+            key={i}
+            className="relative pl-9 first:first-letter:float-left first:first-letter:mr-2 first:first-letter:font-medium first:first-letter:text-[56px] first:first-letter:leading-[0.85] first:first-letter:bg-[linear-gradient(135deg,var(--brand-1),var(--brand-3))] first:first-letter:bg-clip-text first:first-letter:text-transparent"
+          >
+            <span
+              aria-hidden
+              className="absolute left-0 top-1.5 select-none font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/30"
+            >
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            {p}
+          </p>
+        ))}
+      </div>
+    </article>
+  );
+}
+
+/* ============================================================
+ * Reading-friendly Transcript prose
+ * ============================================================
+ * Splits the raw transcript into ~4-sentence paragraphs and
+ * renders them in a constrained measure with index markers,
+ * a sticky meta bar, and soft fade masks at the scroll edges.
+ */
+function TranscriptProse({ text }: { text: string }) {
+  const paragraphs = useMemo(() => splitIntoParagraphs(text, 4), [text]);
+  const words = useMemo(() => wordCount(text), [text]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      /* clipboard blocked */
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl">
+      <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
+        <span>{paragraphs.length} paragraphs</span>
+        <span aria-hidden>·</span>
+        <span>{words.toLocaleString()} words</span>
+        <button
+          onClick={copy}
+          className="ml-auto rounded-full border border-white/10 bg-white/5 px-3 py-1 normal-case tracking-normal text-foreground/70 hover:text-foreground hover:border-white/20"
+        >
+          Copy transcript
+        </button>
+      </div>
+
+      <div
+        className="relative max-h-[62vh] overflow-y-auto rounded-2xl border border-white/8 bg-[var(--ink-0)]/60 p-6 md:p-8"
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to bottom, transparent 0, black 24px, black calc(100% - 24px), transparent 100%)",
+          maskImage:
+            "linear-gradient(to bottom, transparent 0, black 24px, black calc(100% - 24px), transparent 100%)",
+        }}
+      >
+        <div className="space-y-5 text-[15px] leading-[1.85] text-foreground/80 md:text-[16px]">
+          {paragraphs.map((p, i) => (
+            <p key={i} className="relative pl-10">
+              <span
+                aria-hidden
+                className="absolute left-0 top-1 select-none font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/30"
+              >
+                ¶ {String(i + 1).padStart(2, "0")}
+              </span>
+              {p}
+            </p>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }

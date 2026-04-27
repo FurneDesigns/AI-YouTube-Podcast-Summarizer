@@ -32,7 +32,7 @@ export function Tabs({ items, value, onChange, className }: TabsProps) {
   return (
     <div
       className={cn(
-        "relative flex items-center gap-1 overflow-x-auto rounded-full border border-white/10 bg-white/[0.03] p-1 backdrop-blur-xl",
+        "relative flex flex-wrap items-center gap-1 rounded-2xl border border-white/10 bg-white/[0.03] p-1 backdrop-blur-xl",
         className
       )}
       role="tablist"

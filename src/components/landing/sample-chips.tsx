@@ -37,8 +37,8 @@ const SAMPLES = [
 
 export function SampleChips({ onPick }: { onPick: (url: string) => void }) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40">
+    <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:gap-3">
+      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40 shrink-0">
         {t("samples.try")}
       </span>
       {SAMPLES.map((s) => {
@@ -48,7 +48,7 @@ export function SampleChips({ onPick }: { onPick: (url: string) => void }) {
             key={s.url}
             type="button"
             onClick={() => onPick(s.url)}
-            className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-foreground/75 transition-colors hover:border-[var(--acid)]/40 hover:bg-white/5 hover:text-foreground"
+            className="group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-foreground/75 transition-colors hover:border-[var(--acid)]/40 hover:bg-white/5 hover:text-foreground"
           >
             <Icon className="h-3 w-3 text-foreground/50 group-hover:text-[var(--acid)]" />
             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-foreground/40 group-hover:text-foreground/70">

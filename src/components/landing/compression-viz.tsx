@@ -56,20 +56,20 @@ export function CompressionViz() {
 
         <div
           ref={ref}
-          className="mt-12 overflow-hidden rounded-3xl border border-white/8 bg-gradient-to-b from-white/[0.04] to-white/[0.01] p-6 md:p-10"
+          className="mt-12 overflow-hidden rounded-3xl border border-white/8 bg-gradient-to-b from-white/[0.04] to-white/[0.01] p-4 sm:p-6 md:p-10"
         >
-          <div className="grid items-center gap-8 lg:grid-cols-[1.3fr_auto_1fr]">
+          <div className="grid items-center gap-6 md:gap-8 lg:grid-cols-[1.3fr_auto_1fr]">
             {/* INPUT */}
-            <div>
-              <div className="flex items-center justify-between">
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-3">
                 <span className="eyebrow">
                   <span>{t("section.compression.in.label")}</span>
                 </span>
-                <span className="ticker-num text-3xl font-medium text-foreground/85 md:text-4xl">
+                <span className="ticker-num text-2xl font-medium text-foreground/85 sm:text-3xl md:text-4xl">
                   {t("section.compression.in.value")}
                 </span>
               </div>
-              <div className="mt-4 flex h-24 items-end gap-[3px] overflow-hidden rounded-2xl border border-white/8 bg-[var(--ink-1)] p-3">
+              <div className="mt-4 flex h-20 items-end gap-[2px] overflow-hidden rounded-2xl border border-white/8 bg-[var(--ink-1)] p-2 sm:h-24 sm:gap-[3px] sm:p-3">
                 {INPUT_BARS.map((h, i) => (
                   <motion.span
                     key={i}
@@ -89,16 +89,16 @@ export function CompressionViz() {
                     }}
                     style={{
                       height: `${h}px`,
-                      width: "4px",
                       background: `linear-gradient(180deg, rgba(99,102,241,0.95), rgba(236,72,153,0.85))`,
                       transformOrigin: "bottom",
                       borderRadius: "2px",
-                      flex: "0 0 auto",
+                      flex: "1 1 0",
+                      minWidth: 0,
                     }}
                   />
                 ))}
               </div>
-              <div className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-foreground/40">
+              <div className="mt-3 flex flex-col gap-1 font-mono text-[10px] uppercase tracking-[0.16em] text-foreground/40 sm:flex-row sm:items-center sm:justify-between">
                 <span>raw transcript · 22,418 words</span>
                 <span>noise · filler · repetition</span>
               </div>
@@ -121,26 +121,31 @@ export function CompressionViz() {
                 ratio · 168×
               </span>
             </div>
-            <div className="flex flex-col items-center gap-2 lg:hidden">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--acid)] text-[color:var(--ink-0)] glow-acid">
+            <div className="my-2 flex items-center gap-3 lg:hidden">
+              <span className="h-px flex-1 bg-white/8" />
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--acid)] text-[color:var(--ink-0)] glow-acid">
                 <ArrowRight className="h-4 w-4 rotate-90" />
               </span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40">
+                ratio · 168×
+              </span>
+              <span className="h-px flex-1 bg-white/8" />
             </div>
 
             {/* OUTPUT */}
-            <div>
-              <div className="flex items-center justify-between">
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-3">
                 <span className="eyebrow">
                   <span>{t("section.compression.out.label")}</span>
                 </span>
-                <span className="ticker-num text-3xl font-medium md:text-4xl">
+                <span className="ticker-num text-2xl font-medium sm:text-3xl md:text-4xl">
                   <span className="gradient-text-static">
                     {t("section.compression.out.value")}
                   </span>
                 </span>
               </div>
 
-              <div className="mt-4 flex h-24 items-end gap-3 overflow-hidden rounded-2xl border border-[var(--acid)]/25 bg-[linear-gradient(180deg,rgba(214,255,55,0.08),transparent)] p-3">
+              <div className="mt-4 flex h-20 items-end gap-1.5 overflow-hidden rounded-2xl border border-[var(--acid)]/25 bg-[linear-gradient(180deg,rgba(214,255,55,0.08),transparent)] p-2 sm:h-24 sm:gap-3 sm:p-3">
                 {OUTPUT_BARS.map((b, i) => (
                   <motion.div
                     key={b.label}
@@ -152,7 +157,7 @@ export function CompressionViz() {
                       ease: [0.22, 1, 0.36, 1],
                     }}
                     style={{ transformOrigin: "bottom" }}
-                    className="relative flex flex-1 flex-col items-center"
+                    className="relative flex min-w-0 flex-1 flex-col items-center"
                   >
                     <span
                       className="w-full rounded-md"
@@ -167,14 +172,14 @@ export function CompressionViz() {
                 ))}
               </div>
 
-              <div className="mt-3 grid grid-cols-5 gap-3 font-mono text-[10px] uppercase tracking-[0.14em] text-foreground/50">
+              <div className="mt-3 grid grid-cols-5 gap-1.5 font-mono text-[9px] uppercase tracking-[0.1em] text-foreground/50 sm:gap-3 sm:text-[10px] sm:tracking-[0.14em]">
                 {OUTPUT_BARS.map((b) => (
                   <span key={b.label} className="truncate text-center">
                     {b.label}
                   </span>
                 ))}
               </div>
-              <div className="mt-3 text-right font-mono text-[10px] uppercase tracking-[0.16em] text-foreground/45">
+              <div className="mt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-foreground/45 sm:text-right">
                 {t("section.compression.note")}
               </div>
             </div>

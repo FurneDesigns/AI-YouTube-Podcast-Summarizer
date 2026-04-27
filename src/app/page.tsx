@@ -13,6 +13,8 @@
  */
 import { Nav } from "@/components/landing/nav";
 import { Hero } from "@/components/landing/hero";
+import { SummarizerSection } from "@/components/landing/summarizer-section";
+import { HeroStatsBand } from "@/components/landing/hero-stats-band";
 import { TrustMarquee } from "@/components/landing/trust-marquee";
 import { CompressionViz } from "@/components/landing/compression-viz";
 import { StatsStrip } from "@/components/landing/stats-strip";
@@ -56,6 +58,8 @@ export default function HomePage() {
     <main id="top" className="relative">
       <Nav />
       <Hero />
+      <SummarizerSection />
+      <HeroStatsBand />
       <TrustMarquee />
       <CompressionViz />
       <StatsStrip />
