@@ -4,11 +4,19 @@
  * Shown in place of the real dashboard while the user's email is
  * unverified. Makes it unmistakably clear the account is on hold.
  *
+ * Marked `"use client"` because it consumes `useT()` for translations
+ * and is rendered inside a server component (DashboardPage). Without
+ * the directive Next.js tries to evaluate the hook in the server
+ * pipeline and throws "useT is on the client" at signup time when
+ * the unverified user lands on /dashboard.
+ *
  * Inputs: name, email.
  * Outputs: <section>.
  *
  * Dependencies: lucide-react, ResendButton.
  */
+"use client";
+
 import { Lock, Inbox, MailCheck, MousePointerClick } from "lucide-react";
 import { ResendButton } from "@/app/[locale]/verify/resend-button";
 import { useT } from "@/lib/i18n/provider";
