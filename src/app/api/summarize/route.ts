@@ -60,7 +60,9 @@ function getClientIp(req: Request): string {
 }
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+// 300s — Vercel Pro max. Long podcasts (>2h) need extra headroom for
+// transcript fetch + chunked summarization + final merge.
+export const maxDuration = 300;
 
 const bodySchema = z.object({ url: z.string().min(1) });
 

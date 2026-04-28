@@ -23,7 +23,9 @@ import { findSummaryById, setSummaryTranslation } from "@/lib/db/store";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+// 300s — Vercel Pro max. Translating a long-form summary can run
+// multiple chunked OpenAI calls.
+export const maxDuration = 300;
 
 const SUPPORTED = [
   { code: "en", name: "English" },
