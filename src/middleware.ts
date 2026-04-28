@@ -62,11 +62,19 @@ export function middleware(request: NextRequest) {
     const matched = match[1] as Locale;
     // 1. /en/... → 301 to the bare path. The default locale should
     //    not appear in the URL so search engines see one canonical
-    //    English URL.
+    //    English URL. Sync the hubly_locale cookie too so a stale
+    //    value from a previous language doesn't bounce the user back
+    //    through the case-3 redirect to /<old-locale>/...
     if (matched === DEFAULT_LOCALE) {
       const url = request.nextUrl.clone();
       url.pathname = match[2] && match[2] !== "" ? match[2] : "/";
-      return NextResponse.redirect(url, 301);
+      const res = NextResponse.redirect(url, 301);
+      res.cookies.set(LOCALE_COOKIE, DEFAULT_LOCALE, {
+        path: "/",
+        maxAge: 60 * 60 * 24 * 365,
+        sameSite: "lax",
+      });
+      return res;
     }
 
     // 2. /<other>/... → render as-is, set x-locale=<other>.
@@ -98,7 +106,13 @@ export function middleware(request: NextRequest) {
   ) {
     const url = request.nextUrl.clone();
     url.pathname = `/${preferred}${pathname === "/" ? "" : pathname}`;
-    return NextResponse.redirect(url);
+    const res = NextResponse.redirect(url);
+    res.cookies.set(LOCALE_COOKIE, preferred, {
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+      sameSite: "lax",
+    });
+    return res;
   }
 
   const url = request.nextUrl.clone();

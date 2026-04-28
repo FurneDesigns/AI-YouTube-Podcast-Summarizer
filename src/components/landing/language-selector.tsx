@@ -12,7 +12,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, Globe } from "lucide-react";
 import { setLocaleAction } from "@/app/actions/locale";
@@ -44,8 +44,8 @@ const FLAG: Record<Locale, string> = {
 export function LanguageSelector({ variant = "nav", className }: Props) {
   const t = useT();
   const locale = useLocale();
-  const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -69,11 +69,17 @@ export function LanguageSelector({ variant = "nav", className }: Props) {
   function pick(next: Locale) {
     setOpen(false);
     if (next === locale) return;
-    const target = swapLocale(pathname || "/", next);
+    const qs = searchParams?.toString() ?? "";
+    const hash = typeof window !== "undefined" ? window.location.hash : "";
+    const swapped = swapLocale(pathname || "/", next);
+    const target = `${swapped}${qs ? `?${qs}` : ""}${hash}`;
+    const currentFull = `${pathname || "/"}${qs ? `?${qs}` : ""}${hash}`;
+    // Hard navigation: guarantees the Set-Cookie from setLocaleAction
+    // is applied by the browser before the next request fires, and
+    // sidesteps any RSC-cache reuse from the previous locale.
     startTransition(async () => {
-      await setLocaleAction(next, pathname || "/");
-      router.push(target);
-      router.refresh();
+      await setLocaleAction(next, currentFull);
+      window.location.assign(target);
     });
   }
 

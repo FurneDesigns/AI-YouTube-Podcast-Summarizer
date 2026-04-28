@@ -39,7 +39,11 @@ export async function setLocaleAction(
   if (user) {
     await updateUserLocale(user.id, locale);
   }
-  const next = swapLocale(currentPath, locale);
+  // Preserve query string and hash when swapping the locale prefix.
+  const queryStart = currentPath.search(/[?#]/);
+  const pathOnly = queryStart === -1 ? currentPath : currentPath.slice(0, queryStart);
+  const suffix = queryStart === -1 ? "" : currentPath.slice(queryStart);
+  const next = `${swapLocale(pathOnly, locale)}${suffix}`;
   revalidatePath("/", "layout");
   return { ok: true, path: next };
 }
