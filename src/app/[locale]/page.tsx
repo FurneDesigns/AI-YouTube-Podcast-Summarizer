@@ -23,6 +23,7 @@
  * Outputs: <main>.
  */
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { LocaleLink as Link } from "@/components/i18n/locale-link";
 import { Button } from "@/components/ui/button";
@@ -30,16 +31,34 @@ import { NavServer } from "@/components/landing/nav-server";
 import { ToolSidebar } from "@/components/layout/tool-sidebar";
 import { TrustMarquee } from "@/components/landing/trust-marquee";
 import { HubSpec } from "@/components/landing/hub-spec";
-import { Testimonials } from "@/components/landing/testimonials";
-import { CtaBanner } from "@/components/landing/cta-banner";
-import { Footer } from "@/components/landing/footer";
 import { SIDEBAR_OFFSET_CLASS } from "@/components/page/shell";
 import { HubCategories } from "@/components/hub/hub-categories";
 import { HubHowItWorks } from "@/components/hub/hub-how-it-works";
-import { HubFeatures } from "@/components/hub/hub-features";
-import { HubUseCases } from "@/components/hub/hub-use-cases";
-import { HubPricingTeaser } from "@/components/hub/hub-pricing-teaser";
-import { HubFaq } from "@/components/hub/hub-faq";
+// Below-the-fold sections — code-split into their own chunks so they
+// don't bloat the initial JS payload. Still SSR-rendered (no layout
+// shift, no SEO regression), but their JS lands in separate bundles
+// that the browser parses after the critical hero/categories slice.
+const HubFeatures = dynamic(() =>
+  import("@/components/hub/hub-features").then((m) => m.HubFeatures)
+);
+const HubUseCases = dynamic(() =>
+  import("@/components/hub/hub-use-cases").then((m) => m.HubUseCases)
+);
+const Testimonials = dynamic(() =>
+  import("@/components/landing/testimonials").then((m) => m.Testimonials)
+);
+const HubPricingTeaser = dynamic(() =>
+  import("@/components/hub/hub-pricing-teaser").then((m) => m.HubPricingTeaser)
+);
+const HubFaq = dynamic(() =>
+  import("@/components/hub/hub-faq").then((m) => m.HubFaq)
+);
+const CtaBanner = dynamic(() =>
+  import("@/components/landing/cta-banner").then((m) => m.CtaBanner)
+);
+const Footer = dynamic(() =>
+  import("@/components/landing/footer").then((m) => m.Footer)
+);
 import { TOOLS } from "@/lib/tools/registry";
 import { getServerT } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/auth/current-user";

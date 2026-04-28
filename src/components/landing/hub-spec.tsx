@@ -19,7 +19,7 @@ import {
   useInView,
   useReducedMotion,
 } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Film, Type, Images, type LucideIcon } from "lucide-react";
 import { SectionHeader } from "./section-header";
 import { useT } from "@/lib/i18n/provider";
@@ -63,6 +63,21 @@ function MeterCard({
   const t = useT();
   const Icon = meter.icon;
 
+  // Measure the track width so we can translateX in pixels — keeps
+  // the dot's slide on the compositor thread (transform is GPU-
+  // composited; `left:%` would force layout each frame).
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [trackW, setTrackW] = useState(0);
+  useLayoutEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const measure = () => setTrackW(el.getBoundingClientRect().width);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   return (
     <article className="rounded-3xl border border-white/8 bg-white/[0.02] p-7">
       {/* Header — icon + label */}
@@ -95,7 +110,7 @@ function MeterCard({
       </div>
 
       {/* 4-stop track — clickable dots, glow dot slides between them. */}
-      <div className="relative mt-7 h-3">
+      <div ref={trackRef} className="relative mt-7 h-3">
         {/* Track line */}
         <div className="absolute inset-x-1 top-1/2 h-px -translate-y-1/2 bg-white/10" />
         {/* Stop buttons (4) */}
@@ -124,12 +139,15 @@ function MeterCard({
             </button>
           ))}
         </div>
-        {/* Sliding glow dot */}
+        {/* Sliding glow dot — translateX in pixels, GPU-composited. */}
         <motion.span
           aria-hidden
-          className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 -translate-x-1/2 rounded-full bg-[var(--acid)]"
-          style={{ boxShadow: "0 0 14px var(--acid), 0 0 4px var(--acid)" }}
-          animate={{ left: `${(tier / 3) * 100}%` }}
+          className="pointer-events-none absolute top-1/2 left-0 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-[var(--acid)] will-change-transform"
+          style={{
+            boxShadow: "0 0 14px var(--acid), 0 0 4px var(--acid)",
+            marginLeft: -7, // half the dot's 14px width — centres on stop
+          }}
+          animate={{ x: (tier / 3) * trackW }}
           transition={{ type: "spring", stiffness: 90, damping: 18 }}
         />
       </div>

@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
       "lucide-react",
       "framer-motion",
     ],
+    // Inline the critical CSS slice into the document <head> and
+    // lazy-load the rest. Removes the two render-blocking CSS chunks
+    // PageSpeed flags (~30 ms LCP saving). Uses Next.js' bundled
+    // `critters`.
+    optimizeCss: true,
   },
 
   // Turn on Next.js' built-in critical-CSS pass. Inlines the small
