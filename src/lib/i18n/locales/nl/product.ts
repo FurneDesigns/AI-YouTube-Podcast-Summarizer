@@ -60,4 +60,14 @@ export const product: Record<string, string> = {
   "product.cta.title.b": "uitstellen.",
   "product.cta.body": "Gratis voor de eerste twee uur video. Geen kaart nodig.",
   "product.cta.button": "Probeer gratis",
+
+  /* Snelkoppeling voor ingelogde gebruikers op /ai-tools/youtube-video-summarizer. */
+  "yt.signedin.eyebrow": "Je bent ingelogd",
+  "yt.signedin.title.a": "Je workspace is",
+  "yt.signedin.title.b": "klaar",
+  "yt.signedin.title.c": ".",
+  "yt.signedin.subtitle":
+    "Open de YouTube-tool in je dashboard om samen te vatten, te vertalen, op te slaan in een project en je geschiedenis te bekijken — alles op één plek.",
+  "yt.signedin.cta": "Open de YouTube-tool",
+  "yt.signedin.hint": "Inclusief geschiedenis · projecten · vertalingen",
 };

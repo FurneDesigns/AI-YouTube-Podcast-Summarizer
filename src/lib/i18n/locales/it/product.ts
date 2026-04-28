@@ -60,4 +60,14 @@ export const product: Record<string, string> = {
   "product.cta.title.b": "rinviare.",
   "product.cta.body": "Gratuito per le prime due ore di video. Nessuna carta necessaria.",
   "product.cta.button": "Prova gratis",
+
+  /* Scorciatoia per utenti loggati su /ai-tools/youtube-video-summarizer. */
+  "yt.signedin.eyebrow": "Hai effettuato l'accesso",
+  "yt.signedin.title.a": "Il tuo workspace è",
+  "yt.signedin.title.b": "pronto",
+  "yt.signedin.title.c": ".",
+  "yt.signedin.subtitle":
+    "Apri lo strumento YouTube nel tuo dashboard per riassumere, tradurre, salvare in un progetto e consultare la cronologia — tutto in un unico posto.",
+  "yt.signedin.cta": "Apri lo strumento YouTube",
+  "yt.signedin.hint": "Include cronologia · progetti · traduzioni",
 };

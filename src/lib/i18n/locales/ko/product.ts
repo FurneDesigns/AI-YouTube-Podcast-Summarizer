@@ -60,4 +60,14 @@ export const product: Record<string, string> = {
   "product.cta.title.b": "시도해 보세요.",
   "product.cta.body": "처음 2시간의 영상은 무료. 카드 등록 불필요.",
   "product.cta.button": "무료로 시도",
+
+  /* /ai-tools/youtube-video-summarizer 로그인 사용자 단축키. */
+  "yt.signedin.eyebrow": "로그인됨",
+  "yt.signedin.title.a": "워크스페이스가",
+  "yt.signedin.title.b": "준비",
+  "yt.signedin.title.c": "되었습니다.",
+  "yt.signedin.subtitle":
+    "대시보드에서 YouTube 도구를 열어 요약, 번역, 프로젝트 저장, 기록 탐색을 한 곳에서 처리하세요.",
+  "yt.signedin.cta": "YouTube 도구 열기",
+  "yt.signedin.hint": "기록 · 프로젝트 · 번역 포함",
 };

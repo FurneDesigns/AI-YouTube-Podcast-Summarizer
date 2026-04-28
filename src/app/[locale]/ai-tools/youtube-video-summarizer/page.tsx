@@ -16,11 +16,15 @@
  * Outputs: <main>.
  */
 import type { Metadata } from "next";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { LocaleLink } from "@/components/i18n/locale-link";
+import { Button } from "@/components/ui/button";
 import { NavServer } from "@/components/landing/nav-server";
 import { ToolSidebar } from "@/components/layout/tool-sidebar";
 import { Hero } from "@/components/landing/hero";
 import { SummarizerSection } from "@/components/landing/summarizer-section";
 import { StartAttention } from "@/components/account/start-attention";
+import { getCurrentUser } from "@/lib/auth/current-user";
 import { UsageStripServer } from "@/components/landing/usage-strip-server";
 import { HeroStatsBand } from "@/components/landing/hero-stats-band";
 import { TrustMarquee } from "@/components/landing/trust-marquee";
@@ -68,6 +72,10 @@ export default async function YoutubeSummarizerPage({
   const locale: Locale = isLocale(localeParam) ? localeParam : "en";
   const c = getSeoCopy(locale);
   const t = await getServerT();
+  // Signed-in visitors don't need the marketing URL+samples block —
+  // they already have the full workspace at /dashboard?tool=…. We
+  // swap the Summarizer for a focused CTA that takes them there.
+  const user = await getCurrentUser();
   const faqLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -127,13 +135,49 @@ export default async function YoutubeSummarizerPage({
       <NavServer />
       <ToolSidebar mode="link" activeSlug="youtube-video-summarizer" />
       <div className={SIDEBAR_OFFSET_CLASS}>
-        <Hero />
-        <UsageStripServer />
-        <section id="start" className="scroll-mt-24">
-          <StartAttention>
-            <SummarizerSection />
-          </StartAttention>
-        </section>
+        <Hero signedIn={Boolean(user)} />
+        {/* Anonymous: usage strip is null + paste-URL marketing input.
+            Signed in: skip usage strip entirely (this page is for
+            conversion/marketing, not workspace state) and surface a
+            single editorial CTA that takes the user to the real
+            workspace at /dashboard?tool=…. */}
+        {user ? (
+          <section id="start" className="scroll-mt-24 px-4 py-12">
+            <div className="mx-auto w-full max-w-3xl rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-white/[0.01] p-8 text-center md:p-10">
+              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/55">
+                ◦ {t("yt.signedin.eyebrow")}
+              </span>
+              <h2 className="mt-4 text-balance text-2xl tracking-tight md:text-3xl">
+                {t("yt.signedin.title.a")}{" "}
+                <span className="display italic text-foreground/95">
+                  {t("yt.signedin.title.b")}
+                </span>
+                {t("yt.signedin.title.c")}
+              </h2>
+              <div className="mt-6 inline-flex">
+                <LocaleLink href="/dashboard?tool=youtube-video-summarizer">
+                  <Button variant="acid" size="lg">
+                    <Sparkles className="h-4 w-4" />
+                    {t("yt.signedin.cta")}
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </LocaleLink>
+              </div>
+              <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/40">
+                {t("yt.signedin.hint")}
+              </p>
+            </div>
+          </section>
+        ) : (
+          <>
+            <UsageStripServer />
+            <section id="start" className="scroll-mt-24">
+              <StartAttention>
+                <SummarizerSection />
+              </StartAttention>
+            </section>
+          </>
+        )}
         <HeroStatsBand />
         <TrustMarquee />
         <CompressionViz />

@@ -60,4 +60,14 @@ export const product: Record<string, string> = {
   "product.cta.title.b": "hast.",
   "product.cta.body": "Die ersten zwei Stunden Video gratis. Keine Karte nötig.",
   "product.cta.button": "Kostenlos testen",
+
+  /* Verknüpfung für angemeldete Benutzer auf /ai-tools/youtube-video-summarizer. */
+  "yt.signedin.eyebrow": "Sie sind angemeldet",
+  "yt.signedin.title.a": "Ihr Arbeitsbereich ist",
+  "yt.signedin.title.b": "bereit",
+  "yt.signedin.title.c": ".",
+  "yt.signedin.subtitle":
+    "Öffnen Sie das YouTube-Tool in Ihrem Dashboard, um zusammenzufassen, zu übersetzen, in einem Projekt zu speichern und Ihren Verlauf zu durchsuchen — alles an einem Ort.",
+  "yt.signedin.cta": "YouTube-Tool öffnen",
+  "yt.signedin.hint": "Inklusive Verlauf · Projekte · Übersetzungen",
 };

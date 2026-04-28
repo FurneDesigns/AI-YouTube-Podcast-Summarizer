@@ -56,4 +56,14 @@ export const product: Record<string, string> = {
   "product.cta.body":
     "Gratis durante las primeras dos horas de vídeo. Sin tarjeta.",
   "product.cta.button": "Probar gratis",
+
+  /* Atajo para usuarios logueados en /ai-tools/youtube-video-summarizer. */
+  "yt.signedin.eyebrow": "Has iniciado sesión",
+  "yt.signedin.title.a": "Tu workspace está",
+  "yt.signedin.title.b": "listo",
+  "yt.signedin.title.c": ".",
+  "yt.signedin.subtitle":
+    "Sáltate el input de demo. Abre la herramienta de YouTube dentro de tu dashboard para resumir, traducir, guardar en un proyecto y consultar tu historial — todo desde el mismo sitio.",
+  "yt.signedin.cta": "Abrir la herramienta de YouTube",
+  "yt.signedin.hint": "Incluye historial · proyectos · traducciones",
 };

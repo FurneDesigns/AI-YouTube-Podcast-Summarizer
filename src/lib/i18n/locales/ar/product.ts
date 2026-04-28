@@ -60,4 +60,14 @@ export const product: Record<string, string> = {
   "product.cta.title.b": "تأجيل.",
   "product.cta.body": "مجانًا لأول ساعتين من الفيديو. لا حاجة للبطاقة.",
   "product.cta.button": "جرب مجانًا",
+
+  /* اختصار للمستخدمين المسجلين في /ai-tools/youtube-video-summarizer. */
+  "yt.signedin.eyebrow": "تم تسجيل الدخول",
+  "yt.signedin.title.a": "مساحة العمل الخاصة بك",
+  "yt.signedin.title.b": "جاهزة",
+  "yt.signedin.title.c": ".",
+  "yt.signedin.subtitle":
+    "افتح أداة يوتيوب من لوحة التحكم لتلخيص الفيديوهات وترجمتها وحفظها في مشروع وتصفح السجل — كل ذلك في مكان واحد.",
+  "yt.signedin.cta": "افتح أداة يوتيوب",
+  "yt.signedin.hint": "يتضمن السجل · المشاريع · الترجمات",
 };

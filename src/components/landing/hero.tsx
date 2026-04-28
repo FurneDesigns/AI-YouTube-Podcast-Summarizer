@@ -22,7 +22,15 @@ import { PreviewCard } from "./preview-card";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n/provider";
 
-export function Hero() {
+interface Props {
+  /** When true, the "Paste a URL to begin" CTA is hidden — the page
+   *  swaps the demo input for a workspace shortcut, so this button
+   *  would scroll to nothing. Pass from the parent server component
+   *  based on `getCurrentUser()`. */
+  signedIn?: boolean;
+}
+
+export function Hero({ signedIn = false }: Props = {}) {
   const t = useT();
   return (
     <section className="relative isolate px-4 pt-6 pb-10 md:pt-10 md:pb-16">
@@ -76,21 +84,26 @@ export function Hero() {
 
           {/* CTA → scrolls to the URL input section. The
               StartAttention wrapper picks up the #start anchor click
-              and triggers the gradient-border attention animation. */}
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.25 }}
-            className="mt-6"
-          >
-            <a href="#start">
-              <Button variant="acid" size="lg">
-                <Sparkles className="h-4 w-4" />
-                {t("hero.cta.start")}
-                <ArrowDown className="h-4 w-4" />
-              </Button>
-            </a>
-          </motion.div>
+              and triggers the gradient-border attention animation.
+              Hidden for signed-in visitors — they get a dedicated
+              dashboard CTA in the section below instead of the
+              demo URL input. */}
+          {!signedIn && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.25 }}
+              className="mt-6"
+            >
+              <a href="#start">
+                <Button variant="acid" size="lg">
+                  <Sparkles className="h-4 w-4" />
+                  {t("hero.cta.start")}
+                  <ArrowDown className="h-4 w-4" />
+                </Button>
+              </a>
+            </motion.div>
+          )}
         </div>
 
         {/* Right column — preview card */}

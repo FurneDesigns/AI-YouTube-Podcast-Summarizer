@@ -60,4 +60,14 @@ export const product: Record<string, string> = {
   "product.cta.title.b": "延期すること。",
   "product.cta.body": "最初の 2 時間のビデオは無料です。カードは必要ありません。",
   "product.cta.button": "無料でお試しください",
+
+  /* /ai-tools/youtube-video-summarizer のログイン済みユーザー向けショートカット。 */
+  "yt.signedin.eyebrow": "ログイン中",
+  "yt.signedin.title.a": "ワークスペースの",
+  "yt.signedin.title.b": "準備",
+  "yt.signedin.title.c": "ができました。",
+  "yt.signedin.subtitle":
+    "ダッシュボード内で YouTube ツールを開き、要約・翻訳・プロジェクトへの保存・履歴の閲覧をすべて 1 か所で行えます。",
+  "yt.signedin.cta": "YouTube ツールを開く",
+  "yt.signedin.hint": "履歴 · プロジェクト · 翻訳を含む",
 };

@@ -60,4 +60,14 @@ export const product: Record<string, string> = {
   "product.cta.title.b": "откладывание.",
   "product.cta.body": "Бесплатно первые два часа видео. Никакая карта не нужна.",
   "product.cta.button": "Попробуйте бесплатно",
+
+  /* Ярлык для авторизованных пользователей на /ai-tools/youtube-video-summarizer. */
+  "yt.signedin.eyebrow": "Вы вошли",
+  "yt.signedin.title.a": "Ваше рабочее пространство",
+  "yt.signedin.title.b": "готово",
+  "yt.signedin.title.c": ".",
+  "yt.signedin.subtitle":
+    "Откройте инструмент YouTube в панели управления, чтобы делать резюме, переводить, сохранять в проект и просматривать историю — всё в одном месте.",
+  "yt.signedin.cta": "Открыть инструмент YouTube",
+  "yt.signedin.hint": "Включая историю · проекты · переводы",
 };

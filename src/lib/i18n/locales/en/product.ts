@@ -60,4 +60,17 @@ export const product: Record<string, string> = {
   "product.cta.title.b": "postponing.",
   "product.cta.body": "Free for the first two hours of video. No card needed.",
   "product.cta.button": "Try free",
+
+  /* Signed-in shortcut on /ai-tools/youtube-video-summarizer.
+   * Replaces the URL-paste hero for authenticated users — they get
+   * the full workspace at /dashboard?tool=youtube-video-summarizer
+   * (history, projects, save, translate). */
+  "yt.signedin.eyebrow": "You're signed in",
+  "yt.signedin.title.a": "Your workspace is",
+  "yt.signedin.title.b": "ready",
+  "yt.signedin.title.c": ".",
+  "yt.signedin.subtitle":
+    "Skip the demo input. Open the YouTube tool inside your dashboard to summarise, translate, save to a project and browse your history — all from one place.",
+  "yt.signedin.cta": "Open the YouTube tool",
+  "yt.signedin.hint": "Includes saved history · projects · translations",
 };

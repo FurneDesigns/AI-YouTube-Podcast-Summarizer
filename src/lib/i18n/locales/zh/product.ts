@@ -60,4 +60,14 @@ export const product: Record<string, string> = {
   "product.cta.title.b": "推迟。",
   "product.cta.body": "视频前两小时免费。无需卡。",
   "product.cta.button": "免费试用",
+
+  /* /ai-tools/youtube-video-summarizer 的已登录用户快捷方式。 */
+  "yt.signedin.eyebrow": "已登录",
+  "yt.signedin.title.a": "您的工作区已",
+  "yt.signedin.title.b": "就绪",
+  "yt.signedin.title.c": "。",
+  "yt.signedin.subtitle":
+    "在仪表板中打开 YouTube 工具,即可总结、翻译、保存到项目并浏览历史记录 — 全部集中在一个地方。",
+  "yt.signedin.cta": "打开 YouTube 工具",
+  "yt.signedin.hint": "包括历史记录 · 项目 · 翻译",
 };
