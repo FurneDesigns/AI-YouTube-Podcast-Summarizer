@@ -28,6 +28,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { getDb, schema } from "@/lib/db/client";
 import { fsStore } from "@/lib/db/store-fs";
 import { LOCALE_COOKIE, SUPPORTED_LOCALES, type Locale } from "@/lib/i18n/locales";
+import { updateUserLocale } from "@/lib/db/store";
 
 export interface ActionResult {
   ok?: boolean;
@@ -109,6 +110,7 @@ export async function updateLocaleAction(locale: string): Promise<ActionResult> 
     maxAge: 60 * 60 * 24 * 365,
     sameSite: "lax",
   });
+  await updateUserLocale(user.id, locale);
   revalidatePath("/", "layout");
   return { ok: true };
 }

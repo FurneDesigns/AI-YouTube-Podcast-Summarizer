@@ -13,6 +13,8 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { updateUserLocale } from "@/lib/db/store";
 import { isLocale, LOCALE_COOKIE, type Locale } from "@/lib/i18n/locales";
 import { swapLocale } from "@/lib/i18n/path";
 
@@ -33,6 +35,10 @@ export async function setLocaleAction(
     httpOnly: false,
     sameSite: "lax",
   });
+  const user = await getCurrentUser();
+  if (user) {
+    await updateUserLocale(user.id, locale);
+  }
   const next = swapLocale(currentPath, locale);
   revalidatePath("/", "layout");
   return { ok: true, path: next };

@@ -14,12 +14,14 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Loader2, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthInput } from "@/components/auth/auth-input";
-import { useLocale, useT } from "@/lib/i18n/provider";
+import { useT } from "@/lib/i18n/provider";
 import { SUPPORTED_LOCALES, type Locale } from "@/lib/i18n/locales";
+import { swapLocale } from "@/lib/i18n/path";
 import {
   changePasswordAction,
   deleteAccountAction,
@@ -32,6 +34,7 @@ interface Props {
   email: string;
   createdAt: number;
   emailVerified: boolean;
+  preferredLocale: Locale;
 }
 
 export function ProfileForm({
@@ -39,9 +42,11 @@ export function ProfileForm({
   email,
   createdAt,
   emailVerified,
+  preferredLocale,
 }: Props) {
   const t = useT();
-  const currentLocale = useLocale();
+  const router = useRouter();
+  const pathname = usePathname();
 
   /* ------- Account section ------- */
   const [name, setName] = useState(initialName);
@@ -91,14 +96,18 @@ export function ProfileForm({
   }
 
   /* ------- Preferences section ------- */
-  const [locale, setLocale] = useState<Locale>(currentLocale);
+  const [locale, setLocale] = useState<Locale>(preferredLocale);
   const [localePending, startLocaleTransition] = useTransition();
 
   function pickLocale(next: Locale) {
     if (next === locale) return;
-    setLocale(next);
+    const target = swapLocale(pathname || "/", next);
     startLocaleTransition(async () => {
-      await updateLocaleAction(next);
+      const res = await updateLocaleAction(next);
+      if (!res.ok) return;
+      setLocale(next);
+      router.push(target);
+      router.refresh();
     });
   }
 

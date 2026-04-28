@@ -95,6 +95,19 @@ export async function markEmailVerified(userId: string): Promise<void> {
     .where(eq(schema.users.id, userId));
 }
 
+export async function updateUserLocale(
+  userId: string,
+  locale: string
+): Promise<void> {
+  const db = getDb();
+  if (!db) return fsStore.updateUserLocale(userId, locale);
+  const next = isLocale(locale) ? locale : DEFAULT_LOCALE;
+  await db
+    .update(schema.users)
+    .set({ locale: next })
+    .where(eq(schema.users.id, userId));
+}
+
 /* ---------- Subscriptions ---------- */
 
 export async function getSubscription(userId: string): Promise<Subscription | null> {

@@ -132,6 +132,15 @@ export const fsStore = {
       await persist();
     });
   },
+  async updateUserLocale(userId: string, locale: string): Promise<void> {
+    return enqueue(async () => {
+      const db = await readDb();
+      const u = db.users.find((x) => x.id === userId);
+      if (!u) return;
+      u.locale = isLocale(locale) ? locale : DEFAULT_LOCALE;
+      await persist();
+    });
+  },
   async getSubscription(userId: string): Promise<Subscription | null> {
     const db = await readDb();
     return db.subscriptions.find((s) => s.userId === userId) ?? null;

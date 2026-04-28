@@ -10,6 +10,7 @@ import { PageShell } from "@/components/page/shell";
 import { PageHero } from "@/components/page/page-hero";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getServerT } from "@/lib/i18n/server";
+import { isLocale, type Locale } from "@/lib/i18n/locales";
 import { ProfileForm } from "./profile-form";
 
 export const metadata: Metadata = {
@@ -23,6 +24,7 @@ export default async function ProfilePage() {
   const user = await getCurrentUser();
   if (!user) redirect("/sign-in");
   const t = await getServerT();
+  const preferredLocale: Locale = isLocale(user.locale) ? user.locale : "en";
 
   return (
     <PageShell>
@@ -44,6 +46,7 @@ export default async function ProfilePage() {
             email={user.email}
             createdAt={user.createdAt}
             emailVerified={Boolean(user.emailVerifiedAt)}
+            preferredLocale={preferredLocale}
           />
         </div>
       </section>
