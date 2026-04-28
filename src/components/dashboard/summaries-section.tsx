@@ -257,7 +257,10 @@ export function SummariesSection({
                   <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/55">
                     {num} — {project ? project.name : "Unfiled"}
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40">
+                  <span
+                    className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40"
+                    suppressHydrationWarning
+                  >
                     ·{" "}
                     {new Date(s.createdAt).toLocaleDateString(locale, {
                       day: "numeric",

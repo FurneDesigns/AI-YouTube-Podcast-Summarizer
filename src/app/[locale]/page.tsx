@@ -112,7 +112,8 @@ export default async function HubHomePage({
     "@type": "Organization",
     name: "Hubly",
     url: SITE,
-    logo: `${SITE}/og.png`,
+    logo: `${SITE}/logo.png`,
+    image: `${SITE}/logo.png`,
     sameAs: ["https://x.com/hubly_app"],
     contactPoint: [
       {
@@ -132,6 +133,7 @@ export default async function HubHomePage({
     applicationCategory: "ProductivityApplication",
     operatingSystem: "Any",
     description: c.home.appDescription,
+    image: `${SITE}/logo.png`,
     inLanguage: locale,
     offers: {
       "@type": "Offer",

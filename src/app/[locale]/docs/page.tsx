@@ -60,13 +60,13 @@ export async function generateMetadata({
       title: c.docs.ogTitle,
       description: c.docs.ogDescription,
       url: publicUrl("/docs", locale),
-      images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630 }],
+      images: [{ url: `${SITE_URL}/logo.png`, width: 1252, height: 1104 }],
     },
     twitter: {
       card: "summary_large_image",
       title: c.docs.ogTitle,
       description: c.docs.ogDescription,
-      images: [`${SITE_URL}/og.png`],
+      images: [`${SITE_URL}/logo.png`],
     },
     robots: { index: true, follow: true },
   };
@@ -142,7 +142,7 @@ export default async function DocsPage({
     isPartOf: { "@type": "WebSite", name: "Hubly", url: SITE_URL },
     author: { "@type": "Organization", name: "Hubly", url: SITE_URL },
     publisher: { "@type": "Organization", name: "Hubly", url: SITE_URL },
-    image: `${SITE_URL}/og.png`,
+    image: `${SITE_URL}/logo.png`,
     mainEntityOfPage: docsUrl,
     keywords:
       "AI tools, YouTube summarizer, podcast summarizer, transcript, subtitles, translation, AI hub",

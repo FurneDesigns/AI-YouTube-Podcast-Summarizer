@@ -57,13 +57,13 @@ export async function generateMetadata({
       title: c.faqs.ogTitle,
       description: c.faqs.ogDescription,
       url: publicUrl("/faqs", locale),
-      images: [{ url: `${SITE_URL}/og.png`, width: 1200, height: 630 }],
+      images: [{ url: `${SITE_URL}/logo.png`, width: 1252, height: 1104 }],
     },
     twitter: {
       card: "summary_large_image",
       title: c.faqs.ogTitle,
       description: c.faqs.ogDescription,
-      images: [`${SITE_URL}/og.png`],
+      images: [`${SITE_URL}/logo.png`],
     },
     robots: { index: true, follow: true },
   };

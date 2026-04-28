@@ -159,7 +159,10 @@ export function SummaryCard({
                 {project.name}
               </span>
             )}
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40">
+            <span
+              className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40"
+              suppressHydrationWarning
+            >
               {new Date(summary.createdAt).toLocaleDateString(locale, {
                 day: "numeric",
                 month: "short",
