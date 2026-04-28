@@ -103,9 +103,9 @@ export async function generateMetadata({
       alternateLocale: alternateLocales,
       images: [
         {
-          url: `${SITE_URL}/logo.png`,
-          width: 512,
-          height: 512,
+          url: `${SITE_URL}/og.png`,
+          width: 1200,
+          height: 630,
           alt: c.brand.tagline,
         },
       ],

@@ -48,15 +48,17 @@ export function publicUrl(path: string, locale: Locale): string {
 /** Default Open Graph image for the site. Every page that defines its
  *  own `openGraph` block must spread this in — Next.js does NOT
  *  deep-merge `openGraph` with the parent layout, so omitting it
- *  silently drops the og:image / twitter:image tags. */
+ *  silently drops the og:image / twitter:image tags. 1200×630 is the
+ *  Facebook/LinkedIn/Twitter `summary_large_image` standard so the
+ *  asset previews at the right aspect ratio without cropping. */
 export const OG_IMAGE = {
-  url: `${SITE_URL}/logo.png`,
-  width: 512,
-  height: 512,
+  url: `${SITE_URL}/og.png`,
+  width: 1200,
+  height: 630,
 } as const;
 
 /** Tuple form for `twitter.images` (which expects string URLs). */
-export const TWITTER_IMAGE = [`${SITE_URL}/logo.png`] as const;
+export const TWITTER_IMAGE = [`${SITE_URL}/og.png`] as const;
 
 /** Build the metadata.alternates block for a path. Canonical is the
  *  current locale's public path; languages map covers every locale +
