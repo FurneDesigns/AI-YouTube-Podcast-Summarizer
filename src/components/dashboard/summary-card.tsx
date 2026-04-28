@@ -22,7 +22,7 @@ import { SummaryView } from "@/components/summarizer/summary-view";
 import { CardActions } from "./card-actions";
 import { formatDuration } from "@/lib/utils";
 import { cn } from "@/lib/utils";
-import { useT } from "@/lib/i18n/provider";
+import { useLocale, useT } from "@/lib/i18n/provider";
 import type { Project, SavedSummary } from "@/types/account";
 import type { SummarizeSuccess } from "@/types/summary";
 
@@ -48,6 +48,7 @@ export function SummaryCard({
   onDelete,
 }: Props) {
   const t = useT();
+  const locale = useLocale();
   const [opening, setOpening] = useState(false);
 
   const summarizeSuccess: SummarizeSuccess = {
@@ -159,7 +160,7 @@ export function SummaryCard({
               </span>
             )}
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40">
-              {new Date(summary.createdAt).toLocaleDateString(undefined, {
+              {new Date(summary.createdAt).toLocaleDateString(locale, {
                 day: "numeric",
                 month: "short",
                 year: "numeric",

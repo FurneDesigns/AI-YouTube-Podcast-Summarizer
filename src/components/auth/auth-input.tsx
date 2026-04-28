@@ -5,13 +5,17 @@
  *
  * Inputs: standard input props + label.
  */
-import { forwardRef } from "react";
+import { forwardRef, useId } from "react";
 
 export const AuthInput = forwardRef<
   HTMLInputElement,
   React.InputHTMLAttributes<HTMLInputElement> & { label: string }
 >(({ label, id, className, ...rest }, ref) => {
-  const inputId = id ?? `f-${rest.name ?? Math.random().toString(36).slice(2, 8)}`;
+  // useId() returns a deterministic ID that matches across server and
+  // client. Math.random() did not — it was the source of a hydration
+  // mismatch (React #418) on every page with auth inputs.
+  const generatedId = useId();
+  const inputId = id ?? (rest.name ? `f-${rest.name}` : generatedId);
   return (
     <label htmlFor={inputId} className="block">
       <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">

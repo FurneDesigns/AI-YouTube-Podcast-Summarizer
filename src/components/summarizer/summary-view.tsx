@@ -36,7 +36,7 @@ import { Tabs, type TabItem } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { DownloadMenu } from "./download-menu";
 import { TranslateButton, type LangCode } from "./translate-button";
-import { useT } from "@/lib/i18n/provider";
+import { useLocale, useT } from "@/lib/i18n/provider";
 import { exportSection } from "@/lib/export/formats";
 import { exportSubtitles, resolveSubtitleCues } from "@/lib/export/subtitles";
 import {
@@ -541,6 +541,7 @@ function slugify(text: string): string {
  */
 function SummaryReport({ summary }: { summary: StructuredSummary }) {
   const t = useT();
+  const locale = useLocale();
   const intro = summary.professionalSummary || summary.detailedSummary;
   const seconds = useMemo(
     () => estimateReadingTimeSeconds(intro + " " + summary.shortSummary),
@@ -561,7 +562,7 @@ function SummaryReport({ summary }: { summary: StructuredSummary }) {
       <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
         <span>≈ {Math.max(1, Math.round(seconds / 60))} {t("summary.meta.minutes")}</span>
         <span aria-hidden>·</span>
-        <span>{words.toLocaleString()} {t("summary.meta.words")}</span>
+        <span>{words.toLocaleString(locale)} {t("summary.meta.words")}</span>
         <span aria-hidden>·</span>
         <span>{t("summary.meta.generated")}</span>
       </div>
@@ -770,6 +771,7 @@ function Section({
  */
 function TranscriptProse({ text }: { text: string }) {
   const t = useT();
+  const locale = useLocale();
   const paragraphs = useMemo(() => splitIntoParagraphs(text, 4), [text]);
   const words = useMemo(() => wordCount(text), [text]);
 
@@ -786,7 +788,7 @@ function TranscriptProse({ text }: { text: string }) {
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
         <span>{paragraphs.length} {t("summary.transcript.paragraphs")}</span>
         <span aria-hidden>·</span>
-        <span>{words.toLocaleString()} {t("summary.transcript.words")}</span>
+        <span>{words.toLocaleString(locale)} {t("summary.transcript.words")}</span>
         <button
           onClick={copy}
           className="ml-auto rounded-full border border-white/10 bg-white/5 px-3 py-1 normal-case tracking-normal text-foreground/70 hover:text-foreground hover:border-white/20"

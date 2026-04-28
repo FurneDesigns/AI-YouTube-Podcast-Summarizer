@@ -40,7 +40,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { UsageBar } from "./usage-bar";
 import { MeterBar } from "./meter-bar";
-import { useT } from "@/lib/i18n/provider";
+import { useLocale, useT } from "@/lib/i18n/provider";
 import { cn, formatDuration } from "@/lib/utils";
 import { PLANS, type PlanId } from "@/types/account";
 
@@ -86,6 +86,7 @@ export function UpgradeModal({
   billingStatus,
 }: Props) {
   const t = useT();
+  const locale = useLocale();
   const router = useRouter();
   const [pendingTier, setPendingTier] = useState<UpgradeTier["id"] | null>(null);
   const [, startTransition] = useTransition();
@@ -252,7 +253,7 @@ export function UpgradeModal({
   const canceling = Boolean(localStatus?.cancelAtPeriodEnd);
   const periodEnd = localStatus?.cancelAt ?? localStatus?.currentPeriodEnd ?? null;
   const periodEndLabel = periodEnd
-    ? new Date(periodEnd).toLocaleDateString(undefined, {
+    ? new Date(periodEnd).toLocaleDateString(locale, {
         year: "numeric",
         month: "long",
         day: "numeric",

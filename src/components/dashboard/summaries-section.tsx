@@ -27,7 +27,7 @@ import {
   deleteSummaryAction,
   setArchivedAction,
 } from "@/app/[locale]/dashboard/actions";
-import { useT } from "@/lib/i18n/provider";
+import { useLocale, useT } from "@/lib/i18n/provider";
 import type { Project, SavedSummary } from "@/types/account";
 import type { SummarizeSuccess } from "@/types/summary";
 import { cn } from "@/lib/utils";
@@ -44,6 +44,7 @@ export function SummariesSection({
   initialProjects,
 }: Props) {
   const t = useT();
+  const locale = useLocale();
   const [summaries, setSummaries] = useState<SavedSummary[]>(initialSummaries);
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [search, setSearch] = useState("");
@@ -258,7 +259,7 @@ export function SummariesSection({
                   </span>
                   <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40">
                     ·{" "}
-                    {new Date(s.createdAt).toLocaleDateString(undefined, {
+                    {new Date(s.createdAt).toLocaleDateString(locale, {
                       day: "numeric",
                       month: "short",
                       year: "numeric",

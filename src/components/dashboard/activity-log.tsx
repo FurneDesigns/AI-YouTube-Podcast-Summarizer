@@ -13,6 +13,7 @@
  */
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import { LocaleLink as Link } from "@/components/i18n/locale-link";
@@ -28,9 +29,13 @@ interface Props {
   limit?: number;
 }
 
-/** "2d ago", "3h ago", "Just now" — short, locale-agnostic. */
-function relativeTime(epoch: number): string {
-  const diff = Math.max(0, Date.now() - epoch);
+/** "2d ago", "3h ago", "Just now" — short, locale-agnostic.
+ *  `now` is passed in (rather than read from Date.now()) so the same
+ *  render is reproducible on server and client — avoids a hydration
+ *  mismatch when the SSR clock and the hydration clock disagree. */
+function relativeTime(epoch: number, now: number | null): string {
+  if (now == null) return "—";
+  const diff = Math.max(0, now - epoch);
   const mins = Math.floor(diff / 60_000);
   if (mins < 1) return "now";
   if (mins < 60) return `${mins}m`;
@@ -45,6 +50,15 @@ function relativeTime(epoch: number): string {
 
 export function ActivityLog({ summaries, limit = 12 }: Props) {
   const t = useT();
+  // `now` is null on the first (SSR-matching) render and gets a real
+  // value once mounted on the client. Until then the UI shows a stable
+  // placeholder so server and client agree.
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
   const rows = [...summaries]
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, limit);
@@ -123,7 +137,7 @@ export function ActivityLog({ summaries, limit = 12 }: Props) {
               {/* Right side: relative time + arrow */}
               <div className="flex items-center justify-between gap-3 sm:justify-end">
                 <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
-                  {relativeTime(s.createdAt)}
+                  {relativeTime(s.createdAt, now)}
                 </span>
                 <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-foreground/45 transition-all group-hover:border-[var(--acid)]/40 group-hover:text-[var(--acid)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   <ArrowUpRight className="h-3.5 w-3.5" />

@@ -45,44 +45,75 @@ export interface TranscriptResult {
   durationSeconds: number;
 }
 
-export async function fetchTranscript(videoId: string): Promise<TranscriptResult> {
-  // ----- Strategy 1: youtube-transcript -----
-  try {
-    const raw = await YoutubeTranscript.fetchTranscript(videoId);
-    if (raw && raw.length > 0) {
-      const segments = raw.map((s) => ({
-        text: s.text,
-        offset: typeof s.offset === "number" ? s.offset / 1000 : 0,
-        duration: typeof s.duration === "number" ? s.duration / 1000 : 0,
-      }));
-      const last = segments[segments.length - 1];
-      const durationSeconds = Math.round(last.offset + last.duration);
-      const text = segments
-        .map((s) => s.text)
-        .join(" ")
-        .replace(/\s+/g, " ")
-        .trim();
-      if (text) return { text, segments, durationSeconds };
-    }
-    console.warn("[transcript] youtube-transcript returned empty result", {
-      videoId,
-    });
-  } catch (err) {
-    console.warn("[transcript] youtube-transcript failed", {
-      videoId,
-      message: err instanceof Error ? err.message : String(err),
-    });
-  }
+/** Hard ceiling on each individual fetcher. Keeps a single hang from
+ *  burning the whole maxDuration budget. */
+const FETCHER_TIMEOUT_MS = 25_000;
 
-  // ----- Strategy 2: youtubei.js (InnerTube) -----
+function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error(`${label} timed out after ${ms}ms`)),
+      ms
+    );
+    p.then(
+      (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(timer);
+        reject(e);
+      }
+    );
+  });
+}
+
+/** Wrap a strategy so a `null` (empty result) is treated as a rejection
+ *  for `Promise.any`, which only waits for the first non-empty success. */
+async function nonEmpty(
+  fn: () => Promise<TranscriptResult | null>,
+  label: string
+): Promise<TranscriptResult> {
+  const r = await fn();
+  if (!r) throw new Error(`${label} returned empty`);
+  return r;
+}
+
+export async function fetchTranscript(videoId: string): Promise<TranscriptResult> {
+  // ----- Strategies 1 & 2 in parallel -----
+  // Both are direct YouTube paths and behave independently — youtube-transcript
+  // scrapes the watch page, youtubei.js hits the InnerTube API. Racing them
+  // shaves the cold path latency: we used to wait for #1 to fail (~1-2s) before
+  // even starting #2. Promise.any resolves with the first non-empty result and
+  // only rejects if BOTH fail.
   try {
-    const fromInnertube = await fetchViaInnertube(videoId);
-    if (fromInnertube) return fromInnertube;
+    return await Promise.any([
+      withTimeout(
+        nonEmpty(() => fetchViaYoutubeTranscript(videoId), "youtube-transcript"),
+        FETCHER_TIMEOUT_MS,
+        "youtube-transcript"
+      ),
+      withTimeout(
+        nonEmpty(() => fetchViaInnertube(videoId), "youtubei.js"),
+        FETCHER_TIMEOUT_MS,
+        "youtubei.js"
+      ),
+    ]);
   } catch (err) {
-    console.error("[transcript] youtubei.js failed", {
-      videoId,
-      message: err instanceof Error ? err.message : String(err),
-    });
+    // AggregateError when both rejected — log each cause for diagnostics.
+    if (err instanceof AggregateError) {
+      for (const cause of err.errors) {
+        console.warn("[transcript] direct fetcher failed", {
+          videoId,
+          message: cause instanceof Error ? cause.message : String(cause),
+        });
+      }
+    } else {
+      console.warn("[transcript] direct fetchers failed", {
+        videoId,
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
   }
 
   // ----- Strategy 3: OpenAI Whisper (audio transcription) -----
@@ -91,7 +122,11 @@ export async function fetchTranscript(videoId: string): Promise<TranscriptResult
   // through a finite Supadata quota when the audio download works.
   if (process.env.OPENAI_API_KEY) {
     try {
-      const fromWhisper = await fetchViaWhisper(videoId);
+      const fromWhisper = await withTimeout(
+        fetchViaWhisper(videoId),
+        FETCHER_TIMEOUT_MS * 4, // audio download + transcription is the slow path
+        "whisper"
+      );
       if (fromWhisper) return fromWhisper;
       console.warn("[transcript] whisper returned empty result", { videoId });
     } catch (err) {
@@ -108,7 +143,11 @@ export async function fetchTranscript(videoId: string): Promise<TranscriptResult
   // this when every direct path failed.
   if (process.env.SUPADATA_API_KEY) {
     try {
-      const fromSupadata = await fetchViaSupadata(videoId);
+      const fromSupadata = await withTimeout(
+        fetchViaSupadata(videoId),
+        FETCHER_TIMEOUT_MS,
+        "supadata"
+      );
       if (fromSupadata) return fromSupadata;
       console.warn("[transcript] supadata returned empty result", { videoId });
     } catch (err) {
@@ -124,6 +163,29 @@ export async function fetchTranscript(videoId: string): Promise<TranscriptResult
   );
 }
 
+/** Strategy 1 — youtube-transcript scrape. Refactored out so it can race
+ *  against the InnerTube path with `Promise.any`. */
+async function fetchViaYoutubeTranscript(
+  videoId: string
+): Promise<TranscriptResult | null> {
+  const raw = await YoutubeTranscript.fetchTranscript(videoId);
+  if (!raw || raw.length === 0) return null;
+  const segments = raw.map((s) => ({
+    text: s.text,
+    offset: typeof s.offset === "number" ? s.offset / 1000 : 0,
+    duration: typeof s.duration === "number" ? s.duration / 1000 : 0,
+  }));
+  const last = segments[segments.length - 1];
+  const durationSeconds = Math.round(last.offset + last.duration);
+  const text = segments
+    .map((s) => s.text)
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!text) return null;
+  return { text, segments, durationSeconds };
+}
+
 /**
  * Supadata API fetcher. Supadata is a third-party service that
  * proxies YouTube transcript requests through residential IPs, so
@@ -134,12 +196,16 @@ export async function fetchTranscript(videoId: string): Promise<TranscriptResult
  */
 async function fetchViaSupadata(videoId: string): Promise<TranscriptResult | null> {
   const url = `https://api.supadata.ai/v1/youtube/transcript?videoId=${encodeURIComponent(videoId)}`;
+  // AbortSignal.timeout cancels the underlying TCP connection too,
+  // not just the JS promise — important so a stuck Supadata response
+  // doesn't keep a Vercel socket open until maxDuration.
   const res = await fetch(url, {
     headers: {
       "x-api-key": process.env.SUPADATA_API_KEY!,
       Accept: "application/json",
     },
     cache: "no-store",
+    signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) {
     const body = await res.text().catch(() => "");
