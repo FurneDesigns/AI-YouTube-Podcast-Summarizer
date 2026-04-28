@@ -49,7 +49,13 @@ import {
   type Locale,
 } from "@/lib/i18n/locales";
 import { getSeoCopy } from "@/lib/seo/strings";
-import { alternatesFor, publicUrl } from "@/lib/seo/urls";
+import {
+  alternatesFor,
+  publicUrl,
+  OG_IMAGE,
+  TWITTER_IMAGE,
+  SITE_URL as SITE,
+} from "@/lib/seo/urls";
 
 export async function generateMetadata({
   params,
@@ -67,6 +73,13 @@ export async function generateMetadata({
       title: c.home.ogTitle,
       description: c.home.ogDescription,
       url: publicUrl("/", locale),
+      images: [{ ...OG_IMAGE, alt: c.home.ogTitle }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: c.home.ogTitle,
+      description: c.home.ogDescription,
+      images: [...TWITTER_IMAGE],
     },
   };
 }
@@ -88,7 +101,6 @@ export default async function HubHomePage({
     ? t("home.hero.cta.start_logged")
     : t("home.hero.cta.start");
 
-  const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
   const homeUrl = publicUrl("/", locale);
   const aiToolsUrl = publicUrl("/ai-tools", locale);
 

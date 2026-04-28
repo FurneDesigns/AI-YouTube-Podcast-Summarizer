@@ -13,9 +13,7 @@
  * Dependencies: none (pure templating).
  */
 
-const SITE =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  "https://ai-you-tube-podcast-summarizer.vercel.app";
+import { SITE_URL as SITE } from "@/lib/seo/urls";
 
 export interface LayoutOptions {
   /** Inbox preview text (hidden in body). */

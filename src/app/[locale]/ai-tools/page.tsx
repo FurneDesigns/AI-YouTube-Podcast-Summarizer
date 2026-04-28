@@ -44,11 +44,15 @@ import { getServerT } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { cn } from "@/lib/utils";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
-
 import { isLocale, type Locale } from "@/lib/i18n/locales";
 import { getSeoCopy } from "@/lib/seo/strings";
-import { alternatesFor, publicUrl } from "@/lib/seo/urls";
+import {
+  alternatesFor,
+  publicUrl,
+  OG_IMAGE,
+  TWITTER_IMAGE,
+  SITE_URL,
+} from "@/lib/seo/urls";
 
 export async function generateMetadata({
   params,
@@ -82,6 +86,13 @@ export async function generateMetadata({
       title: c.aiTools.title,
       description: c.aiTools.ogDescription,
       url: publicUrl("/ai-tools", locale),
+      images: [{ ...OG_IMAGE, alt: c.aiTools.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: c.aiTools.title,
+      description: c.aiTools.ogDescription,
+      images: [...TWITTER_IMAGE],
     },
   };
 }

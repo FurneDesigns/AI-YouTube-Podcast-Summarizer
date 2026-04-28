@@ -39,7 +39,7 @@ import { FAQ_KEYS } from "@/lib/landing/faq-keys";
 
 import { isLocale, type Locale } from "@/lib/i18n/locales";
 import { getSeoCopy } from "@/lib/seo/strings";
-import { alternatesFor, publicUrl } from "@/lib/seo/urls";
+import { alternatesFor, publicUrl, SITE_URL } from "@/lib/seo/urls";
 
 export async function generateMetadata({
   params,
@@ -58,8 +58,6 @@ export async function generateMetadata({
     ),
   };
 }
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
 
 export default async function YoutubeSummarizerPage({
   params,

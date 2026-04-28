@@ -11,9 +11,7 @@
 import { renderEmail } from "./layout";
 import { EMAIL_STRINGS, type EmailLocale } from "./strings";
 
-const SITE =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  "https://ai-you-tube-podcast-summarizer.vercel.app";
+import { SITE_URL as SITE } from "@/lib/seo/urls";
 
 function localePath(locale: EmailLocale, path: string): string {
   const clean = path.startsWith("/") ? path : `/${path}`;

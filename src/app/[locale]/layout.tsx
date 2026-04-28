@@ -27,7 +27,7 @@ import {
   type Locale,
 } from "@/lib/i18n/locales";
 import { getSeoCopy } from "@/lib/seo/strings";
-import { alternatesFor, publicUrl } from "@/lib/seo/urls";
+import { alternatesFor, publicUrl, SITE_URL } from "@/lib/seo/urls";
 import "../globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -38,8 +38,6 @@ const instrumentSerif = Instrument_Serif({
   weight: "400",
   style: ["normal", "italic"],
 });
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
 
 /** BCP-47 locale codes used by Open Graph metadata. */
 const OG_LOCALE: Record<Locale, string> = {

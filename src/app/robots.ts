@@ -4,8 +4,7 @@
  * Allow public crawl, point to sitemap.
  */
 import type { MetadataRoute } from "next";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
+import { SITE_URL } from "@/lib/seo/urls";
 
 export default function robots(): MetadataRoute.Robots {
   return {

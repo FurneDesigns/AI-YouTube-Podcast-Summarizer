@@ -13,6 +13,7 @@
 import "server-only";
 import Stripe from "stripe";
 import { PLANS, type PlanId } from "@/types/account";
+import { SITE_URL } from "@/lib/seo/urls";
 
 let cached: Stripe | null | undefined;
 const priceCache = new Map<string, string>(); // `${planId}:${interval}` → price_…
@@ -52,10 +53,7 @@ export function priceIdToPlan(priceId: string): PlanId | null {
 }
 
 export function siteUrl(): string {
-  return (
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    "https://ai-you-tube-podcast-summarizer.vercel.app"
-  );
+  return SITE_URL;
 }
 
 /**

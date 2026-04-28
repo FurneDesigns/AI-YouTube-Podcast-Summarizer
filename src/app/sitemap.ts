@@ -16,8 +16,7 @@ import {
   SUPPORTED_LOCALES,
   type Locale,
 } from "@/lib/i18n/locales";
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
+import { SITE_URL } from "@/lib/seo/urls";
 
 /** Compose the public URL for a (locale, path). The default locale
  *  uses bare paths; everything else is prefixed by the locale code. */

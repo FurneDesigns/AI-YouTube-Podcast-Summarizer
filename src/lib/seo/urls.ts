@@ -15,8 +15,12 @@ import {
   type Locale,
 } from "@/lib/i18n/locales";
 
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
+/** Public site origin without a trailing slash. Concatenating
+ *  `${SITE_URL}/logo.png` is safe — no `//` ever appears in the
+ *  output even if the deployment env value was set with a slash. */
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app"
+).replace(/\/+$/, "");
 
 /** Normalize a path to start with `/` and never end in `/` (except root). */
 function normalize(path: string): string {
@@ -40,6 +44,19 @@ export function publicUrl(path: string, locale: Locale): string {
   const rel = publicPath(path, locale);
   return rel === "/" ? SITE_URL : `${SITE_URL}${rel}`;
 }
+
+/** Default Open Graph image for the site. Every page that defines its
+ *  own `openGraph` block must spread this in — Next.js does NOT
+ *  deep-merge `openGraph` with the parent layout, so omitting it
+ *  silently drops the og:image / twitter:image tags. */
+export const OG_IMAGE = {
+  url: `${SITE_URL}/logo.png`,
+  width: 1252,
+  height: 1104,
+} as const;
+
+/** Tuple form for `twitter.images` (which expects string URLs). */
+export const TWITTER_IMAGE = [`${SITE_URL}/logo.png`] as const;
 
 /** Build the metadata.alternates block for a path. Canonical is the
  *  current locale's public path; languages map covers every locale +

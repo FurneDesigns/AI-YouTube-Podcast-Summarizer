@@ -32,11 +32,14 @@ import { Badge } from "@/components/ui/badge";
 import { getServerT } from "@/lib/i18n/server";
 import { PricingGrid } from "./pricing-grid";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
-
 import { isLocale, type Locale } from "@/lib/i18n/locales";
 import { getSeoCopy } from "@/lib/seo/strings";
-import { alternatesFor, publicUrl } from "@/lib/seo/urls";
+import {
+  alternatesFor,
+  publicUrl,
+  OG_IMAGE,
+  TWITTER_IMAGE,
+} from "@/lib/seo/urls";
 
 export async function generateMetadata({
   params,
@@ -54,6 +57,13 @@ export async function generateMetadata({
       title: c.pricing.title,
       description: c.pricing.description,
       url: publicUrl("/pricing", locale),
+      images: [{ ...OG_IMAGE, alt: c.pricing.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: c.pricing.title,
+      description: c.pricing.description,
+      images: [...TWITTER_IMAGE],
     },
   };
 }

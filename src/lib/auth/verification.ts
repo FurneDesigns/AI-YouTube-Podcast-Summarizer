@@ -11,6 +11,7 @@
  */
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { SITE_URL } from "@/lib/seo/urls";
 
 const TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
@@ -75,9 +76,8 @@ export function buildVerificationUrl(
   email: string,
   siteUrl?: string
 ): string {
-  const base =
-    siteUrl ??
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    "https://ai-you-tube-podcast-summarizer.vercel.app";
+  // Strip any trailing slash from a caller-supplied override; the
+  // shared SITE_URL constant is already normalized.
+  const base = (siteUrl ?? SITE_URL).replace(/\/+$/, "");
   return `${base}/verify?token=${encodeURIComponent(buildVerificationToken(uid, email))}`;
 }
