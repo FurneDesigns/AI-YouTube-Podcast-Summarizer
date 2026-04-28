@@ -26,6 +26,18 @@ const nextConfig: NextConfig = {
         ? { exclude: ["warn", "error"] }
         : false,
   },
+
+  // Public URL → internal route. The folder `app/sitemap.xml/` would
+  // collide with Next.js' metadata-route detection (it'd look for a
+  // `default` export and crash with "components.ComponentMod.handler
+  // is not a function"), so the actual handler lives at
+  // `app/sitemap-feed/route.ts` and we expose it under the
+  // crawler-friendly /sitemap.xml URL via this rewrite.
+  async rewrites() {
+    return [
+      { source: "/sitemap.xml", destination: "/sitemap-feed" },
+    ];
+  },
 };
 
 export default nextConfig;
