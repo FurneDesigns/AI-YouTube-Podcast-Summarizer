@@ -15,11 +15,21 @@ import {
   type Locale,
 } from "@/lib/i18n/locales";
 
-/** Public site origin without a trailing slash. Concatenating
- *  `${SITE_URL}/logo.png` is safe — no `//` ever appears in the
- *  output even if the deployment env value was set with a slash. */
+/** Public site origin without a trailing slash.
+ *
+ *  Resolution order:
+ *    1. `NEXT_PUBLIC_SITE_URL` if set AND not a `*.vercel.app` host.
+ *       A vercel.app value here is never the canonical — every page
+ *       would self-declare a non-self canonical and Screaming Frog /
+ *       Google would flag the entire site as "No indexable".
+ *    2. The hard-coded production domain.
+ *
+ *  Concatenating `${SITE_URL}/logo.png` is safe — no `//` ever appears
+ *  even if the env value was set with a trailing slash. */
+const RAW = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim();
+const IS_VERCEL_PREVIEW = /\.vercel\.app(?:[/?#]|$)/i.test(RAW);
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lumefoodie.com"
+  RAW && !IS_VERCEL_PREVIEW ? RAW : "https://www.lumefoodie.com"
 ).replace(/\/+$/, "");
 
 /** Normalize a path to start with `/` and never end in `/` (except root). */

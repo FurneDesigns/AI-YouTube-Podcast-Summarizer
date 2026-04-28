@@ -20,7 +20,6 @@ import { notFound } from "next/navigation";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { CursorTracker } from "@/components/ui/cursor-tracker";
 import { LocaleProvider } from "@/lib/i18n/provider";
-import { LinkDedupProvider } from "@/components/i18n/link-dedup";
 import {
   RTL_LOCALES,
   SUPPORTED_LOCALES,
@@ -169,9 +168,7 @@ export default async function LocaleLayout({
       >
         <CursorTracker />
         <LocaleProvider locale={locale}>
-          <LinkDedupProvider>
-            <div className="relative flex flex-1 flex-col">{children}</div>
-          </LinkDedupProvider>
+          <div className="relative flex flex-1 flex-col">{children}</div>
         </LocaleProvider>
       </body>
     </html>
