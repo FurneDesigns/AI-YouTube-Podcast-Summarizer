@@ -71,11 +71,20 @@ export async function POST(req: Request) {
   try {
     switch (event.type) {
       case "checkout.session.completed":
-        await handleCheckoutCompleted(stripe, event.data.object);
+        // Sync only — emails are emitted by `subscription.created`,
+        // which Stripe always sends first and which carries the
+        // pre-sync `priorPlan` snapshot we need to detect free→paid.
+        // Doing the email here used to silently drop purchase emails:
+        // by the time this event fired, `subscription.created` had
+        // already moved the DB row from "free" to the new plan, so
+        // the `priorPlan === "free"` guard here was always false.
+        await handleCheckoutCompletedSyncOnly(stripe, event.data.object);
         break;
       case "customer.subscription.created":
+        await handleSubscriptionUpsert(event.data.object, "created");
+        break;
       case "customer.subscription.updated":
-        await handleSubscriptionUpsert(event.data.object);
+        await handleSubscriptionUpsert(event.data.object, "updated");
         break;
       case "customer.subscription.deleted":
         await handleSubscriptionDeleted(event.data.object);
@@ -93,7 +102,10 @@ export async function POST(req: Request) {
   return NextResponse.json({ received: true });
 }
 
-async function handleCheckoutCompleted(
+/** Sync the subscription on `checkout.session.completed` for safety
+ *  (in case `customer.subscription.created` somehow misses), but do
+ *  NOT emit emails here — see the switch comment for why. */
+async function handleCheckoutCompletedSyncOnly(
   stripe: Stripe,
   session: Stripe.Checkout.Session
 ): Promise<void> {
@@ -103,32 +115,19 @@ async function handleCheckoutCompleted(
       ? session.subscription
       : session.subscription.id;
   const sub = await stripe.subscriptions.retrieve(subId);
-
-  // Snapshot the prior plan BEFORE syncing so we can detect new purchases
-  // and send the right email.
-  const customerId =
-    typeof sub.customer === "string" ? sub.customer : sub.customer.id;
-  const prior = await findSubscriptionByCustomerId(customerId);
-  const priorPlan: PlanId = prior?.plan ?? "free";
-
   await syncFromSubscriptionEvent(sub);
-
-  const item = sub.items.data[0];
-  const newPlan: PlanId = planFromPrice(item?.price);
-
-  // checkout.session.completed = first activation; only treat as a
-  // purchase email when the prior plan was free.
-  if (priorPlan === "free" && newPlan !== "free") {
-    await sendUserPlanEmail({
-      userId: prior?.userId ?? resolveUserIdFromSub(sub),
-      kind: "purchase",
-      plan: newPlan,
-    });
-  }
 }
 
+/** Handles both `subscription.created` and `subscription.updated`.
+ *  The `kind` discriminator decides which email to send:
+ *    - `created` + free→paid  → purchase email
+ *    - `updated` + plan up    → upgrade email
+ *    - `updated` + plan down  → downgrade email
+ *    - same plan / no-op transitions → no email
+ *  Cancellations (subscription.deleted) are handled separately. */
 async function handleSubscriptionUpsert(
-  sub: Stripe.Subscription
+  sub: Stripe.Subscription,
+  kind: "created" | "updated"
 ): Promise<void> {
   const customerId =
     typeof sub.customer === "string" ? sub.customer : sub.customer.id;
@@ -140,13 +139,41 @@ async function handleSubscriptionUpsert(
   const item = sub.items.data[0];
   const newPlan: PlanId = planFromPrice(item?.price);
 
-  if (newPlan === priorPlan) return; // no transition → no email
-  // checkout.session.completed handles the free → paid first-purchase
-  // case; we skip it here to avoid duplicate emails.
-  if (priorPlan === "free" && newPlan !== "free") return;
-
+  // Resolve user once. Without it we can't email anyone — log so the
+  // failure mode is observable in production logs.
   const userId = prior?.userId ?? resolveUserIdFromSub(sub);
-  if (!userId) return;
+  if (!userId) {
+    console.warn("[stripe] webhook event without resolvable userId", {
+      kind,
+      customerId,
+      subId: sub.id,
+      priorPlan,
+      newPlan,
+    });
+    return;
+  }
+
+  // Created event: this is the user's first time on a paid tier.
+  if (kind === "created") {
+    if (priorPlan === "free" && newPlan !== "free") {
+      await sendUserPlanEmail({ userId, kind: "purchase", plan: newPlan });
+    }
+    return;
+  }
+
+  // Updated event: plan transitions only. No-op if nothing changed.
+  if (newPlan === priorPlan) return;
+  // Free → paid through an `updated` event is rare (e.g. a re-activation
+  // without a fresh checkout). Treat it as a purchase email so the user
+  // still gets confirmation.
+  if (priorPlan === "free" && newPlan !== "free") {
+    await sendUserPlanEmail({ userId, kind: "purchase", plan: newPlan });
+    return;
+  }
+  // Paid → free via update (rare; cancel usually fires `deleted`).
+  // Let `subscription.deleted` handle the cancel email path.
+  if (newPlan === "free") return;
+
   if (PLAN_RANK[newPlan] > PLAN_RANK[priorPlan]) {
     await sendUserPlanEmail({
       userId,
@@ -212,10 +239,19 @@ type PlanEmailJob =
     };
 
 async function sendUserPlanEmail(job: PlanEmailJob): Promise<void> {
-  if (!job.userId) return;
+  if (!job.userId) {
+    console.warn("[stripe] plan email skipped — no userId", { kind: job.kind });
+    return;
+  }
   // Fetch fresh user (post-sync) so we have email + locale.
   const user = await findUserById(job.userId);
-  if (!user) return;
+  if (!user) {
+    console.warn("[stripe] plan email skipped — user not found", {
+      kind: job.kind,
+      userId: job.userId,
+    });
+    return;
+  }
   // The cancel handler may run before subscriptions row reflects the
   // user's locale — fall back to the row we just upserted.
   const sub = await getSubscription(job.userId).catch(() => null);

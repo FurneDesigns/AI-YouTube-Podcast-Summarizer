@@ -24,6 +24,7 @@ import { LockedDashboard } from "@/components/account/locked-dashboard";
 import { WelcomeModal } from "@/components/account/welcome-modal";
 import { VerifiedModal } from "@/components/account/verified-modal";
 import { ManageBillingButton } from "@/components/account/manage-billing-button";
+import { UpgradePlanButton } from "@/components/account/upgrade-plan-button";
 import { UpgradeSuccessBanner } from "@/components/account/upgrade-success-banner";
 import { SummarizerSection } from "@/components/landing/summarizer-section";
 import { StartAttention } from "@/components/account/start-attention";
@@ -268,11 +269,13 @@ export default async function DashboardPage({ searchParams }: PageProps) {
                   billingStatus={billingStatus}
                 />
               ) : (
-                <Link href="/pricing">
-                  <Button variant="secondary" size="sm">
-                    {t("dashboard.plan.cta.upgrade")}
-                  </Button>
-                </Link>
+                <UpgradePlanButton
+                  usage={{
+                    usedSeconds: snapshot.usedSeconds,
+                    allowanceSeconds: snapshot.plan.allowanceSeconds,
+                    plan: snapshot.plan.id,
+                  }}
+                />
               )}
             </div>
             <div className="mt-6 space-y-3">
