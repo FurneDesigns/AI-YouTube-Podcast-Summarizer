@@ -34,7 +34,7 @@ import {
   fetchVideoTitle,
   TranscriptUnavailableError,
 } from "@/lib/youtube/transcript";
-import { generateSummary } from "@/lib/ai/summarize";
+import { generateSummary, formatTranscript } from "@/lib/ai/summarize";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { canSummarize } from "@/lib/auth/usage";
 import {
@@ -221,13 +221,24 @@ export async function POST(req: Request) {
 
         const title = (await fetchVideoTitle(videoId)) ?? "Untitled video";
 
+        // Run summary + transcript-formatting in parallel. The
+        // formatter prettifies the raw lowercase transcript (proper
+        // casing, punctuation, paragraph breaks, [Music] tag removal)
+        // for the Transcript tab. It's a "best effort" pass — any
+        // failure resolves to null and we fall back to the raw text.
         let summary;
+        let displayTranscript = transcript.text;
         try {
-          summary = await generateSummary(
-            transcript.text,
-            title,
-            transcript.durationSeconds
-          );
+          const [s, f] = await Promise.all([
+            generateSummary(
+              transcript.text,
+              title,
+              transcript.durationSeconds
+            ),
+            formatTranscript(transcript.text),
+          ]);
+          summary = s;
+          if (f) displayTranscript = f;
         } catch (e) {
           console.error("[summarize] AI failure", e);
           sendError("AI_FAILURE", "The AI ran into a problem. Please try again.");
@@ -254,7 +265,7 @@ export async function POST(req: Request) {
               userId: user.id,
               meta,
               summary,
-              transcript: transcript.text,
+              transcript: displayTranscript,
               segments: transcript.segments,
             });
             savedId = saved.id;
@@ -267,7 +278,7 @@ export async function POST(req: Request) {
           ok: true,
           meta,
           summary,
-          transcript: transcript.text,
+          transcript: displayTranscript,
           segments: transcript.segments,
           id: savedId,
           language: summary.language,

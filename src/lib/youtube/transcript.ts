@@ -250,7 +250,18 @@ async function fetchViaSupadata(videoId: string): Promise<TranscriptResult | nul
 async function fetchViaInnertube(videoId: string): Promise<TranscriptResult | null> {
   // Dynamic import keeps the youtubei.js bundle out of the cold-start
   // path for unrelated routes.
-  const { Innertube } = await import("youtubei.js");
+  const { Innertube, Log } = await import("youtubei.js");
+  // Silence the library's own [YOUTUBEJS][Text] noise. It logs
+  // warnings whenever a YouTube text block has style/attachment
+  // metadata it can't perfectly align (channel names with "and",
+  // bidi text, etc.) — the parsed string is recovered fine, the
+  // warning has no diagnostic value to us, and it pollutes prod
+  // logs. Keep ERROR so genuine library failures still surface.
+  try {
+    Log.setLevel(Log.Level.ERROR);
+  } catch {
+    /* setLevel signature drift across versions — non-fatal. */
+  }
   const yt = await Innertube.create({
     // Default 'WEB' client; works server-side without auth.
     retrieve_player: false,
@@ -320,7 +331,13 @@ async function fetchViaInnertube(videoId: string): Promise<TranscriptResult | nu
  * should configure SUPADATA_API_KEY (text-based, no length limit).
  */
 async function fetchViaWhisper(videoId: string): Promise<TranscriptResult | null> {
-  const { Innertube } = await import("youtubei.js");
+  const { Innertube, Log } = await import("youtubei.js");
+  // Same noise-silencing as the Innertube path above.
+  try {
+    Log.setLevel(Log.Level.ERROR);
+  } catch {
+    /* setLevel signature drift across versions — non-fatal. */
+  }
   // download() needs the player to decipher signed URLs, so this
   // instance can't reuse the lightweight one above.
   const yt = await Innertube.create({ generate_session_locally: true });

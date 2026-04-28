@@ -273,6 +273,66 @@ function languageName(code: string): string {
   return LANG_NAMES[code] ?? code.toUpperCase();
 }
 
+/* ---------- Transcript formatter ----------
+ *
+ * YouTube auto-captions arrive as one lowercase, mostly unpunctuated
+ * blob — readable by an algorithm, painful to read as a human.
+ * `formatTranscript()` runs the raw text through the model with a
+ * STRICTLY-PRESERVING prompt: no words added, removed, paraphrased
+ * or translated — only capitalisation, punctuation, paragraphing,
+ * and "[Music]" / "[Applause]" tag removal. Long inputs are chunked
+ * and processed in parallel. The function is total: any failure
+ * (network, parse, missing API key) returns null and the caller
+ * shows the raw transcript instead of failing the whole request.
+ */
+const FORMAT_SYSTEM_PROMPT = `You are a transcript formatter. Given an unstructured, lowercase, lightly-punctuated YouTube transcript, return the SAME text with:
+- Proper capitalization for proper nouns, brand names (TypeScript, JavaScript, GitHub, IDE, AI…) and the start of every sentence.
+- Sentence-ending punctuation (period, question mark, exclamation) where natural.
+- Commas, dashes and quotes where they aid readability.
+- Paragraph breaks (a blank line) every 3–6 sentences at natural topic shifts.
+- Removal of bracketed audio annotations: "[Music]", "[Applause]", "[Laughter]", "[Crosstalk]" etc.
+
+HARD RULES — NON-NEGOTIABLE
+- Preserve every word verbatim and in the same order. Do NOT rewrite, summarise, paraphrase, condense, expand, translate or "improve" the wording.
+- Do NOT invent content the user didn't say.
+- Do NOT add headings, lists, markdown, code fences or commentary.
+- Output ONLY the formatted transcript text.`;
+
+async function formatChunk(client: OpenAI, chunk: string): Promise<string> {
+  const res = await client.chat.completions.create({
+    model: MODEL,
+    temperature: 0.1, // minimal interpretation — we're not creative here
+    messages: [
+      { role: "system", content: FORMAT_SYSTEM_PROMPT },
+      { role: "user", content: chunk },
+    ],
+  });
+  return res.choices[0]?.message?.content?.trim() ?? chunk;
+}
+
+export async function formatTranscript(
+  transcript: string
+): Promise<string | null> {
+  const client = getClient();
+  if (!client) return null; // demo mode — caller keeps raw
+  const trimmed = transcript.trim();
+  if (!trimmed) return null;
+  try {
+    // Slightly smaller chunks than summarisation: formatter output is
+    // ~the same length as input, so we cap input to leave model
+    // headroom for the output tokens within a single completion.
+    const chunks = chunkTranscript(trimmed, 10_000);
+    const formatted = await Promise.all(
+      chunks.map((c) => formatChunk(client, c))
+    );
+    const joined = formatted.map((p) => p.trim()).filter(Boolean).join("\n\n");
+    return joined || null;
+  } catch (err) {
+    console.error("[ai] transcript format failed", err);
+    return null; // caller falls back to raw — never fail the request
+  }
+}
+
 async function summarizePartial(
   client: OpenAI,
   chunk: string,
