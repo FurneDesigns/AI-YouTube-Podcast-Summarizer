@@ -4,7 +4,7 @@ Hubly is an editorial-first AI workspace. One plan, ten AI tools, every tool
 on every plan. The flagship live tool is the YouTube Video Summarizer; the
 other nine are coming soon and currently expose waitlist landings.
 
-URL: https://hubly.app
+URL: https://www.lumefoodie.com
 Languages: English, Spanish (UI). Summaries can be translated into 12+ languages.
 
 ## Tools

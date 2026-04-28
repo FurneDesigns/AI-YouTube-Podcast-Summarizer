@@ -1,7 +1,7 @@
 {
   "name": "Hubly",
   "description": "Hubly is an editorial-first AI tool hub. One workspace, one plan, ten AI tools that summarize, transcribe, outline, generate notes and write across video, audio, text and media.",
-  "url": "https://hubly.app",
+  "url": "https://www.lumefoodie.com",
   "version": "2.0.0",
   "license": "Proprietary",
   "languages": ["en", "es"],
@@ -11,70 +11,70 @@
   "tools": [
     {
       "id": "youtube-video-summarizer",
-      "url": "https://hubly.app/en/ai-tools/youtube-video-summarizer",
+      "url": "https://www.lumefoodie.com/en/ai-tools/youtube-video-summarizer",
       "status": "live",
       "meter": "videoMinutes",
       "description": "Paste any YouTube URL and get a structured summary with chapters, quotes, action items, FAQ, key concepts, definitions, conclusions and keywords."
     },
     {
       "id": "transcript-generator",
-      "url": "https://hubly.app/en/ai-tools/transcript-generator",
+      "url": "https://www.lumefoodie.com/en/ai-tools/transcript-generator",
       "status": "stub",
       "meter": "videoMinutes",
       "description": "Generate accurate transcripts with speaker labels and timestamps from video and audio sources."
     },
     {
       "id": "text-summarizer",
-      "url": "https://hubly.app/en/ai-tools/text-summarizer",
+      "url": "https://www.lumefoodie.com/en/ai-tools/text-summarizer",
       "status": "stub",
       "meter": "textTokens",
       "description": "Compress articles, essays and long-form text into structured summaries."
     },
     {
       "id": "pdf-summarizer",
-      "url": "https://hubly.app/en/ai-tools/pdf-summarizer",
+      "url": "https://www.lumefoodie.com/en/ai-tools/pdf-summarizer",
       "status": "stub",
       "meter": "textTokens",
       "description": "Summarize PDF documents with chapters, key concepts and action items."
     },
     {
       "id": "ai-notes-generator",
-      "url": "https://hubly.app/en/ai-tools/ai-notes-generator",
+      "url": "https://www.lumefoodie.com/en/ai-tools/ai-notes-generator",
       "status": "stub",
       "meter": "textTokens",
       "description": "Turn any source into Cornell-style or outline-style study notes."
     },
     {
       "id": "key-points-extractor",
-      "url": "https://hubly.app/en/ai-tools/key-points-extractor",
+      "url": "https://www.lumefoodie.com/en/ai-tools/key-points-extractor",
       "status": "stub",
       "meter": "textTokens",
       "description": "Extract the strongest takeaways and arguments from any source."
     },
     {
       "id": "content-outline-generator",
-      "url": "https://hubly.app/en/ai-tools/content-outline-generator",
+      "url": "https://www.lumefoodie.com/en/ai-tools/content-outline-generator",
       "status": "stub",
       "meter": "textTokens",
       "description": "Generate hierarchical content outlines for articles, videos and courses."
     },
     {
       "id": "research-summary-tool",
-      "url": "https://hubly.app/en/ai-tools/research-summary-tool",
+      "url": "https://www.lumefoodie.com/en/ai-tools/research-summary-tool",
       "status": "stub",
       "meter": "textTokens",
       "description": "Summarize academic papers and research with method, findings and limitations."
     },
     {
       "id": "ai-writing-assistant",
-      "url": "https://hubly.app/en/ai-tools/ai-writing-assistant",
+      "url": "https://www.lumefoodie.com/en/ai-tools/ai-writing-assistant",
       "status": "stub",
       "meter": "textTokens",
       "description": "AI writing assistant for drafts, rewrites, tone shifts and structure edits."
     },
     {
       "id": "ai-media-generator",
-      "url": "https://hubly.app/en/ai-tools/ai-media-generator",
+      "url": "https://www.lumefoodie.com/en/ai-tools/ai-media-generator",
       "status": "stub",
       "meter": "mediaImages",
       "description": "Generate images and visual assets from prompts."

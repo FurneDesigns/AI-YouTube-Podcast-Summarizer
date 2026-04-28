@@ -19,7 +19,7 @@ import {
  *  `${SITE_URL}/logo.png` is safe — no `//` ever appears in the
  *  output even if the deployment env value was set with a slash. */
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.lumefoodie.com"
 ).replace(/\/+$/, "");
 
 /** Normalize a path to start with `/` and never end in `/` (except root). */

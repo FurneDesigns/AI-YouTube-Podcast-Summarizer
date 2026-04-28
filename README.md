@@ -4,7 +4,30 @@ A production-oriented Next.js SaaS that turns long-form YouTube content (podcast
 
 This document is written as part of a technical interview submission. It covers what the product does, how the system is wired together, the trade-offs taken, and how to run it locally.
 
-> Live demo: https://ai-you-tube-podcast-summarizer.vercel.app
+> Live demo: https://www.lumefoodie.com
+
+---
+
+## TL;DR — Submission summary
+
+### How I built the tool
+
+Next.js 16 (App Router) + React 19 + TypeScript with strict mode, Tailwind v4 for design tokens, Drizzle ORM on Postgres (Neon serverless) for persistence, custom Argon2-based auth, Stripe Checkout + webhooks for billing, and OpenAI for the AI layer. The architecture is layered on purpose: components are presentational, business logic lives in `src/lib/*`, and `src/app/api/*` is just orchestration (validate input → check quota → call lib → persist → return). Internationalisation (12 locales) and SEO (per-locale metadata, hreflang, JSON-LD) are wired in from the root layout via middleware-driven URL routing. The product is positioned as a hub of 10 AI tools — only the YouTube summariser is live, the rest are stub landing pages collecting waitlist signups, but they share the same metering, billing and i18n primitives so each one is a focused prompt away from being live.
+
+### How AI is used
+
+The summarisation pipeline (`src/lib/ai/summarize.ts`) does four things in order:
+
+1. **Language detection** — Unicode script sniff first, then a 3-token model fallback for Latin-script samples. The detected ISO 639-1 code is locked into every subsequent prompt so the model can't drift.
+2. **Chunking + parallel digest** — transcripts are split at sentence boundaries (~12k chars per chunk) and each chunk is summarised concurrently with `Promise.all` into a dense factual digest.
+3. **Final structured pass** — all digests are merged and a single OpenAI call (`response_format: { type: "json_object" }`) returns the full editorial JSON: short summary, professional intro, timeline, key concepts, definitions, conclusions, quotes, chapters, action items, FAQ.
+4. **Validation + post-processing** — the response is parsed against a Zod schema (anything malformed is rejected before reaching the UI). The prompt also receives the actual video duration as a hard timestamp ceiling, and a belt-and-braces filter strips any timeline/chapter entry whose timestamp parses beyond the real ending — fixes a real hallucination I observed where gpt-4o-mini padded `timeline` to 02:30 on a 1-minute video to meet the schema's "5–12 entries" target.
+
+A separate Whisper fallback (`src/lib/youtube/transcript.ts`) downloads the audio when YouTube captions are missing, and a Supadata residential-IP fallback exists for when the deployment IP is blocked outright. Strategies 1 and 2 of the transcript pipeline race in parallel with `Promise.any`; every fetcher has a hard timeout.
+
+### Time spent
+
+Approximately **~10 hours**, end to end — including product/UX design, the i18n layer for 12 locales, the AI pipeline, auth + billing wiring, and the SEO + AI-discoverability surface.
 
 ---
 
@@ -55,6 +78,54 @@ Plans (`src/types/account.ts`):
 | Business  | €49   | monthly  | 100h       | 8M     | 800    |
 
 Quota is **checked before** any AI call. The summarize API exits with a structured `RATE_LIMIT` error (and the client opens an upgrade modal) when the projected usage of the next request would exceed the user's allowance.
+
+### What each tool consumes
+
+The hub ships with 10 tools (only the YouTube summariser is live today; the rest are stub landings collecting waitlist signups). Each tool declares which **meter** it counts against in the registry (`src/lib/tools/registry.ts`). Three meters cover everything:
+
+| Tool                                    | Meter           | Unit                  | Status |
+| --------------------------------------- | --------------- | --------------------- | ------ |
+| YouTube Video Summarizer                | `videoMinutes`  | seconds of source video | **live** |
+| Transcript Generator                    | `videoMinutes`  | seconds of source video | stub  |
+| Text Summarizer                         | `textTokens`    | input + output tokens | stub  |
+| PDF Summarizer                          | `textTokens`    | input + output tokens | stub  |
+| AI Notes Generator                      | `textTokens`    | input + output tokens | stub  |
+| Key Points Extractor                    | `textTokens`    | input + output tokens | stub  |
+| Content Outline Generator               | `textTokens`    | input + output tokens | stub  |
+| Research Summary Tool                   | `textTokens`    | input + output tokens | stub  |
+| AI Writing Assistant                    | `textTokens`    | input + output tokens | stub  |
+| AI Media Generator                      | `mediaImages`   | generated images      | stub  |
+
+#### Why three meters and not one
+
+Mixing duration, tokens and images into a single "credits" number is what most early SaaS billing pages do, and it's what users hate. A token is not a minute and a generated image is not a paragraph — collapsing them either over-charges video users (because images are cheap by comparison) or under-charges text users (because they'd burn the unified pool too fast). Three orthogonal meters keep each tool family's pricing legible and let us tune the conversion ratios independently.
+
+#### How the meter shows up in the UI
+
+The dashboard plan card reads the **active tool's meter** and renders only the relevant bar:
+
+- `/dashboard` (no `?tool=…`) — hub mode, all three meters stacked.
+- `/dashboard?tool=youtube-video-summarizer` — only `<UsageBar>` (videoMinutes) with the live ticking bar that reflects the most recent summary.
+- `/dashboard?tool=text-summarizer` (and other text tools) — only the `<MeterBar kind="textTokens">`.
+- `/dashboard?tool=ai-media-generator` — only `<MeterBar kind="mediaImages">`.
+
+Switching tool from the sidebar updates the URL, the dashboard re-renders the right meter, and the per-tool stats panel adapts (video tools show "video processed / time saved / top language"; text tools show their token allowance + status; the media tool shows its image allowance).
+
+#### How quota is enforced per tool
+
+The check is identical regardless of meter — only the unit changes:
+
+```
+projected = used + thisRequest
+if projected > allowance:
+    return RATE_LIMIT { used, allowance, plan, requested }
+```
+
+`videoMinutes` is checked using the transcript's `durationSeconds` returned by the fetcher *before* OpenAI runs. The future text tools will do the same with the input's token count (estimated locally with `tiktoken` or similar), and the media tool with the requested image count. In every case the user's tokens / image-API calls are never spent on a request that wouldn't have fit — the cost of being wrong about quota is zero, by design.
+
+#### Resetting
+
+Free is a **lifetime** cap (you get 2 hours / a small token bucket / a few images, ever). Paid plans use a **monthly** scope tied to the Stripe subscription's `current_period_start`. The dashboard shows which scope the user is on next to the plan badge. The reset isn't done by a cron — it falls out of the way `usedSeconds` is computed: `getUsageSnapshot()` filters `usage` rows by `createdAt >= currentPeriodStart` for monthly plans, so the bar drops to 0 the moment Stripe rolls the period.
 
 ---
 
@@ -354,16 +425,102 @@ The app boots without OpenAI, without Postgres, and without Stripe — it falls 
 
 ## 12. Testing the summariser end-to-end
 
+### 12.1 Happy path (signed-in, within quota)
+
 1. Sign up at `/sign-up`. A verification email is sent (or printed to the server console if SMTP is not configured).
 2. Confirm the email — you land on `/dashboard?verified=1`.
 3. Paste a public YouTube URL into the summariser input.
-4. Watch the staged loader. Typical timings:
+4. Watch the staged loader (`Analyzing → Fetching → Summarizing → Finishing`). Typical timings:
    - Short video (<10 min, captions present): ~5–10 s end-to-end.
    - Medium video (30–60 min): ~20–40 s.
    - Long podcast (>2 h): 60–180 s, dominated by the parallel chunk pass and the final merge.
 5. The structured summary appears with tabs for every section. Use the actions toolbar to copy as Markdown, download `.md` / `.srt` / `.vtt`, regenerate, or translate to another language.
+6. The summary is persisted to the user's history (`/dashboard?tool=youtube-video-summarizer`) and the video minutes are added to `usedSeconds` on the user's plan snapshot. The `<UsageBar>` re-renders with the new number on the next render.
 
-Edge cases the UI handles cleanly: invalid URL, captions disabled, video unavailable / private, audio too long for Whisper (with a hint to set `SUPADATA_API_KEY`), quota exhausted (opens the upgrade modal pre-filled with the projected overshoot).
+### 12.2 Gating: anonymous (signed-out) visitor
+
+The summariser is intentionally usable without an account, but tightly capped so it can't be abused as a free public API. Both checks live in `/api/summarize` and are server-enforced — clearing cookies / localStorage doesn't bypass them because we record per-IP.
+
+| Trigger                                         | Server error code        | UI response                                                                                              |
+| ----------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| First-time anon · video ≤ 45 min                | *(none — proceeds)*      | One free summary delivered. The IP is recorded in `anon_usage` **before** the AI call runs (avoids a double-submit race). |
+| Anon · video > 45 min                           | `ANON_DURATION_LIMIT`    | `AnonUpgradeModal` opens with `kind="duration"` — shows the video's length vs. the 45-min cap and a "Create free account" CTA pointing at `/sign-up`. |
+| Anon · already used their one free summary      | `ANON_QUOTA`             | `AnonUpgradeModal` opens with `kind="quota"` — copy says "you've already used your free summary, sign up for 2h/month free" with the same `/sign-up` CTA. |
+
+In both modal cases the input stays populated with the URL, so after sign-up + email verification the user can paste-and-go without retyping.
+
+### 12.3 Gating: authenticated user
+
+| Trigger                                          | Server error code     | UI response                                                                                              |
+| ------------------------------------------------ | --------------------- | -------------------------------------------------------------------------------------------------------- |
+| Signed-in but email not yet verified             | `EMAIL_NOT_VERIFIED`  | Inline error: "Confirm your email before summarizing videos." The `LockedDashboard` route also blocks the rest of the workspace until verification, and a `WelcomeModal` offers to re-send the email. |
+| `usedSeconds + videoDuration` > plan allowance   | `RATE_LIMIT`          | `UpgradeModal` opens with the *exact* numbers: `usedSeconds`, `allowanceSeconds`, current `plan`, and `requestedSeconds` (this video's duration). The user sees how far they'd be over and which plan would clear the request. |
+| Plan allowance OK                                | *(none — proceeds)*   | Summary runs. `recordUsage()` increments the user's counter inside the same transaction that saves the summary, so a crashed save doesn't bill minutes. |
+
+Quota check happens **before** any OpenAI call, so users are never charged tokens for a request that won't return a result.
+
+### 12.4 Upgrading mid-flow
+
+When `RATE_LIMIT` fires the user can:
+
+1. Click "Upgrade" in the modal — opens Stripe Checkout for the recommended plan (the smallest one that would have cleared the projected overshoot).
+2. Complete payment — Stripe redirects to `/dashboard?upgrade=success`.
+3. The dashboard does two things on that load: (a) calls `syncFromStripe(userId)` to reconcile the subscription locally even if the webhook is slow or unconfigured, (b) captures the *previous* plan id before the sync so `<UsageBar>` can animate the new (higher) allowance growing in. The user's plan name in the header updates without a hard refresh.
+
+Existing paying users hit the same modal in `mode="manage"` (via the "Manage billing" button) which adds a "Cancel at period end", "Resume" and "Open Stripe portal" surface.
+
+### 12.5 Other failure paths
+
+| Scenario                                                | Code                       | What the user sees                                                                          |
+| ------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------- |
+| Pasted URL doesn't parse to a video id                  | `INVALID_URL`              | Inline message under the input, focus stays in the field.                                   |
+| Captions disabled and audio too long for Whisper        | `TRANSCRIPT_NOT_AVAILABLE` | "We couldn't find a transcript" with a hint to try a different video.                       |
+| Captions disabled, Whisper / Supadata both fail         | `TRANSCRIPT_NOT_AVAILABLE` | Same as above. Per-fetcher diagnostics are in the server logs (`[transcript] …`).           |
+| OpenAI throws / times out                               | `AI_FAILURE`               | "The AI ran into a problem. Please try again." Idempotent retry — nothing was billed.       |
+| Function exceeds `maxDuration = 300s`                   | *(Vercel-level)*           | Streaming connection closes; the client surfaces a generic retry banner.                    |
+| Saved summary translated to a new locale                | `TRANSLATE_FAILURE`        | Original summary stays intact; a toast surfaces the failure. No usage recorded.             |
+
+### 12.6 Transactional emails
+
+Every meaningful state transition fires an email through `src/lib/email/send.ts` (Nodemailer + SMTP, provider-agnostic). All sends are wrapped in a `try/catch` and logged but **never block** the originating flow — signup, checkout and waitlist all succeed even if the SMTP transport is misconfigured. Sender address and admin recipient come from `EMAIL_FROM` and `ADMIN_EMAIL` env vars.
+
+| Event                                                              | Recipient(s)        | Template                  | Where it's fired                                                                                       |
+| ------------------------------------------------------------------ | ------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| **Account signup** — confirm email                                 | New user            | `welcomeEmail`            | `app/[locale]/sign-in/actions.ts` (signup action). Carries the signed verification URL — the only way to unlock the dashboard. |
+| **Resend verification** — user clicked "Re-send the link"          | Same user           | `welcomeEmail`            | `app/[locale]/verify/actions.ts` → `resendVerificationAction`. New token, same template.               |
+| **New signup** — admin notification                                | `ADMIN_EMAIL`       | `newSignupAdminEmail`     | `sign-in/actions.ts` (signup action), in parallel with the user's welcome email.                       |
+| **Plan purchase** — first paid subscription                        | User                | `planPurchaseEmail`       | `app/api/stripe/webhook/route.ts` on `customer.subscription.created` (Free → paid).                    |
+| **Plan upgrade** — Starter → Pro, Pro → Business, etc.             | User                | `planUpgradeEmail`        | Stripe webhook on `customer.subscription.updated` when the new plan tier is **higher** than the old.   |
+| **Plan downgrade** — Pro → Starter, etc.                           | User                | `planDowngradeEmail`      | Stripe webhook on `customer.subscription.updated` when the new tier is **lower**.                      |
+| **Plan cancellation** — schedule-end-of-period or immediate        | User                | `planCancelEmail`         | Stripe webhook when `cancel_at_period_end` flips on, or on `customer.subscription.deleted`.            |
+| **Contact form submission**                                        | `ADMIN_EMAIL`       | `contactInquiryEmail`     | `app/[locale]/contact/actions.ts`.                                                                     |
+| **Waitlist signup (any stub tool)** — confirmation                 | Visitor             | `waitlistUserEmail`       | `app/api/waitlist/route.ts`. Fired in parallel with the admin variant.                                 |
+| **Waitlist signup** — admin notification                           | `ADMIN_EMAIL`       | `waitlistAdminEmail`      | Same route handler as above.                                                                           |
+
+#### What the user actually receives, in order
+
+1. **At signup** — one email with the subject "Confirm your email" (template: `welcomeEmail`) containing the verification link. The link is signed, expires in 7 days, and is the only way to unlock the dashboard. Until it's clicked, the dashboard route shows `LockedDashboard`.
+2. **At checkout** — Stripe's own receipt is sent by Stripe (configured in the Stripe dashboard, not by us). Then **our** `planPurchaseEmail` is sent the moment the `subscription.created` webhook fires — usually within ~1 s of payment success. The user lands on `/dashboard?upgrade=success` and the email arrives in parallel.
+3. **At plan change** — `planUpgradeEmail` or `planDowngradeEmail` is sent on the next `subscription.updated` webhook. The Stripe Customer Portal triggers these too, so users who switch tier through the portal get the same notification flow as users who switch from inside our `BillingModal`.
+4. **At cancellation** — `planCancelEmail` includes the date the access ends (period-end), so the user sees they keep their current quota until then.
+
+#### Hardening details
+
+- **Webhook idempotency** — Stripe redelivers events on transient failures. Our handler de-duplicates by `(stripeEventId)` so a redelivered event doesn't double-send the email.
+- **Locale-aware copy** — `welcomeEmail`, `waitlistUserEmail` and the plan-change templates pick their copy from `src/lib/email/strings.ts` keyed by the user's last-used locale (read from the `users.locale` column or fallback to `en`).
+- **No HTML-only emails** — every template returns `{ subject, html, text }`. The plain-text version is what's shown in inboxes that strip HTML and what spam filters score against.
+- **Admin notifications are best-effort** — if `ADMIN_EMAIL` isn't set, the call is a no-op and a `[email] SMTP not configured — skipping send` is logged. This keeps a fresh deploy usable without any SMTP setup.
+
+### 12.7 Reproducing each scenario locally
+
+- **Anon duration cap** — sign out, paste any video > 45 min (e.g. a long Lex Fridman episode).
+- **Anon quota cap** — sign out, summarise any short video, then immediately try a second one.
+- **Email-not-verified** — sign up but skip the verification link, then try to summarise.
+- **`RATE_LIMIT`** — temporarily lower the Free plan's quota in `src/types/account.ts`, summarise enough to exceed it, observe the `UpgradeModal` numbers.
+- **Plan purchase / upgrade / downgrade / cancel emails** — easiest path is the Stripe CLI:
+  `stripe listen --forward-to localhost:3000/api/stripe/webhook` and then trigger events from the Customer Portal or with `stripe trigger customer.subscription.updated`.
+- **SMTP debugging** — leave SMTP env vars unset; the templates are still rendered and you'll see `[email] SMTP not configured — skipping send` lines in the server logs with the destination + subject. Set `SMTP_*` to a real mailbox (or e.g. Mailtrap's sandbox) to see the actual rendered email.
+- **Hallucination guardrails (§3.3 / §11)** — paste a video shorter than 2 minutes; verify the timeline tops out at the real ending and contains 2–4 entries (not the schema-default 5–12).
 
 ---
 
