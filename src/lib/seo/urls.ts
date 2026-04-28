@@ -51,8 +51,8 @@ export function publicUrl(path: string, locale: Locale): string {
  *  silently drops the og:image / twitter:image tags. */
 export const OG_IMAGE = {
   url: `${SITE_URL}/logo.png`,
-  width: 1252,
-  height: 1104,
+  width: 512,
+  height: 512,
 } as const;
 
 /** Tuple form for `twitter.images` (which expects string URLs). */

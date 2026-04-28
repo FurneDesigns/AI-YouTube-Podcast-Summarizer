@@ -104,8 +104,8 @@ export async function generateMetadata({
       images: [
         {
           url: `${SITE_URL}/logo.png`,
-          width: 1252,
-          height: 1104,
+          width: 512,
+          height: 512,
           alt: c.brand.tagline,
         },
       ],

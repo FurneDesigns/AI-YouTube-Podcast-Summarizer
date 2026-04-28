@@ -55,7 +55,7 @@ export async function generateMetadata({
       title: c.faqs.ogTitle,
       description: c.faqs.ogDescription,
       url: publicUrl("/faqs", locale),
-      images: [{ url: `${SITE_URL}/logo.png`, width: 1252, height: 1104 }],
+      images: [{ url: `${SITE_URL}/logo.png`, width: 512, height: 512 }],
     },
     twitter: {
       card: "summary_large_image",
