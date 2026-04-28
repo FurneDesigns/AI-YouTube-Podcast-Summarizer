@@ -223,7 +223,11 @@ export async function POST(req: Request) {
 
         let summary;
         try {
-          summary = await generateSummary(transcript.text, title);
+          summary = await generateSummary(
+            transcript.text,
+            title,
+            transcript.durationSeconds
+          );
         } catch (e) {
           console.error("[summarize] AI failure", e);
           sendError("AI_FAILURE", "The AI ran into a problem. Please try again.");

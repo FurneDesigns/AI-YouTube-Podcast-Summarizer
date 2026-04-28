@@ -45,6 +45,44 @@ function chunkTranscript(text: string, max = CHUNK_CHAR_BUDGET): string[] {
   return chunks;
 }
 
+/** Format `seconds` as `HH:MM:SS` (or `MM:SS` for sub-hour). Used to
+ *  hand the model an explicit upper-bound timestamp so it can't
+ *  hallucinate beyond the actual video length. */
+function formatHms(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const pad = (n: number) => n.toString().padStart(2, "0");
+  return h > 0 ? `${pad(h)}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+}
+
+/** Pick reasonable counts for `timeline` and `chapters` given the
+ *  video's duration. A 1-minute clip simply doesn't have 12 distinct
+ *  highlights — the schema-default "5-12" range pushed the model to
+ *  fabricate timestamps to fill it. We scale the floor and ceiling
+ *  with duration. */
+function densityForDuration(seconds: number): {
+  timelineMin: number;
+  timelineMax: number;
+  chaptersMin: number;
+  chaptersMax: number;
+} {
+  if (seconds < 120) {
+    return { timelineMin: 2, timelineMax: 4, chaptersMin: 1, chaptersMax: 3 };
+  }
+  if (seconds < 600) {
+    return { timelineMin: 3, timelineMax: 6, chaptersMin: 2, chaptersMax: 5 };
+  }
+  if (seconds < 1800) {
+    return { timelineMin: 4, timelineMax: 8, chaptersMin: 3, chaptersMax: 6 };
+  }
+  if (seconds < 3600) {
+    return { timelineMin: 5, timelineMax: 10, chaptersMin: 4, chaptersMax: 8 };
+  }
+  return { timelineMin: 6, timelineMax: 12, chaptersMin: 4, chaptersMax: 10 };
+}
+
 const FINAL_SYSTEM_PROMPT_BASE = `You are an expert editor who turns long-form video transcripts (podcasts, interviews, tutorials, talks, lectures) into a polished, structured editorial report.
 
 Always respond with VALID JSON matching this exact schema:
@@ -90,15 +128,36 @@ Rules:
 /** Build the final prompt with a hard language lock so the model can't
  *  drift to an unrelated language (we've seen GPT-4o-mini sometimes
  *  output Arabic/Chinese for English transcripts when the lock was
- *  only "same language as the source"). */
-function finalSystemPrompt(languageCode: string, languageName: string): string {
+ *  only "same language as the source"). The `durationSeconds` lock
+ *  prevents another failure mode: the model padding `timeline` and
+ *  `chapters` with fabricated timestamps beyond the actual video
+ *  length to meet the schema's count target. */
+function finalSystemPrompt(
+  languageCode: string,
+  languageName: string,
+  durationSeconds: number | null
+): string {
+  let durationBlock = "";
+  if (durationSeconds && durationSeconds > 0) {
+    const { timelineMin, timelineMax, chaptersMin, chaptersMax } =
+      densityForDuration(durationSeconds);
+    const upper = formatHms(durationSeconds);
+    durationBlock = `
+
+VIDEO DURATION — HARD LIMIT
+The source video is exactly ${Math.floor(durationSeconds)} seconds long (final timestamp ${upper}).
+Every "timestamp" you emit (in timeline[], chapters[], importantQuotes[].timestamp) MUST be ≤ ${upper}.
+Do NOT invent moments after ${upper}. If the transcript ends earlier than expected, stop the timeline/chapters at the real ending — do not pad.
+Aim for ${timelineMin}–${timelineMax} timeline entries and ${chaptersMin}–${chaptersMax} chapters appropriate to the duration; if the video genuinely doesn't have enough distinct moments, return fewer rather than fabricating.`;
+  }
+
   return `${FINAL_SYSTEM_PROMPT_BASE}
 
 OUTPUT LANGUAGE — NON-NEGOTIABLE
 The transcript language has been detected as "${languageName}" (ISO: ${languageCode}).
 Every prose value in the JSON (title, shortSummary, detailedSummary, professionalSummary, keyTakeaways[], timeline[].event/details, keyConcepts[].topic/points[], definitions[].definition, conclusions[], faq[].question/answer, importantQuotes[].text, actionItems[], topics[], keywords[]) MUST be written in ${languageName}.
 Do NOT translate the source. Do NOT switch to any other language. Set the JSON's "language" field to exactly "${languageCode}".
-If the transcript fragments look mixed, default to ${languageName}.`;
+If the transcript fragments look mixed, default to ${languageName}.${durationBlock}`;
 }
 
 function partialSystemPrompt(languageCode: string, languageName: string): string {
@@ -241,14 +300,18 @@ async function summarizeFinal(
   videoTitle: string,
   combinedDigest: string,
   langCode: string,
-  langName: string
+  langName: string,
+  durationSeconds: number | null
 ): Promise<StructuredSummary> {
   const res = await client.chat.completions.create({
     model: MODEL,
     temperature: 0.4,
     response_format: { type: "json_object" },
     messages: [
-      { role: "system", content: finalSystemPrompt(langCode, langName) },
+      {
+        role: "system",
+        content: finalSystemPrompt(langCode, langName, durationSeconds),
+      },
       {
         role: "user",
         content: `Video title: ${videoTitle}\n\nCombined section digests:\n\n${combinedDigest}`,
@@ -262,15 +325,50 @@ async function summarizeFinal(
   // Prevents a downstream "this video is in Arabic" mislabel even if
   // the model wrote half the strings in Arabic by accident.
   validated.language = langCode;
+  // Belt-and-braces: even with the prompt lock, gpt-4o-mini occasionally
+  // pads timeline/chapters past the real ending. Strip any entry whose
+  // timestamp parses to a value beyond the video's actual length.
+  if (durationSeconds && durationSeconds > 0) {
+    const cap = durationSeconds + 5; // tiny tolerance for rounding
+    validated.timeline = (validated.timeline ?? []).filter((t) =>
+      timestampWithin(t.timestamp, cap)
+    );
+    validated.chapters = (validated.chapters ?? []).filter((c) =>
+      timestampWithin(c.timestamp, cap)
+    );
+    validated.importantQuotes = (validated.importantQuotes ?? []).map((q) =>
+      q.timestamp && !timestampWithin(q.timestamp, cap)
+        ? { ...q, timestamp: undefined }
+        : q
+    );
+  }
   return validated;
+}
+
+/** Parse a `MM:SS`, `HH:MM:SS` or `MM:SS - MM:SS` timestamp and check
+ *  the *start* offset stays within `maxSeconds`. Tolerant of malformed
+ *  input — when we can't parse it, we accept the entry rather than
+ *  silently dropping content. */
+function timestampWithin(raw: string, maxSeconds: number): boolean {
+  const start = (raw.split(/\s*[-–]\s*/)[0] ?? "").trim();
+  const parts = start.split(":").map((p) => Number.parseInt(p, 10));
+  if (parts.some((n) => Number.isNaN(n))) return true;
+  let seconds = 0;
+  if (parts.length === 3) seconds = parts[0] * 3600 + parts[1] * 60 + parts[2];
+  else if (parts.length === 2) seconds = parts[0] * 60 + parts[1];
+  else if (parts.length === 1) seconds = parts[0];
+  else return true;
+  return seconds <= maxSeconds;
 }
 
 export async function generateSummary(
   transcript: string,
-  videoTitle: string
+  videoTitle: string,
+  durationSeconds?: number
 ): Promise<StructuredSummary> {
   const client = getClient();
   if (!client) return demoSummary(videoTitle, transcript);
+  const duration = durationSeconds && durationSeconds > 0 ? durationSeconds : null;
 
   try {
     // Lock the output language up-front so chunk-level digests don't
@@ -285,7 +383,8 @@ export async function generateSummary(
         videoTitle,
         chunks[0],
         langCode,
-        langName
+        langName,
+        duration
       );
     }
     const partials = await Promise.all(
@@ -301,7 +400,8 @@ export async function generateSummary(
       videoTitle,
       combined,
       langCode,
-      langName
+      langName,
+      duration
     );
   } catch (err) {
     console.error("[ai] summarization failed", err);
