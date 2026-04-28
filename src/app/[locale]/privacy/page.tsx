@@ -9,6 +9,8 @@ import { PageShell } from "@/components/page/shell";
 import { PageHero } from "@/components/page/page-hero";
 import { Prose } from "@/components/page/prose";
 import { getServerT } from "@/lib/i18n/server";
+import { isLocale, type Locale } from "@/lib/i18n/locales";
+import { publicUrl } from "@/lib/seo/urls";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -17,13 +19,32 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-export default async function PrivacyPage() {
+export default async function PrivacyPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
   const t = await getServerT();
+  const { locale: localeParam } = await params;
+  const locale: Locale = isLocale(localeParam) ? localeParam : "en";
   const PRIVACY_EMAIL = "privacy@hubly.app";
   const intro = t("privacy.intro");
   const [introA, introB] = intro.split("{emailLink}");
   const rights = t("privacy.rights.body");
   const [rightsA, rightsB] = rights.split("{emailLink}");
+  const breadcrumbsLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Hubly", item: publicUrl("/", locale) },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: t("privacy.eyebrow"),
+        item: publicUrl("/privacy", locale),
+      },
+    ],
+  };
 
   return (
     <PageShell>
@@ -82,6 +103,10 @@ export default async function PrivacyPage() {
 
         <blockquote>{t("privacy.quote")}</blockquote>
       </Prose>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsLd) }}
+      />
     </PageShell>
   );
 }

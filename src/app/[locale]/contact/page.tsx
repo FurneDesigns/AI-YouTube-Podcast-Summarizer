@@ -15,6 +15,8 @@ import { PageShell } from "@/components/page/shell";
 import { PageHero } from "@/components/page/page-hero";
 import { getServerT } from "@/lib/i18n/server";
 import { ContactForm } from "./contact-form";
+import { isLocale, type Locale } from "@/lib/i18n/locales";
+import { publicUrl } from "@/lib/seo/urls";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -50,8 +52,27 @@ const CHANNELS = [
   },
 ] as const;
 
-export default async function ContactPage() {
+export default async function ContactPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
   const t = await getServerT();
+  const { locale: localeParam } = await params;
+  const locale: Locale = isLocale(localeParam) ? localeParam : "en";
+  const breadcrumbsLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Hubly", item: publicUrl("/", locale) },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: t("contact.eyebrow"),
+        item: publicUrl("/contact", locale),
+      },
+    ],
+  };
   return (
     <PageShell>
       <PageHero
@@ -123,6 +144,10 @@ export default async function ContactPage() {
           <ContactForm />
         </div>
       </section>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsLd) }}
+      />
     </PageShell>
   );
 }

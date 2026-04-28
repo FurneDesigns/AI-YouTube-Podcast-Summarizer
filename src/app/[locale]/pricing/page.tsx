@@ -179,6 +179,24 @@ export default async function PricingPage({
       acceptedAnswer: { "@type": "Answer", text: t(a) },
     })),
   };
+  const breadcrumbsLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Hubly",
+        item: publicUrl("/", locale),
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: c.pricing.title,
+        item: publicUrl("/pricing", locale),
+      },
+    ],
+  };
 
   return (
     <PageShell>
@@ -310,6 +328,10 @@ export default async function PricingPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsLd) }}
       />
     </PageShell>
   );

@@ -10,6 +10,8 @@ import { PageShell } from "@/components/page/shell";
 import { PageHero } from "@/components/page/page-hero";
 import { Prose } from "@/components/page/prose";
 import { getServerT } from "@/lib/i18n/server";
+import { isLocale, type Locale } from "@/lib/i18n/locales";
+import { publicUrl } from "@/lib/seo/urls";
 
 export const metadata: Metadata = {
   title: "Terms",
@@ -32,13 +34,32 @@ function interpolate(
   return [a, node, b];
 }
 
-export default async function TermsPage() {
+export default async function TermsPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
   const t = await getServerT();
+  const { locale: localeParam } = await params;
+  const locale: Locale = isLocale(localeParam) ? localeParam : "en";
 
   const siteLink = <Link href="/">hubly.app</Link>;
   const helloLink = <a href={`mailto:${HELLO}`}>{HELLO}</a>;
   const securityLink = <a href={`mailto:${SECURITY}`}>{SECURITY}</a>;
   const billingLink = <a href={`mailto:${BILLING}`}>{BILLING}</a>;
+  const breadcrumbsLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Hubly", item: publicUrl("/", locale) },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: t("terms.eyebrow"),
+        item: publicUrl("/terms", locale),
+      },
+    ],
+  };
 
   return (
     <PageShell>
@@ -106,6 +127,10 @@ export default async function TermsPage() {
 
         <blockquote>{t("terms.tldr")}</blockquote>
       </Prose>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsLd) }}
+      />
     </PageShell>
   );
 }
