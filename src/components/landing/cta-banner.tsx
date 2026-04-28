@@ -2,32 +2,30 @@
  * CTA banner above the footer
  *
  * Editorial split layout: huge mixed-style headline left, big acid CTA
- * right, animated colour-shifting wash background.
+ * right, animated colour-shifting wash background. The primary CTA is
+ * auth-aware — anonymous visitors land on /sign-up, signed-in users go
+ * straight to /dashboard.
  *
  * Inputs: none.
  * Outputs: <section>.
  *
- * Dependencies: framer-motion, lucide-react, ui button, i18n.
+ * Dependencies: lucide-react, ui button, locale-link, server i18n,
+ *               current-user.
  */
-"use client";
-
-import { motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LocaleLink } from "@/components/i18n/locale-link";
-import { useT } from "@/lib/i18n/provider";
+import { getServerT } from "@/lib/i18n/server";
+import { getCurrentUser } from "@/lib/auth/current-user";
 
-export function CtaBanner() {
-  const t = useT();
+export async function CtaBanner() {
+  const t = await getServerT();
+  const user = await getCurrentUser();
+  const startHref = user ? "/dashboard" : "/sign-up";
+  const startLabel = user ? t("cta.button_logged") : t("cta.button");
   return (
     <section className="relative px-4 py-20">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-        className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] border border-white/8"
-      >
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] border border-white/8">
         <div className="absolute inset-0 -z-10">
           <div
             className="absolute inset-0 opacity-95"
@@ -60,19 +58,22 @@ export function CtaBanner() {
           </div>
 
           <div className="flex flex-col items-start gap-3 md:items-end">
-            <a href="#top">
+            <LocaleLink href={startHref}>
               <Button variant="acid" size="lg">
                 <Sparkles className="h-4 w-4" />
-                {t("nav.cta")}
+                {startLabel}
                 <ArrowRight className="h-4 w-4" />
               </Button>
-            </a>
-            <LocaleLink href="/pricing" className="text-sm text-white/75 hover:text-white underline-offset-4 hover:underline">
+            </LocaleLink>
+            <LocaleLink
+              href="/pricing"
+              className="text-sm text-white/75 hover:text-white underline-offset-4 hover:underline"
+            >
               {t("nav.pricing")} →
             </LocaleLink>
           </div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

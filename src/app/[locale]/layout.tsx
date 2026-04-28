@@ -1,11 +1,14 @@
 /**
  * [locale] root layout
  *
- * URL-based locale routing: every page lives under /en/* or /es/*.
+ * URL-based locale routing. English (the default) is served from bare
+ * paths (`/`, `/pricing`, …) — middleware silently rewrites them to
+ * the internal `[locale]/...` folder. Spanish lives under the `/es`
+ * prefix. Legacy `/en/*` URLs 301-redirect to the bare path.
+ *
  * This is the only layout that emits <html> + <body>; the locale is
- * resolved from the route segment param (so SEO sees the right
- * `lang` attribute and search engines can index each language at a
- * distinct URL).
+ * resolved from the route segment param so SEO sees the right `lang`
+ * attribute and search engines index one canonical URL per locale.
  *
  * Inputs: children, params.locale.
  * Outputs: <html><body> tree.
@@ -18,6 +21,8 @@ import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { CursorTracker } from "@/components/ui/cursor-tracker";
 import { LocaleProvider } from "@/lib/i18n/provider";
 import { isLocale, type Locale } from "@/lib/i18n/locales";
+import { getSeoCopy } from "@/lib/seo/strings";
+import { alternatesFor, publicUrl } from "@/lib/seo/urls";
 import "../globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -31,54 +36,68 @@ const instrumentSerif = Instrument_Serif({
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Hubly · The AI tool hub for makers",
-    template: "%s · Hubly",
-  },
-  description:
-    "Hubly is the editorial-first AI hub. Summarize YouTube and podcasts, transcribe audio, generate notes, outlines, key points and more — all from a single workspace.",
-  applicationName: "Hubly",
-  keywords: [
-    "AI tools",
-    "AI hub",
-    "AI workspace",
-    "YouTube summarizer",
-    "podcast summarizer",
-    "PDF summarizer",
-    "text summarizer",
-    "transcript generator",
-    "AI notes generator",
-    "key points extractor",
-    "content outline generator",
-    "research summary tool",
-    "AI writing assistant",
-    "AI media generator",
-  ],
-  authors: [{ name: "Hubly" }],
-  alternates: {
-    canonical: "/en",
-    languages: { en: "/en", es: "/es" },
-  },
-  openGraph: {
-    type: "website",
-    title: "Hubly · The AI tool hub for makers",
-    description:
-      "Every AI tool in one editorial-first workspace. Summarize, transcribe, outline, write — from a single hub.",
-    url: SITE_URL,
-    siteName: "Hubly",
-    locale: "en_US",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Hubly · The AI tool hub for makers",
-    description:
-      "Summarize YouTube, podcasts, PDFs and text. Generate notes, outlines, transcripts and more — from a single AI hub.",
-  },
-  robots: { index: true, follow: true },
-  category: "technology",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: localeParam } = await params;
+  const locale: Locale = isLocale(localeParam) ? localeParam : "en";
+  const c = getSeoCopy(locale);
+  const ogLocale = locale === "es" ? "es_ES" : "en_US";
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: c.layout.titleDefault,
+      template: c.layout.titleTemplate,
+    },
+    description: c.layout.description,
+    applicationName: "Hubly",
+    keywords: [
+      "AI tools",
+      "AI hub",
+      "AI workspace",
+      "YouTube summarizer",
+      "podcast summarizer",
+      "PDF summarizer",
+      "text summarizer",
+      "transcript generator",
+      "AI notes generator",
+      "key points extractor",
+      "content outline generator",
+      "research summary tool",
+      "AI writing assistant",
+      "AI media generator",
+    ],
+    authors: [{ name: "Hubly" }],
+    alternates: alternatesFor("/", locale),
+    openGraph: {
+      type: "website",
+      title: c.layout.ogTitle,
+      description: c.layout.ogDescription,
+      url: publicUrl("/", locale),
+      siteName: "Hubly",
+      locale: ogLocale,
+      alternateLocale: locale === "es" ? ["en_US"] : ["es_ES"],
+      images: [
+        {
+          url: `${SITE_URL}/og.png`,
+          width: 1200,
+          height: 630,
+          alt: c.brand.tagline,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: c.layout.ogTitle,
+      description: c.layout.twitterDescription,
+      images: [`${SITE_URL}/og.png`],
+    },
+    robots: { index: true, follow: true },
+    category: "technology",
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#050409",
@@ -112,13 +131,6 @@ export default async function LocaleLayout({
         <LocaleProvider locale={locale}>
           <div className="relative flex flex-1 flex-col">{children}</div>
         </LocaleProvider>
-        {/* FurneDesigns widget — loaded after-interactive so it doesn't
-            block the LCP. */}
-        <script
-          async
-          src="https://app.furnedesigns.com/fd-widget.js"
-          data-key="fd_hzshlpljusk"
-        />
       </body>
     </html>
   );

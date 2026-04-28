@@ -1,40 +1,96 @@
 {
   "system": "Hubly",
-  "summary": "Hubly summarizes YouTube videos and podcasts into structured AI output.",
+  "version": "2.0.0",
+  "summary": "Hubly is a 10-tool AI hub. The flagship live tool is the YouTube Video Summarizer; the rest are stub landings collecting waitlist signups. Every plan includes every tool, metered across three quotas: videoMinutes (video/audio), textTokens (text/knowledge) and mediaImages (image generation).",
+  "architecture": {
+    "stack": "Next.js 16 App Router, React 19 server components, TypeScript strict, Drizzle ORM + Neon Postgres, Tailwind v4, Stripe Checkout + webhooks, OpenAI API.",
+    "i18n": "URL-based locale routing under /[locale] with a server-side getServerT() helper and a client-side useT() hook. Supported UI locales: en, es. Hreflang and canonical URLs emitted on every page.",
+    "auth": "Custom auth using scrypt password hashes and HMAC-signed session cookies. Anonymous users are tracked server-side by hashed IP in the anon_usage table.",
+    "billing": "Stripe Checkout for upgrades, Stripe billing portal for plan management. Subscription state synced from webhooks into Postgres.",
+    "structuredData": [
+      "/ → WebSite + Organization + SoftwareApplication",
+      "/ai-tools → CollectionPage wrapping ItemList + BreadcrumbList + FAQPage",
+      "/ai-tools/{slug} → SoftwareApplication + BreadcrumbList (FAQPage on the live tool)",
+      "/pricing → Product + nested OfferCatalog + FAQPage"
+    ]
+  },
+  "tools": [
+    {
+      "id": "youtube-video-summarizer",
+      "status": "live",
+      "meter": "videoMinutes",
+      "pipeline": "transcript_cascade → chunking → partial_summaries → final_merge → validation → optional_translation → optional_subtitles"
+    },
+    { "id": "transcript-generator", "status": "stub", "meter": "videoMinutes" },
+    { "id": "text-summarizer", "status": "stub", "meter": "textTokens" },
+    { "id": "pdf-summarizer", "status": "stub", "meter": "textTokens" },
+    { "id": "ai-notes-generator", "status": "stub", "meter": "textTokens" },
+    { "id": "key-points-extractor", "status": "stub", "meter": "textTokens" },
+    { "id": "content-outline-generator", "status": "stub", "meter": "textTokens" },
+    { "id": "research-summary-tool", "status": "stub", "meter": "textTokens" },
+    { "id": "ai-writing-assistant", "status": "stub", "meter": "textTokens" },
+    { "id": "ai-media-generator", "status": "stub", "meter": "mediaImages" }
+  ],
   "pipeline": [
     {
       "step": 1,
       "name": "url_validation",
-      "description": "Extract videoId from any common YouTube URL form."
+      "description": "Extract videoId from any common YouTube URL form (watch, youtu.be, shorts, embed)."
     },
     {
       "step": 2,
-      "name": "transcript_fetch",
-      "description": "Pull captions via youtube-transcript. Errors with TRANSCRIPT_NOT_AVAILABLE if absent."
+      "name": "anonymous_quota_check",
+      "description": "If the request is unauthenticated, the IP is hashed and matched against anon_usage. Anonymous users get 1 video / 45 minutes total. Cookie clearing does not bypass this — enforcement is server-side."
     },
     {
       "step": 3,
-      "name": "chunking",
-      "description": "Split long transcripts into ~12k-character chunks at sentence boundaries."
+      "name": "user_quota_check",
+      "description": "Authenticated users have their plan-scoped videoMinutes meter checked before any AI call. Free is a lifetime cap (120 minutes); Starter / Pro / Business reset monthly."
     },
     {
       "step": 4,
-      "name": "partial_summaries",
-      "description": "For each chunk, generate a dense factual digest preserving names, numbers, frameworks."
+      "name": "transcript_cascade",
+      "description": "Resilient transcript fetcher tries providers in order: 1) youtube-transcript, 2) youtubei.js (Innertube), 3) Whisper transcription via OpenAI from extracted audio, 4) Supadata. First success wins. Returns segmented transcript with timestamps."
     },
     {
       "step": 5,
-      "name": "final_merge",
-      "description": "Combine digests into a single structured JSON summary using a JSON-mode model call."
+      "name": "chunking",
+      "description": "Split long transcripts into ~12k-character chunks at sentence boundaries to fit context windows while preserving semantic coherence."
     },
     {
       "step": 6,
+      "name": "partial_summaries",
+      "description": "Stream a dense factual digest per chunk via OpenAI (gpt-4o-mini by default), preserving names, numbers, frameworks and exact quotes."
+    },
+    {
+      "step": 7,
+      "name": "final_merge",
+      "description": "Combine digests into one structured JSON summary using a JSON-mode model call. Output includes the full editorial schema (title, summaries, takeaways, chapters, quotes, action items, topics, FAQ, timeline, key concepts, definitions, conclusions, keywords)."
+    },
+    {
+      "step": 8,
       "name": "validation",
-      "description": "Validate output with Zod schema before returning to the client."
+      "description": "Validate the final summary with Zod before returning to the client. Invalid output triggers AI_FAILURE."
+    },
+    {
+      "step": 9,
+      "name": "persistence",
+      "description": "If the user opts to save, persist the summary plus the full segmented transcript and an empty translations bag (jsonb)."
+    },
+    {
+      "step": 10,
+      "name": "translation_on_demand",
+      "description": "Translate summary + transcript into any of 12 supported languages. Result is cached on the saved summary to avoid duplicate AI calls."
+    },
+    {
+      "step": 11,
+      "name": "subtitle_export",
+      "description": "Generate SRT, VTT or TXT subtitles covering the full transcript. When source segments lack fine-grained timing, timestamps are distributed proportionally across heuristic-chunked cues so coverage is complete regardless of video length."
     }
   ],
   "models": {
-    "default": "gpt-4o-mini",
+    "summarization": "gpt-4o-mini",
+    "transcription": "whisper-1",
     "configurable": "OPENAI_MODEL env var"
   },
   "errors": [
@@ -42,6 +98,13 @@
     "TRANSCRIPT_NOT_AVAILABLE",
     "AI_FAILURE",
     "RATE_LIMIT",
+    "ANON_LIMIT_REACHED",
+    "USER_LIMIT_REACHED",
     "UNKNOWN"
-  ]
+  ],
+  "discoverability": {
+    "sitemaps": ["/sitemap.xml"],
+    "robots": ["/robots.txt"],
+    "machineFiles": ["/llms.txt", "/ai-profile.json", "/knowledge.json", "/services.json"]
+  }
 }

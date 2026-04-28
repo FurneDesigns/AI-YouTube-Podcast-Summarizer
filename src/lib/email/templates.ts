@@ -9,10 +9,16 @@
  * Dependencies: ./layout.
  */
 import { renderEmail } from "./layout";
+import { EMAIL_STRINGS, type EmailLocale } from "./strings";
 
 const SITE =
   process.env.NEXT_PUBLIC_SITE_URL ??
   "https://ai-you-tube-podcast-summarizer.vercel.app";
+
+function localePath(locale: EmailLocale, path: string): string {
+  const clean = path.startsWith("/") ? path : `/${path}`;
+  return `${SITE}/${locale}${clean}`;
+}
 
 export interface RenderedEmail {
   subject: string;
@@ -128,4 +134,167 @@ function escape(s: string): string {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+}
+
+/* ---------- Waitlist (user confirmation) ---------- */
+
+export function waitlistUserEmail(opts: {
+  toolName: string;
+  locale: EmailLocale;
+}): RenderedEmail {
+  const s = EMAIL_STRINGS[opts.locale].waitlistUser;
+  const html = renderEmail({
+    preheader: s.intro(opts.toolName),
+    eyebrow: s.eyebrow,
+    headline: s.headline(opts.toolName),
+    intro: s.intro(opts.toolName),
+    highlights: [
+      { label: s.highlightTool, value: opts.toolName },
+      { label: s.highlightStatus, value: s.highlightStatusValue },
+      { label: s.highlightLanguages, value: s.highlightLanguagesValue },
+    ],
+    callout: s.callout,
+    cta: { label: s.cta, href: localePath(opts.locale, "/ai-tools") },
+    secondaryLink: {
+      label: s.secondary,
+      href: localePath(opts.locale, "/pricing"),
+    },
+    signoff: EMAIL_STRINGS[opts.locale].base.signoff,
+  });
+  return {
+    subject: s.subject(opts.toolName),
+    html,
+    text: s.text(opts.toolName),
+  };
+}
+
+/* ---------- Waitlist (admin notification) ---------- */
+
+export function waitlistAdminEmail(opts: {
+  toolName: string;
+  email: string;
+  locale: EmailLocale;
+}): RenderedEmail {
+  const s = EMAIL_STRINGS.en.waitlistAdmin; // admin always English
+  const html = renderEmail({
+    preheader: s.intro(opts.toolName, opts.email),
+    eyebrow: s.eyebrow,
+    headline: s.headline,
+    intro: s.intro(opts.toolName, opts.email),
+    highlights: [
+      { label: "Tool", value: opts.toolName },
+      { label: "Email", value: opts.email },
+      { label: "Locale", value: opts.locale },
+      { label: "When", value: new Date().toUTCString() },
+    ],
+    cta: { label: s.cta, href: `${SITE}/dashboard` },
+    signoff: "— Hubly notifications",
+  });
+  return {
+    subject: s.subject(opts.toolName, opts.email),
+    html,
+    text: s.text(opts.toolName, opts.email, opts.locale),
+  };
+}
+
+/* ---------- Plan: purchase ---------- */
+
+export function planPurchaseEmail(opts: {
+  planName: string;
+  locale: EmailLocale;
+}): RenderedEmail {
+  const s = EMAIL_STRINGS[opts.locale].purchase;
+  const html = renderEmail({
+    preheader: s.intro(opts.planName),
+    eyebrow: s.eyebrow,
+    headline: s.headline(opts.planName),
+    intro: s.intro(opts.planName),
+    highlights: [{ label: "Plan", value: opts.planName }],
+    callout: s.callout,
+    cta: { label: s.cta, href: localePath(opts.locale, "/dashboard") },
+    signoff: EMAIL_STRINGS[opts.locale].base.signoff,
+  });
+  return { subject: s.subject(opts.planName), html, text: s.text(opts.planName) };
+}
+
+/* ---------- Plan: upgrade ---------- */
+
+export function planUpgradeEmail(opts: {
+  fromName: string;
+  toName: string;
+  locale: EmailLocale;
+}): RenderedEmail {
+  const s = EMAIL_STRINGS[opts.locale].upgrade;
+  const html = renderEmail({
+    preheader: s.intro(opts.fromName, opts.toName),
+    eyebrow: s.eyebrow,
+    headline: s.headline(opts.toName),
+    intro: s.intro(opts.fromName, opts.toName),
+    highlights: [
+      { label: "From", value: opts.fromName },
+      { label: "To", value: opts.toName },
+    ],
+    cta: { label: s.cta, href: localePath(opts.locale, "/dashboard") },
+    signoff: EMAIL_STRINGS[opts.locale].base.signoff,
+  });
+  return {
+    subject: s.subject(opts.toName),
+    html,
+    text: s.text(opts.fromName, opts.toName),
+  };
+}
+
+/* ---------- Plan: downgrade ---------- */
+
+export function planDowngradeEmail(opts: {
+  fromName: string;
+  toName: string;
+  locale: EmailLocale;
+}): RenderedEmail {
+  const s = EMAIL_STRINGS[opts.locale].downgrade;
+  const html = renderEmail({
+    preheader: s.intro(opts.fromName, opts.toName),
+    eyebrow: s.eyebrow,
+    headline: s.headline(opts.toName),
+    intro: s.intro(opts.fromName, opts.toName),
+    highlights: [
+      { label: "From", value: opts.fromName },
+      { label: "To", value: opts.toName },
+    ],
+    cta: { label: s.cta, href: localePath(opts.locale, "/dashboard") },
+    signoff: EMAIL_STRINGS[opts.locale].base.signoff,
+  });
+  return {
+    subject: s.subject(opts.toName),
+    html,
+    text: s.text(opts.fromName, opts.toName),
+  };
+}
+
+/* ---------- Plan: cancel ---------- */
+
+export function planCancelEmail(opts: {
+  planName: string;
+  periodEndIso: string;
+  locale: EmailLocale;
+}): RenderedEmail {
+  const s = EMAIL_STRINGS[opts.locale].cancel;
+  const html = renderEmail({
+    preheader: s.intro(opts.planName, opts.periodEndIso),
+    eyebrow: s.eyebrow,
+    headline: s.headline,
+    intro: s.intro(opts.planName, opts.periodEndIso),
+    highlights: [
+      { label: "Plan", value: opts.planName },
+      { label: "Access until", value: opts.periodEndIso },
+    ],
+    callout: s.callout,
+    cta: { label: s.cta, href: localePath(opts.locale, "/dashboard") },
+    signoff: EMAIL_STRINGS[opts.locale].base.signoff,
+  });
+  return {
+    subject: s.subject,
+    html,
+    text: s.text(opts.planName, opts.periodEndIso),
+  };
 }

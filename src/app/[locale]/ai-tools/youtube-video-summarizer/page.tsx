@@ -37,20 +37,38 @@ import { SIDEBAR_OFFSET_CLASS } from "@/components/page/shell";
 import { getServerT } from "@/lib/i18n/server";
 import { FAQ_KEYS } from "@/lib/landing/faq-keys";
 
-export const metadata: Metadata = {
-  title: "YouTube Video Summarizer · AI",
-  description:
-    "Paste any YouTube URL and get a structured AI summary with chapters, quotes, action items and FAQ. Works on podcasts, interviews, tutorials and talks.",
-  alternates: {
-    canonical: "/en/ai-tools/youtube-video-summarizer",
-    languages: {
-      en: "/en/ai-tools/youtube-video-summarizer",
-      es: "/es/ai-tools/youtube-video-summarizer",
-    },
-  },
-};
+import { isLocale, type Locale } from "@/lib/i18n/locales";
+import { getSeoCopy } from "@/lib/seo/strings";
+import { alternatesFor, publicUrl } from "@/lib/seo/urls";
 
-export default async function YoutubeSummarizerPage() {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: localeParam } = await params;
+  const locale: Locale = isLocale(localeParam) ? localeParam : "en";
+  const c = getSeoCopy(locale);
+  return {
+    title: c.youtubeTool.title,
+    description: c.youtubeTool.description,
+    alternates: alternatesFor(
+      "/ai-tools/youtube-video-summarizer",
+      locale
+    ),
+  };
+}
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
+
+export default async function YoutubeSummarizerPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: localeParam } = await params;
+  const locale: Locale = isLocale(localeParam) ? localeParam : "en";
+  const c = getSeoCopy(locale);
   const t = await getServerT();
   const faqLd = {
     "@context": "https://schema.org",
@@ -62,19 +80,48 @@ export default async function YoutubeSummarizerPage() {
     })),
   };
 
+  const ytUrl = publicUrl("/ai-tools/youtube-video-summarizer", locale);
   const appLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: t("brand.name"),
+    name: c.youtubeTool.appName,
     applicationCategory: "ProductivityApplication",
     operatingSystem: "Any",
-    description: t("hero.subtitle"),
-    offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+    url: ytUrl,
+    description: c.youtubeTool.appDescription,
+    inLanguage: locale,
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "EUR",
+      availability: "https://schema.org/InStock",
+    },
     aggregateRating: {
       "@type": "AggregateRating",
       ratingValue: "4.9",
       ratingCount: "127",
     },
+    publisher: { "@type": "Organization", name: "Hubly", url: SITE_URL },
+  };
+
+  const breadcrumbsLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Hubly", item: publicUrl("/", locale) },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: c.youtubeTool.breadcrumbCatalog,
+        item: publicUrl("/ai-tools", locale),
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: c.youtubeTool.breadcrumbTool,
+        item: ytUrl,
+      },
+    ],
   };
 
   return (
@@ -108,6 +155,10 @@ export default async function YoutubeSummarizerPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(appLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbsLd) }}
       />
     </main>
   );

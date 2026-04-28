@@ -1,16 +1,114 @@
 {
   "name": "Hubly",
-  "description": "AI YouTube & Podcast Summarizer — turn long videos into structured insight.",
+  "description": "Hubly is an editorial-first AI tool hub. One workspace, one plan, ten AI tools that summarize, transcribe, outline, generate notes and write across video, audio, text and media.",
   "url": "https://hubly.app",
-  "version": "1.0.0",
-  "license": "MIT",
+  "version": "2.0.0",
+  "license": "Proprietary",
   "languages": ["en", "es"],
+  "summaryLanguagesSupported": [
+    "en", "es", "fr", "de", "it", "pt", "ja", "ko", "zh", "ru", "ar", "hi"
+  ],
+  "tools": [
+    {
+      "id": "youtube-video-summarizer",
+      "url": "https://hubly.app/en/ai-tools/youtube-video-summarizer",
+      "status": "live",
+      "meter": "videoMinutes",
+      "description": "Paste any YouTube URL and get a structured summary with chapters, quotes, action items, FAQ, key concepts, definitions, conclusions and keywords."
+    },
+    {
+      "id": "transcript-generator",
+      "url": "https://hubly.app/en/ai-tools/transcript-generator",
+      "status": "stub",
+      "meter": "videoMinutes",
+      "description": "Generate accurate transcripts with speaker labels and timestamps from video and audio sources."
+    },
+    {
+      "id": "text-summarizer",
+      "url": "https://hubly.app/en/ai-tools/text-summarizer",
+      "status": "stub",
+      "meter": "textTokens",
+      "description": "Compress articles, essays and long-form text into structured summaries."
+    },
+    {
+      "id": "pdf-summarizer",
+      "url": "https://hubly.app/en/ai-tools/pdf-summarizer",
+      "status": "stub",
+      "meter": "textTokens",
+      "description": "Summarize PDF documents with chapters, key concepts and action items."
+    },
+    {
+      "id": "ai-notes-generator",
+      "url": "https://hubly.app/en/ai-tools/ai-notes-generator",
+      "status": "stub",
+      "meter": "textTokens",
+      "description": "Turn any source into Cornell-style or outline-style study notes."
+    },
+    {
+      "id": "key-points-extractor",
+      "url": "https://hubly.app/en/ai-tools/key-points-extractor",
+      "status": "stub",
+      "meter": "textTokens",
+      "description": "Extract the strongest takeaways and arguments from any source."
+    },
+    {
+      "id": "content-outline-generator",
+      "url": "https://hubly.app/en/ai-tools/content-outline-generator",
+      "status": "stub",
+      "meter": "textTokens",
+      "description": "Generate hierarchical content outlines for articles, videos and courses."
+    },
+    {
+      "id": "research-summary-tool",
+      "url": "https://hubly.app/en/ai-tools/research-summary-tool",
+      "status": "stub",
+      "meter": "textTokens",
+      "description": "Summarize academic papers and research with method, findings and limitations."
+    },
+    {
+      "id": "ai-writing-assistant",
+      "url": "https://hubly.app/en/ai-tools/ai-writing-assistant",
+      "status": "stub",
+      "meter": "textTokens",
+      "description": "AI writing assistant for drafts, rewrites, tone shifts and structure edits."
+    },
+    {
+      "id": "ai-media-generator",
+      "url": "https://hubly.app/en/ai-tools/ai-media-generator",
+      "status": "stub",
+      "meter": "mediaImages",
+      "description": "Generate images and visual assets from prompts."
+    }
+  ],
+  "meters": [
+    {
+      "id": "videoMinutes",
+      "label": "Minutes",
+      "description": "Counts video and audio minutes processed across YouTube summarizer and transcript generator."
+    },
+    {
+      "id": "textTokens",
+      "label": "Tokens",
+      "description": "Counts model tokens for every text and knowledge tool."
+    },
+    {
+      "id": "mediaImages",
+      "label": "Images",
+      "description": "Counts generated images for the media tool."
+    }
+  ],
   "inputs": [
     {
       "name": "youtube_url",
       "type": "string",
       "required": true,
-      "description": "Public YouTube video URL (watch, youtu.be, shorts, embed)."
+      "description": "Public YouTube video URL — watch, youtu.be, shorts or embed form. Used by the YouTube summarizer."
+    },
+    {
+      "name": "target_language",
+      "type": "string",
+      "required": false,
+      "description": "ISO 639-1 code to translate the structured summary and full transcript. Cached per video on the server."
     }
   ],
   "outputs": [
@@ -26,21 +124,72 @@
         "importantQuotes": "{ text, speaker?, timestamp? }[]",
         "actionItems": "string[]",
         "topics": "string[]",
-        "faq": "{ question, answer }[]"
+        "faq": "{ question, answer }[]",
+        "timeline": "{ timestamp, label, summary }[]",
+        "keyConcepts": "{ term, definition }[]",
+        "definitions": "{ term, definition }[]",
+        "conclusions": "string[]",
+        "keywords": "string[]"
       }
+    },
+    {
+      "name": "transcript",
+      "type": "object",
+      "description": "Full transcript with per-segment timestamps. Translatable on demand.",
+      "schema": {
+        "segments": "{ start, end, text, speaker? }[]",
+        "language": "string"
+      }
+    },
+    {
+      "name": "subtitles",
+      "type": "string",
+      "formats": ["srt", "vtt", "txt"],
+      "description": "Subtitle export covering the full transcript regardless of length. Timestamps are AI-distributed when only chapter timings are available."
     }
   ],
   "endpoints": [
     {
       "method": "POST",
       "path": "/api/summarize",
-      "body": { "url": "string" }
+      "body": { "url": "string" },
+      "streaming": "ndjson"
+    },
+    {
+      "method": "POST",
+      "path": "/api/translate",
+      "body": { "summaryId": "string", "language": "string" }
+    },
+    {
+      "method": "GET",
+      "path": "/api/subtitles",
+      "query": { "summaryId": "string", "format": "srt|vtt|txt", "lang": "string?" }
     }
   ],
+  "limits": {
+    "anonymous": {
+      "videos": 1,
+      "videoMinutes": 45,
+      "enforcement": "server-side IP tracking"
+    },
+    "free": { "videoMinutes": 120, "scope": "total" },
+    "starter": { "videoMinutes": 600, "scope": "monthly" },
+    "pro": { "videoMinutes": 1800, "scope": "monthly" },
+    "business": { "videoMinutes": 6000, "scope": "monthly" }
+  },
   "useCases": [
-    "summarize a podcast episode",
-    "extract chapters from a tutorial",
-    "find quotes from an interview",
-    "produce study notes from a talk"
-  ]
+    "summarize a 2-hour podcast episode into chapters and quotes",
+    "extract step-by-step instructions from a tutorial",
+    "pull the strongest quotes from an interview",
+    "turn a lecture into Cornell-style study notes",
+    "generate SRT/VTT subtitles for a long-form video",
+    "translate a structured summary into 12+ languages",
+    "outline a research paper with methods and findings"
+  ],
+  "policies": {
+    "dataRetention": "Transcripts are processed in memory. Only summaries the user explicitly saves are persisted.",
+    "translationsCache": "Translations are cached per video on the user's saved summary to avoid duplicate AI calls.",
+    "ai_only": "All summaries are produced by validated AI calls — no manual editorial."
+  },
+  "contact": "hello@hubly.app"
 }

@@ -18,10 +18,27 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import {
   findSubscriptionByCustomerId,
+  findUserById,
+  getSubscription,
   upsertSubscription,
 } from "@/lib/db/store";
 import { getStripe } from "@/lib/stripe/client";
-import { syncFromSubscriptionEvent } from "@/lib/stripe/sync";
+import { planFromPrice, syncFromSubscriptionEvent } from "@/lib/stripe/sync";
+import { PLANS, type PlanId } from "@/types/account";
+import {
+  sendPlanCancelEmail,
+  sendPlanDowngradeEmail,
+  sendPlanPurchaseEmail,
+  sendPlanUpgradeEmail,
+} from "@/lib/email/send";
+import { pickEmailLocale } from "@/lib/email/strings";
+
+const PLAN_RANK: Record<PlanId, number> = {
+  free: 0,
+  starter: 1,
+  pro: 2,
+  business: 3,
+};
 
 export const runtime = "nodejs";
 // Webhook handlers must read the raw body for signature verification.
@@ -58,7 +75,7 @@ export async function POST(req: Request) {
         break;
       case "customer.subscription.created":
       case "customer.subscription.updated":
-        await syncFromSubscriptionEvent(event.data.object);
+        await handleSubscriptionUpsert(event.data.object);
         break;
       case "customer.subscription.deleted":
         await handleSubscriptionDeleted(event.data.object);
@@ -86,7 +103,65 @@ async function handleCheckoutCompleted(
       ? session.subscription
       : session.subscription.id;
   const sub = await stripe.subscriptions.retrieve(subId);
+
+  // Snapshot the prior plan BEFORE syncing so we can detect new purchases
+  // and send the right email.
+  const customerId =
+    typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+  const prior = await findSubscriptionByCustomerId(customerId);
+  const priorPlan: PlanId = prior?.plan ?? "free";
+
   await syncFromSubscriptionEvent(sub);
+
+  const item = sub.items.data[0];
+  const newPlan: PlanId = planFromPrice(item?.price);
+
+  // checkout.session.completed = first activation; only treat as a
+  // purchase email when the prior plan was free.
+  if (priorPlan === "free" && newPlan !== "free") {
+    await sendUserPlanEmail({
+      userId: prior?.userId ?? resolveUserIdFromSub(sub),
+      kind: "purchase",
+      plan: newPlan,
+    });
+  }
+}
+
+async function handleSubscriptionUpsert(
+  sub: Stripe.Subscription
+): Promise<void> {
+  const customerId =
+    typeof sub.customer === "string" ? sub.customer : sub.customer.id;
+  const prior = await findSubscriptionByCustomerId(customerId);
+  const priorPlan: PlanId = prior?.plan ?? "free";
+
+  await syncFromSubscriptionEvent(sub);
+
+  const item = sub.items.data[0];
+  const newPlan: PlanId = planFromPrice(item?.price);
+
+  if (newPlan === priorPlan) return; // no transition → no email
+  // checkout.session.completed handles the free → paid first-purchase
+  // case; we skip it here to avoid duplicate emails.
+  if (priorPlan === "free" && newPlan !== "free") return;
+
+  const userId = prior?.userId ?? resolveUserIdFromSub(sub);
+  if (!userId) return;
+  if (PLAN_RANK[newPlan] > PLAN_RANK[priorPlan]) {
+    await sendUserPlanEmail({
+      userId,
+      kind: "upgrade",
+      from: priorPlan,
+      to: newPlan,
+    });
+  } else {
+    await sendUserPlanEmail({
+      userId,
+      kind: "downgrade",
+      from: priorPlan,
+      to: newPlan,
+    });
+  }
 }
 
 async function handleSubscriptionDeleted(
@@ -96,6 +171,7 @@ async function handleSubscriptionDeleted(
     typeof sub.customer === "string" ? sub.customer : sub.customer.id;
   const local = await findSubscriptionByCustomerId(customerId);
   if (!local) return;
+  const priorPlan: PlanId = local.plan;
   await upsertSubscription({
     userId: local.userId,
     plan: "free",
@@ -103,4 +179,79 @@ async function handleSubscriptionDeleted(
     stripeSubscriptionId: undefined,
     periodStart: Date.now(),
   });
+
+  if (priorPlan !== "free") {
+    const periodEndSec =
+      sub.items.data[0]?.current_period_end ??
+      (sub as unknown as { current_period_end?: number }).current_period_end ??
+      Math.floor(Date.now() / 1000);
+    const periodEndIso = new Date(periodEndSec * 1000).toUTCString();
+    await sendUserPlanEmail({
+      userId: local.userId,
+      kind: "cancel",
+      plan: priorPlan,
+      periodEndIso,
+    });
+  }
+}
+
+function resolveUserIdFromSub(sub: Stripe.Subscription): string | null {
+  const meta = sub.metadata?.userId;
+  return typeof meta === "string" ? meta : null;
+}
+
+type PlanEmailJob =
+  | { userId: string | null; kind: "purchase"; plan: PlanId }
+  | { userId: string | null; kind: "upgrade"; from: PlanId; to: PlanId }
+  | { userId: string | null; kind: "downgrade"; from: PlanId; to: PlanId }
+  | {
+      userId: string | null;
+      kind: "cancel";
+      plan: PlanId;
+      periodEndIso: string;
+    };
+
+async function sendUserPlanEmail(job: PlanEmailJob): Promise<void> {
+  if (!job.userId) return;
+  // Fetch fresh user (post-sync) so we have email + locale.
+  const user = await findUserById(job.userId);
+  if (!user) return;
+  // The cancel handler may run before subscriptions row reflects the
+  // user's locale — fall back to the row we just upserted.
+  const sub = await getSubscription(job.userId).catch(() => null);
+  const locale = pickEmailLocale(user.locale ?? (sub ? "en" : "en"));
+  const email = user.email;
+
+  try {
+    if (job.kind === "purchase") {
+      await sendPlanPurchaseEmail({
+        email,
+        planName: PLANS[job.plan].name,
+        locale,
+      });
+    } else if (job.kind === "upgrade") {
+      await sendPlanUpgradeEmail({
+        email,
+        fromName: PLANS[job.from].name,
+        toName: PLANS[job.to].name,
+        locale,
+      });
+    } else if (job.kind === "downgrade") {
+      await sendPlanDowngradeEmail({
+        email,
+        fromName: PLANS[job.from].name,
+        toName: PLANS[job.to].name,
+        locale,
+      });
+    } else if (job.kind === "cancel") {
+      await sendPlanCancelEmail({
+        email,
+        planName: PLANS[job.plan].name,
+        periodEndIso: job.periodEndIso,
+        locale,
+      });
+    }
+  } catch (err) {
+    console.error("[stripe] plan email failed", { kind: job.kind, err });
+  }
 }

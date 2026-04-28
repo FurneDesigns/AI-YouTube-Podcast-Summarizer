@@ -86,47 +86,50 @@ export function HubToolJumpNav() {
       className="relative z-10 mb-12 px-4"
     >
       <div className="mx-auto max-w-6xl">
-        <div className="overflow-x-auto rounded-3xl border border-white/8 bg-[var(--ink-0)]/70 backdrop-blur-xl backdrop-saturate-150 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <ul className="flex items-center gap-1 p-1.5">
-            <li className="shrink-0 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
+        <div className="rounded-3xl border border-white/8 bg-[var(--ink-0)]/70 p-2 backdrop-blur-xl backdrop-saturate-150 md:p-1.5">
+          {/* Mobile: stacked label + wrapping chip grid so nothing
+              clips. md+: single inline row matching the original
+              catalog-strip look. */}
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-1">
+            <span className="px-3 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45 md:py-1.5">
               {t("tools_index.jump.label")}
-            </li>
-            {CATEGORIES.map((cat) => {
-              const Icon = cat.icon;
-              const isActive = activeId === cat.id;
-              const count = TOOLS.filter(
-                (tool) => tool.meter === cat.meter
-              ).length;
-              return (
-                <li key={cat.id} className="shrink-0">
-                  <a
-                    href={`#${cat.id}`}
-                    className={cn(
-                      "group inline-flex items-center gap-2 rounded-2xl border px-3 py-1.5 text-xs transition-colors",
-                      isActive
-                        ? "border-[var(--acid)]/40 bg-[var(--acid)]/12 text-foreground"
-                        : "border-white/8 bg-white/[0.02] text-foreground/65 hover:border-white/20 hover:text-foreground"
-                    )}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    <span className="whitespace-nowrap">
-                      {t(cat.labelKey)}
-                    </span>
-                    <span
+            </span>
+            <ul className="flex flex-wrap gap-1.5 md:flex-nowrap md:gap-1">
+              {CATEGORIES.map((cat) => {
+                const Icon = cat.icon;
+                const isActive = activeId === cat.id;
+                const count = TOOLS.filter(
+                  (tool) => tool.meter === cat.meter
+                ).length;
+                return (
+                  <li key={cat.id} className="min-w-0">
+                    <a
+                      href={`#${cat.id}`}
                       className={cn(
-                        "inline-flex h-4 min-w-[18px] items-center justify-center rounded-full px-1 font-mono text-[10px] tabular-nums",
+                        "group inline-flex items-center gap-2 rounded-2xl border px-3 py-1.5 text-xs transition-colors",
                         isActive
-                          ? "bg-[var(--acid)]/25 text-[var(--acid)]"
-                          : "bg-white/[0.08] text-foreground/55"
+                          ? "border-[var(--acid)]/40 bg-[var(--acid)]/12 text-foreground"
+                          : "border-white/8 bg-white/[0.02] text-foreground/65 hover:border-white/20 hover:text-foreground"
                       )}
                     >
-                      {count}
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+                      <Icon className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{t(cat.labelKey)}</span>
+                      <span
+                        className={cn(
+                          "inline-flex h-4 min-w-[18px] shrink-0 items-center justify-center rounded-full px-1 font-mono text-[10px] tabular-nums",
+                          isActive
+                            ? "bg-[var(--acid)]/25 text-[var(--acid)]"
+                            : "bg-white/[0.08] text-foreground/55"
+                        )}
+                      >
+                        {count}
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
       </div>
     </nav>

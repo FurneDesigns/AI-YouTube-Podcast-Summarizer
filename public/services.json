@@ -1,17 +1,164 @@
 {
+  "name": "Hubly",
+  "url": "https://hubly.app",
+  "version": "2.0.0",
   "services": [
     {
-      "name": "summarize",
-      "description": "Generate a structured summary from a public YouTube URL.",
+      "id": "summarize-youtube",
+      "name": "YouTube Video Summarizer",
+      "status": "live",
+      "description": "Summarize any public YouTube video into a structured editorial document with chapters, quotes, action items, FAQ, key concepts, definitions, conclusions and keywords.",
       "endpoint": "POST /api/summarize",
       "input": { "url": "string" },
-      "output": "SummarizeResponse"
+      "output": "SummarizeResponse",
+      "streaming": "ndjson"
+    },
+    {
+      "id": "translate-summary",
+      "name": "Translate summary",
+      "status": "live",
+      "description": "Translate an existing saved summary and its full transcript into any of 12 supported languages. Result is cached on the summary so future reads are free.",
+      "endpoint": "POST /api/translate",
+      "input": { "summaryId": "string", "language": "string" },
+      "output": "TranslatedSummary"
+    },
+    {
+      "id": "export-subtitles",
+      "name": "Export subtitles",
+      "status": "live",
+      "description": "Generate SRT, VTT or plain TXT subtitles from a saved summary's transcript. Covers the entire transcript regardless of length; timestamps are AI-distributed when source timing is sparse.",
+      "endpoint": "GET /api/subtitles",
+      "input": {
+        "summaryId": "string",
+        "format": "srt | vtt | txt",
+        "lang": "string?"
+      },
+      "output": "text/plain"
+    },
+    {
+      "id": "transcript-generator",
+      "status": "stub",
+      "description": "Generate transcripts with speakers and timestamps from video and audio sources. Waitlist."
+    },
+    {
+      "id": "text-summarizer",
+      "status": "stub",
+      "description": "Summarize articles, essays and long-form text. Waitlist."
+    },
+    {
+      "id": "pdf-summarizer",
+      "status": "stub",
+      "description": "Summarize PDFs into structured insight. Waitlist."
+    },
+    {
+      "id": "ai-notes-generator",
+      "status": "stub",
+      "description": "Turn any source into Cornell or outline notes. Waitlist."
+    },
+    {
+      "id": "key-points-extractor",
+      "status": "stub",
+      "description": "Surface the strongest takeaways from any source. Waitlist."
+    },
+    {
+      "id": "content-outline-generator",
+      "status": "stub",
+      "description": "Generate hierarchical content outlines. Waitlist."
+    },
+    {
+      "id": "research-summary-tool",
+      "status": "stub",
+      "description": "Summarize research papers with method, findings, limitations. Waitlist."
+    },
+    {
+      "id": "ai-writing-assistant",
+      "status": "stub",
+      "description": "AI writing assistant for drafts, rewrites and tone shifts. Waitlist."
+    },
+    {
+      "id": "ai-media-generator",
+      "status": "stub",
+      "description": "Image and visual asset generation from prompts. Waitlist."
     }
   ],
+  "meters": [
+    {
+      "id": "videoMinutes",
+      "label": "Video minutes",
+      "appliesTo": ["youtube-video-summarizer", "transcript-generator"]
+    },
+    {
+      "id": "textTokens",
+      "label": "Tokens",
+      "appliesTo": [
+        "text-summarizer",
+        "pdf-summarizer",
+        "ai-notes-generator",
+        "key-points-extractor",
+        "content-outline-generator",
+        "research-summary-tool",
+        "ai-writing-assistant"
+      ]
+    },
+    {
+      "id": "mediaImages",
+      "label": "Images",
+      "appliesTo": ["ai-media-generator"]
+    }
+  ],
+  "anonymous": {
+    "videoMinutes": 45,
+    "videos": 1,
+    "scope": "lifetime-per-ip",
+    "note": "Server-side enforcement via hashed IP — clearing cookies does not reset."
+  },
   "plans": [
-    { "id": "free", "price": "€0", "hours": 2, "scope": "total" },
-    { "id": "starter", "price": "€9/mo", "hours": 10, "scope": "monthly" },
-    { "id": "pro", "price": "€19/mo", "hours": 30, "scope": "monthly" },
-    { "id": "business", "price": "€49/mo", "hours": 100, "scope": "monthly" }
-  ]
+    {
+      "id": "free",
+      "price": "€0",
+      "scope": "total",
+      "videoMinutes": 120,
+      "textTokens": 50000,
+      "mediaImages": 10,
+      "tools": "all 10"
+    },
+    {
+      "id": "starter",
+      "price": "€9/mo",
+      "scope": "monthly",
+      "videoMinutes": 600,
+      "textTokens": 500000,
+      "mediaImages": 50,
+      "tools": "all 10"
+    },
+    {
+      "id": "pro",
+      "price": "€19/mo",
+      "scope": "monthly",
+      "videoMinutes": 1800,
+      "textTokens": 2000000,
+      "mediaImages": 200,
+      "tools": "all 10",
+      "highlighted": true
+    },
+    {
+      "id": "business",
+      "price": "€49/mo",
+      "scope": "monthly",
+      "videoMinutes": 6000,
+      "textTokens": 8000000,
+      "mediaImages": 800,
+      "tools": "all 10"
+    }
+  ],
+  "billing": {
+    "provider": "Stripe",
+    "checkout": "Stripe Checkout",
+    "manage": "Stripe Billing Portal at /dashboard (Manage plan)"
+  },
+  "supportedSummaryLanguages": [
+    "en", "es", "fr", "de", "it", "pt", "ja", "ko", "zh", "ru", "ar", "hi"
+  ],
+  "uiLanguages": ["en", "es"],
+  "contact": "hello@hubly.app"
 }

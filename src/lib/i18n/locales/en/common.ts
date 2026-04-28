@@ -8,13 +8,14 @@
 export const common: Record<string, string> = {
   /* Brand */
   "brand.name": "Hubly",
-  "brand.tagline": "AI YouTube & Podcast Summarizer",
+  "brand.tagline": "The AI tool hub for makers",
 
   /* Nav */
   "nav.product": "Product",
   "nav.tools": "AI Tools",
   "nav.pricing": "Pricing",
   "nav.docs": "Docs",
+  "nav.faqs": "FAQs",
   "nav.signin": "Sign in",
   "nav.cta": "Try free",
   "nav.language": "Language",

@@ -61,14 +61,18 @@ export async function createUser(input: {
   email: string;
   passwordHash: string;
   name: string;
+  /** UI locale at signup; defaults to 'en' so old call-sites keep working. */
+  locale?: string;
 }): Promise<User> {
   const db = getDb();
   if (!db) return fsStore.createUser(input);
+  const locale = input.locale === "es" ? "es" : "en";
   const user: User = {
     id: newId(),
     email: input.email.trim().toLowerCase(),
     passwordHash: input.passwordHash,
     name: input.name.trim(),
+    locale,
     createdAt: Date.now(),
     emailVerifiedAt: null,
   };

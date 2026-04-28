@@ -82,6 +82,7 @@ export function Footer() {
                 { href: "/ai-tools", label: t("nav.tools") },
                 { href: "/pricing", label: t("nav.pricing") },
                 { href: "/docs", label: t("nav.docs") },
+                { href: "/faqs", label: t("nav.faqs") },
                 { href: "/contact", label: t("footer.links.contact") },
               ]}
             />

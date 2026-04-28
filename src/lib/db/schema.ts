@@ -38,11 +38,41 @@ export const users = pgTable(
     email: text("email").notNull(),
     passwordHash: text("password_hash").notNull(),
     name: text("name").notNull(),
+    /** UI locale captured at signup. Used to localize transactional
+     *  emails (welcome, billing, lifecycle). Default 'en' so older
+     *  rows continue to send a sensible English template. */
+    locale: text("locale").notNull().default("en"),
     createdAt: bigint("created_at", { mode: "number" }).notNull(),
     emailVerifiedAt: bigint("email_verified_at", { mode: "number" }),
   },
   (t) => ({
     emailUnique: uniqueIndex("users_email_unique").on(t.email),
+  })
+);
+
+/**
+ * Waitlist signups for tools that haven't shipped yet. One row per
+ * (email, slug) so the same person on multiple waitlists is fine.
+ * Captures locale so we can email them in their language when the
+ * tool launches.
+ */
+export const waitlistSignups = pgTable(
+  "waitlist_signups",
+  {
+    id: text("id").primaryKey(),
+    email: text("email").notNull(),
+    toolSlug: text("tool_slug").notNull(),
+    locale: text("locale").notNull().default("en"),
+    userAgent: text("user_agent"),
+    referer: text("referer"),
+    createdAt: bigint("created_at", { mode: "number" }).notNull(),
+  },
+  (t) => ({
+    emailToolUnique: uniqueIndex("waitlist_email_tool_unique").on(
+      t.email,
+      t.toolSlug
+    ),
+    toolIdx: index("waitlist_tool_idx").on(t.toolSlug),
   })
 );
 

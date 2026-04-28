@@ -83,6 +83,8 @@ export interface User {
   passwordHash: string;
   /** Display name. */
   name: string;
+  /** UI locale captured at signup. Drives transactional email language. */
+  locale: string;
   createdAt: number; // epoch ms
   /** epoch ms when the user clicked the email confirmation link, null until verified. */
   emailVerifiedAt: number | null;

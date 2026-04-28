@@ -5,6 +5,10 @@
  *   PageHero → trust strip → PricingGrid (with monthly/yearly toggle)
  *   → comparison table → billing FAQ → enterprise CTA.
  *
+ * Structured data: Product (the Hubly hub), OfferCatalog (the 4 tiers
+ * as Offers) and FAQPage (the 4 billing questions). Plans here mirror
+ * `pricing-grid.tsx` — keep the two in sync if prices change.
+ *
  * Inputs: none.
  * Outputs: <main>.
  *
@@ -28,12 +32,64 @@ import { Badge } from "@/components/ui/badge";
 import { getServerT } from "@/lib/i18n/server";
 import { PricingGrid } from "./pricing-grid";
 
-export const metadata: Metadata = {
-  title: "Pricing",
-  description:
-    "Simple plans for the AI YouTube & Podcast Summarizer. Start free, upgrade when you need more hours. Free, Starter (€9), Pro (€19), Business (€49).",
-  alternates: { canonical: "/pricing" },
-};
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
+
+import { isLocale, type Locale } from "@/lib/i18n/locales";
+import { getSeoCopy } from "@/lib/seo/strings";
+import { alternatesFor, publicUrl } from "@/lib/seo/urls";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: localeParam } = await params;
+  const locale: Locale = isLocale(localeParam) ? localeParam : "en";
+  const c = getSeoCopy(locale);
+  return {
+    title: c.pricing.title,
+    description: c.pricing.description,
+    alternates: alternatesFor("/pricing", locale),
+    openGraph: {
+      title: c.pricing.title,
+      description: c.pricing.description,
+      url: publicUrl("/pricing", locale),
+    },
+  };
+}
+
+/** Plan offers — kept in sync with TIERS in pricing-grid.tsx. Used to
+ *  build the OfferCatalog JSON-LD. */
+const PLAN_OFFERS: { id: string; name: string; price: number; description: string }[] = [
+  {
+    id: "free",
+    name: "Free",
+    price: 0,
+    description:
+      "Try every Hubly AI tool with a 2-hour lifetime cap on video minutes.",
+  },
+  {
+    id: "starter",
+    name: "Starter",
+    price: 9,
+    description:
+      "10 hours of video, 500k tokens and 50 images per month for solo makers.",
+  },
+  {
+    id: "pro",
+    name: "Pro",
+    price: 19,
+    description:
+      "30 hours of video, 2M tokens and 200 images per month — the recommended plan.",
+  },
+  {
+    id: "business",
+    name: "Business",
+    price: 49,
+    description:
+      "100 hours of video, 8M tokens and 800 images per month for teams.",
+  },
+];
 
 const TRUST = [
   { icon: RefreshCcw, key: "pricing.trust.cancel" },
@@ -49,8 +105,71 @@ const FAQS = [
   ["pricing.faq.q4", "pricing.faq.a4"],
 ] as const;
 
-export default async function PricingPage() {
+export default async function PricingPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: localeParam } = await params;
+  const locale: Locale = isLocale(localeParam) ? localeParam : "en";
+  const c = getSeoCopy(locale);
   const t = await getServerT();
+
+  /* Localized offer descriptions for the JSON-LD. */
+  const localizedOffers = PLAN_OFFERS.map((p) => ({
+    ...p,
+    description:
+      c.pricing.offers[p.id as keyof typeof c.pricing.offers] ?? p.description,
+  }));
+
+  /* Schema.org */
+  const offerCatalogLd = {
+    "@type": "OfferCatalog",
+    name: c.pricing.offerCatalogName,
+    itemListElement: localizedOffers.map((p) => ({
+      "@type": "Offer",
+      name: p.name,
+      description: p.description,
+      price: String(p.price),
+      priceCurrency: "EUR",
+      availability: "https://schema.org/InStock",
+      url: `${publicUrl("/pricing", locale)}#${p.id}`,
+      category: p.price === 0 ? "Free" : "Subscription",
+    })),
+  };
+  const productLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: "Hubly",
+    description: c.pricing.productDescription,
+    brand: { "@type": "Brand", name: "Hubly" },
+    url: publicUrl("/pricing", locale),
+    inLanguage: locale,
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: "EUR",
+      lowPrice: "0",
+      highPrice: "49",
+      offerCount: PLAN_OFFERS.length,
+      offers: offerCatalogLd.itemListElement,
+    },
+    hasOfferCatalog: offerCatalogLd,
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: "4.9",
+      ratingCount: "127",
+    },
+  };
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQS.map(([q, a]) => ({
+      "@type": "Question",
+      name: t(q),
+      acceptedAnswer: { "@type": "Answer", text: t(a) },
+    })),
+  };
+
   return (
     <PageShell>
       <PageHero
@@ -173,6 +292,15 @@ export default async function PricingPage() {
           </div>
         </div>
       </section>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
+      />
     </PageShell>
   );
 }

@@ -10,27 +10,20 @@
  */
 import type { Metadata } from "next";
 import { NavServer } from "@/components/landing/nav-server";
+import { stubToolMetadata } from "@/components/hub/tool-stub-metadata";
 import { ToolSidebar } from "@/components/layout/tool-sidebar";
 import { Footer } from "@/components/landing/footer";
 import { ToolStubBody } from "@/components/hub/tool-stub-page";
+import { ToolPageLd } from "@/components/hub/tool-page-ld";
 import { SIDEBAR_OFFSET_CLASS } from "@/components/page/shell";
 
 const SLUG = "key-points-extractor";
 
-export const metadata: Metadata = {
-  title: "key-points-extractor · AI tool",
-  description:
-    "Coming soon — part of the Hubly AI tool hub. Join the waitlist to get early access.",
-  alternates: {
-    canonical: `/en/ai-tools/${SLUG}`,
-    languages: {
-      en: `/en/ai-tools/${SLUG}`,
-      es: `/es/ai-tools/${SLUG}`,
-    },
-  },
-};
+export const generateMetadata = (props: { params: Promise<{ locale: string }> }) =>
+  stubToolMetadata({ params: props.params, slug: SLUG });
 
-export default function Page() {
+export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
   return (
     <main id="top" className="relative">
       <NavServer />
@@ -39,6 +32,7 @@ export default function Page() {
         <ToolStubBody slug={SLUG} />
       </div>
       <Footer />
+      <ToolPageLd slug={SLUG} locale={locale} />
     </main>
   );
 }

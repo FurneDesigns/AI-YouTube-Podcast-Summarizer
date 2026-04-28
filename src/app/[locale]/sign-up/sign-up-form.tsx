@@ -9,11 +9,12 @@ import { useActionState } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthInput } from "@/components/auth/auth-input";
-import { useT } from "@/lib/i18n/provider";
+import { useT, useLocale } from "@/lib/i18n/provider";
 import { signUpAction, type ActionResult } from "../sign-in/actions";
 
 export function SignUpForm() {
   const t = useT();
+  const locale = useLocale();
   const [state, action, pending] = useActionState<ActionResult | undefined, FormData>(
     signUpAction,
     undefined
@@ -21,6 +22,7 @@ export function SignUpForm() {
 
   return (
     <form action={action} className="space-y-4">
+      <input type="hidden" name="locale" value={locale} />
       <AuthInput
         label={t("auth.field.name")}
         type="text"

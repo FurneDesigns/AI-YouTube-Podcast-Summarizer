@@ -82,6 +82,7 @@ export async function signUpAction(
     email: String(formData.get("email") ?? ""),
     password: String(formData.get("password") ?? ""),
   };
+  const locale = String(formData.get("locale") ?? "en") === "es" ? "es" : "en";
   if (!raw.name || !raw.email || !raw.password) {
     return { errorKey: "auth.error.required" };
   }
@@ -101,6 +102,7 @@ export async function signUpAction(
     email: parsed.data.email,
     name: parsed.data.name,
     passwordHash,
+    locale,
   });
   await setSessionCookie(user.id);
 

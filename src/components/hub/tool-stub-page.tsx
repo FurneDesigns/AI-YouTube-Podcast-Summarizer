@@ -20,7 +20,7 @@ import { ArrowRight, ArrowUpRight, Check, Clock3, Sparkles } from "lucide-react"
 import { LocaleLink as Link } from "@/components/i18n/locale-link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useT } from "@/lib/i18n/provider";
+import { useT, useLocale } from "@/lib/i18n/provider";
 import { getToolBySlug, TOOLS } from "@/lib/tools/registry";
 import { cn } from "@/lib/utils";
 
@@ -30,12 +30,41 @@ interface Props {
 
 export function ToolStubBody({ slug }: Props) {
   const t = useT();
+  const locale = useLocale();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const tool = getToolBySlug(slug);
   if (!tool) return null;
   const Icon = tool.icon;
   const isLive = tool.status === "live";
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (pending) return;
+    setError(null);
+    setPending(true);
+    try {
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, toolSlug: slug, locale }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as
+          | { error?: string }
+          | null;
+        setError(data?.error ?? "ERROR");
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setError("NETWORK");
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
     <>
@@ -108,10 +137,7 @@ export function ToolStubBody({ slug }: Props) {
               </p>
               <p className="mt-3 text-foreground/75">{t("tool.stub.body")}</p>
               <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setSubmitted(true);
-                }}
+                onSubmit={handleSubmit}
                 className="mt-5 flex flex-col gap-2 sm:flex-row"
               >
                 <input
@@ -120,14 +146,22 @@ export function ToolStubBody({ slug }: Props) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t("tool.stub.placeholder")}
-                  className="flex-1 rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-foreground placeholder:text-foreground/35 outline-none transition focus:border-[var(--acid)]/40 focus:bg-black/45"
+                  disabled={submitted || pending}
+                  className="flex-1 rounded-2xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-foreground placeholder:text-foreground/35 outline-none transition focus:border-[var(--acid)]/40 focus:bg-black/45 disabled:opacity-60"
                 />
-                <Button type="submit" variant="acid" size="md" disabled={submitted}>
+                <Button
+                  type="submit"
+                  variant="acid"
+                  size="md"
+                  disabled={submitted || pending}
+                >
                   {submitted ? (
                     <>
                       <Check className="h-4 w-4" />
                       {t("tool.stub.success")}
                     </>
+                  ) : pending ? (
+                    <>{t("tool.stub.sending")}</>
                   ) : (
                     <>
                       {t("tool.stub.cta")}
@@ -136,6 +170,11 @@ export function ToolStubBody({ slug }: Props) {
                   )}
                 </Button>
               </form>
+              {error && (
+                <p className="mt-3 text-xs text-amber-300">
+                  {t("tool.stub.error")}
+                </p>
+              )}
             </div>
           ) : (
             <div className="mt-10">

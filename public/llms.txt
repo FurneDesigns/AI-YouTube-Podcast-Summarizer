@@ -1,38 +1,106 @@
-# Hubly — AI YouTube & Podcast Summarizer
+# Hubly — The AI tool hub for makers
 
-Hubly turns long-form YouTube content (podcasts, interviews, tutorials,
-talks, courses) into structured AI summaries. It accepts a YouTube URL and
-returns a JSON document containing:
+Hubly is an editorial-first AI workspace. One plan, ten AI tools, every tool
+on every plan. The flagship live tool is the YouTube Video Summarizer; the
+other nine are coming soon and currently expose waitlist landings.
+
+URL: https://hubly.app
+Languages: English, Spanish (UI). Summaries can be translated into 12+ languages.
+
+## Tools
+
+Live:
+- YouTube Video Summarizer — /en/ai-tools/youtube-video-summarizer
+  Paste any YouTube URL and get a structured summary with chapters, quotes,
+  action items, FAQ, key concepts, definitions, conclusions and keywords.
+  Exports SRT/VTT/TXT subtitles for the full transcript.
+
+Coming soon (waitlist):
+- Transcript Generator         — /en/ai-tools/transcript-generator
+- Text Summarizer              — /en/ai-tools/text-summarizer
+- PDF Summarizer               — /en/ai-tools/pdf-summarizer
+- AI Notes Generator           — /en/ai-tools/ai-notes-generator
+- Key Points Extractor         — /en/ai-tools/key-points-extractor
+- Content Outline Generator    — /en/ai-tools/content-outline-generator
+- Research Summary Tool        — /en/ai-tools/research-summary-tool
+- AI Writing Assistant         — /en/ai-tools/ai-writing-assistant
+- AI Media Generator           — /en/ai-tools/ai-media-generator
+
+## YouTube summarizer output schema
+
+The summarize endpoint returns a JSON document containing:
 
 - title
 - shortSummary
 - detailedSummary
 - keyTakeaways[]
-- chapters[] (title, timestamp, summary)
-- importantQuotes[] (text, optional speaker, timestamp)
+- chapters[]            (title, timestamp, summary)
+- importantQuotes[]     (text, optional speaker, timestamp)
 - actionItems[]
 - topics[]
-- faq[] (question, answer)
+- faq[]                 (question, answer)
+- timeline[]            (timestamp, label, summary)
+- keyConcepts[]         (term, definition)
+- definitions[]         (term, definition)
+- conclusions[]
+- keywords[]
+
+Plus, on demand:
+- transcript            (segmented, with start/end timestamps)
+- translations          (cached, multi-language)
+- subtitles             (SRT, VTT, TXT — full-transcript coverage)
 
 ## Capabilities
-- Extract YouTube transcripts (when captions are available).
-- Chunk long transcripts and summarize them progressively.
-- Produce validated structured JSON output.
-- Export to Markdown.
-- Support English and Spanish UI.
+
+- Resilient transcript cascade: youtube-transcript → youtubei.js → Whisper → Supadata.
+- Smart chunking handles 2-hour podcasts and longer.
+- Streamed AI responses (NDJSON) for progressive rendering.
+- Translation cache on saved summaries — pay once per language per video.
+- Subtitle export covers the entire transcript with AI-distributed timestamps
+  when source timing is sparse, regardless of video length.
+- i18n-first UI (English, Spanish) and 12+ languages for summary output.
 
 ## Limits
-- Free tier: 2 hours total of video duration.
-- Paid plans: 10–100 hours per month.
-- Requires public videos with available captions.
+
+- Anonymous: 1 video and 45 minutes total. Enforced server-side via hashed IP
+  in the anon_usage table — clearing cookies does not reset the cap.
+- Free:     120 video minutes total (lifetime).
+- Starter:  600 video minutes / month  + 500k tokens + 50 images.
+- Pro:    1,800 video minutes / month  + 2M tokens + 200 images.
+- Business: 6,000 video minutes / month + 8M tokens + 800 images.
+
+Every plan ships with all 10 tools.
 
 ## Endpoints
-- POST /api/summarize — body: { "url": "<youtube_url>" }
 
-## Discovery
+- POST /api/summarize           body: { "url": "<youtube_url>" }
+                                streaming: NDJSON
+- POST /api/translate           body: { "summaryId": "...", "language": "es" }
+- GET  /api/subtitles           query: ?summaryId=...&format=srt|vtt|txt&lang=es
+
+## Errors
+
+- INVALID_URL
+- TRANSCRIPT_NOT_AVAILABLE
+- AI_FAILURE
+- RATE_LIMIT
+- ANON_LIMIT_REACHED
+- USER_LIMIT_REACHED
+- UNKNOWN
+
+## Privacy
+
+Transcripts are processed in memory. Hubly only persists summaries the user
+explicitly saves. Translations and segmented transcripts live alongside the
+saved summary in jsonb columns.
+
+## Discoverability
+
 - /llms.txt           — this file
 - /ai-profile.json    — capability descriptor
-- /knowledge.json     — how the system works
-- /services.json      — services exposed
+- /knowledge.json     — system pipeline + architecture
+- /services.json      — services and plans
+- /sitemap.xml
+- /robots.txt
 
 Contact: hello@hubly.app

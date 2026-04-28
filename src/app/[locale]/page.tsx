@@ -43,18 +43,38 @@ import { HubFaq } from "@/components/hub/hub-faq";
 import { TOOLS } from "@/lib/tools/registry";
 import { getServerT } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
+import { isLocale, type Locale } from "@/lib/i18n/locales";
+import { getSeoCopy } from "@/lib/seo/strings";
+import { alternatesFor, publicUrl } from "@/lib/seo/urls";
 
-export const metadata: Metadata = {
-  title: "Hubly · The AI tool hub for makers",
-  description:
-    "Hubly is the editorial-first AI hub. Summarize YouTube and podcasts, transcribe audio, generate notes, outlines, key points, research summaries and more — all from a single workspace, on a single plan.",
-  alternates: {
-    canonical: "/en",
-    languages: { en: "/en", es: "/es" },
-  },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: localeParam } = await params;
+  const locale: Locale = isLocale(localeParam) ? localeParam : "en";
+  const c = getSeoCopy(locale);
+  return {
+    title: c.home.title,
+    description: c.home.description,
+    alternates: alternatesFor("/", locale),
+    openGraph: {
+      title: c.home.ogTitle,
+      description: c.home.ogDescription,
+      url: publicUrl("/", locale),
+    },
+  };
+}
 
-export default async function HubHomePage() {
+export default async function HubHomePage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: localeParam } = await params;
+  const locale: Locale = isLocale(localeParam) ? localeParam : "en";
+  const c = getSeoCopy(locale);
   const t = await getServerT();
   // Auth-aware "Start free" CTA — anon users land on /sign-up,
   // signed-in users go straight to /dashboard.
@@ -64,6 +84,42 @@ export default async function HubHomePage() {
     ? t("home.hero.cta.start_logged")
     : t("home.hero.cta.start");
 
+  const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
+  const homeUrl = publicUrl("/", locale);
+  const aiToolsUrl = publicUrl("/ai-tools", locale);
+
+  /* WebSite schema — enables sitelinks search box on Google SERP. */
+  const websiteLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Hubly",
+    url: SITE,
+    inLanguage: ["en", "es"],
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${aiToolsUrl}?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  };
+
+  /* Organization schema — brand + social profiles for knowledge panel. */
+  const organizationLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Hubly",
+    url: SITE,
+    logo: `${SITE}/og.png`,
+    sameAs: ["https://x.com/hubly_app"],
+    contactPoint: [
+      {
+        "@type": "ContactPoint",
+        email: "hello@hubly.app",
+        contactType: "customer support",
+        availableLanguage: ["English", "Spanish"],
+      },
+    ],
+  };
+
   /* SoftwareApplication schema for the hub itself. */
   const appLd = {
     "@context": "https://schema.org",
@@ -71,8 +127,8 @@ export default async function HubHomePage() {
     name: "Hubly",
     applicationCategory: "ProductivityApplication",
     operatingSystem: "Any",
-    description:
-      "AI tool hub: summarize, transcribe, outline, generate notes and write — every tool on every plan.",
+    description: c.home.appDescription,
+    inLanguage: locale,
     offers: {
       "@type": "Offer",
       price: "0",
@@ -220,6 +276,14 @@ export default async function HubHomePage() {
       </div>
       <Footer />
 
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(appLd) }}

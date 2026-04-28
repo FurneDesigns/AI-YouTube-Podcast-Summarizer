@@ -91,6 +91,8 @@ export const home: Record<string, string> = {
   "cta.title.c": "saber.",
   "cta.body":
     "Pega una URL de YouTube. Obtén un resumen estructurado y multilingüe en segundos. Gratis durante las primeras dos horas — sin tarjeta.",
+  "cta.button": "Empezar gratis",
+  "cta.button_logged": "Abrir dashboard",
 
   "usage_strip.signed_in_as": "Sesión iniciada como",
 

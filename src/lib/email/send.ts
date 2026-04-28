@@ -16,7 +16,14 @@ import {
   contactInquiryEmail,
   newSignupAdminEmail,
   welcomeEmail,
+  waitlistUserEmail,
+  waitlistAdminEmail,
+  planPurchaseEmail,
+  planUpgradeEmail,
+  planDowngradeEmail,
+  planCancelEmail,
 } from "./templates";
+import type { EmailLocale } from "./strings";
 
 async function safeSend(args: {
   to: string;
@@ -59,6 +66,79 @@ export async function sendSignupAdminNotification(input: {
   if (!to) return;
   const tpl = newSignupAdminEmail(input);
   await safeSend({ to, ...tpl });
+}
+
+/**
+ * Waitlist confirmation to the user, in their UI locale.
+ */
+export async function sendWaitlistUserEmail(input: {
+  email: string;
+  toolName: string;
+  locale: EmailLocale;
+}): Promise<void> {
+  const tpl = waitlistUserEmail({
+    toolName: input.toolName,
+    locale: input.locale,
+  });
+  await safeSend({ to: input.email, ...tpl });
+}
+
+/**
+ * Waitlist notification to the admin inbox. Always English.
+ */
+export async function sendWaitlistAdminNotification(input: {
+  email: string;
+  toolName: string;
+  locale: EmailLocale;
+}): Promise<void> {
+  const to = adminRecipient();
+  if (!to) return;
+  const tpl = waitlistAdminEmail(input);
+  await safeSend({ to, ...tpl });
+}
+
+/**
+ * Plan-lifecycle emails — fired from the Stripe webhook. All are
+ * non-throwing so a transient SMTP failure never blocks Stripe's
+ * retry/sync loop.
+ */
+export async function sendPlanPurchaseEmail(input: {
+  email: string;
+  planName: string;
+  locale: EmailLocale;
+}): Promise<void> {
+  const tpl = planPurchaseEmail(input);
+  await safeSend({ to: input.email, ...tpl });
+}
+
+export async function sendPlanUpgradeEmail(input: {
+  email: string;
+  fromName: string;
+  toName: string;
+  locale: EmailLocale;
+}): Promise<void> {
+  const tpl = planUpgradeEmail(input);
+  await safeSend({ to: input.email, ...tpl });
+}
+
+export async function sendPlanDowngradeEmail(input: {
+  email: string;
+  fromName: string;
+  toName: string;
+  locale: EmailLocale;
+}): Promise<void> {
+  const tpl = planDowngradeEmail(input);
+  await safeSend({ to: input.email, ...tpl });
+}
+
+export async function sendPlanCancelEmail(input: {
+  email: string;
+  planName: string;
+  periodEndIso: string;
+  locale: EmailLocale;
+}): Promise<void> {
+  const tpl = planCancelEmail(input);
+  await safeSend({ to: input.email, ...tpl });
 }
 
 /**

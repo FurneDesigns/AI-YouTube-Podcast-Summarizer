@@ -307,6 +307,9 @@ export const tools: Record<string, string> = {
   "tool.stub.cta": "Join the waitlist",
   "tool.stub.placeholder": "you@studio.com",
   "tool.stub.success": "You're on the list. We'll be in touch.",
+  "tool.stub.sending": "Sending…",
+  "tool.stub.error":
+    "Couldn't sign you up. Please check your email or try again.",
 
   /* ----- Tool: YouTube ----- */
   "tools.youtube.name": "YouTube Video Summarizer",

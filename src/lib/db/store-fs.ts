@@ -99,6 +99,7 @@ export const fsStore = {
     email: string;
     passwordHash: string;
     name: string;
+    locale?: string;
   }): Promise<User> {
     return enqueue(async () => {
       const db = await readDb();
@@ -107,6 +108,7 @@ export const fsStore = {
         email: input.email.trim().toLowerCase(),
         passwordHash: input.passwordHash,
         name: input.name.trim(),
+        locale: input.locale === "es" ? "es" : "en",
         createdAt: Date.now(),
         emailVerifiedAt: null,
       };

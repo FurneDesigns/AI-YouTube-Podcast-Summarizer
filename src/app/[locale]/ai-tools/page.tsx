@@ -19,7 +19,8 @@
  *   7. Closing CTA band (auth-aware)
  *   8. CtaBanner
  *
- * Structured data: ItemList, BreadcrumbList, FAQPage.
+ * Structured data: CollectionPage (wrapping ItemList), BreadcrumbList,
+ * FAQPage.
  */
 import type { Metadata } from "next";
 import {
@@ -45,34 +46,45 @@ import { cn } from "@/lib/utils";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
 
-export const metadata: Metadata = {
-  title: "AI Tools — The catalog · Hubly",
-  description:
-    "The complete index of Hubly AI tools: YouTube and podcast summarizer, transcript generator, PDF and text summarizer, AI notes, key points extractor, content outline, research summary, AI media generator and AI writing assistant — every entry, every meter, every plan.",
-  keywords: [
-    "AI tools catalog",
-    "AI hub",
-    "AI workspace",
-    "YouTube summarizer",
-    "podcast summarizer",
-    "PDF summarizer",
-    "text summarizer",
-    "transcript generator",
-    "AI notes generator",
-    "key points extractor",
-    "content outline generator",
-    "research summary tool",
-    "AI writing assistant",
-    "AI media generator",
-  ],
-  alternates: {
-    canonical: "/en/ai-tools",
-    languages: {
-      en: "/en/ai-tools",
-      es: "/es/ai-tools",
+import { isLocale, type Locale } from "@/lib/i18n/locales";
+import { getSeoCopy } from "@/lib/seo/strings";
+import { alternatesFor, publicUrl } from "@/lib/seo/urls";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: localeParam } = await params;
+  const locale: Locale = isLocale(localeParam) ? localeParam : "en";
+  const c = getSeoCopy(locale);
+  return {
+    title: c.aiTools.title,
+    description: c.aiTools.description,
+    keywords: [
+      "AI tools catalog",
+      "AI hub",
+      "AI workspace",
+      "YouTube summarizer",
+      "podcast summarizer",
+      "PDF summarizer",
+      "text summarizer",
+      "transcript generator",
+      "AI notes generator",
+      "key points extractor",
+      "content outline generator",
+      "research summary tool",
+      "AI writing assistant",
+      "AI media generator",
+    ],
+    alternates: alternatesFor("/ai-tools", locale),
+    openGraph: {
+      title: c.aiTools.title,
+      description: c.aiTools.ogDescription,
+      url: publicUrl("/ai-tools", locale),
     },
-  },
-};
+  };
+}
 
 const FAQ_KEYS = [
   ["tools_index.faq.q1", "tools_index.faq.a1"],
@@ -91,7 +103,14 @@ function sortedIndex(): Tool[] {
   });
 }
 
-export default async function AiToolsLanding() {
+export default async function AiToolsLanding({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: localeParam } = await params;
+  const locale: Locale = isLocale(localeParam) ? localeParam : "en";
+  const c = getSeoCopy(locale);
   const t = await getServerT();
   const user = await getCurrentUser();
   const startHref = user ? "/dashboard" : "/sign-up";
@@ -152,31 +171,42 @@ export default async function AiToolsLanding() {
     numberedByCategory.push({ cat, rows });
   }
 
-  /* Schema.org */
+  /* Schema.org — CollectionPage is the canonical type for an index
+   * page; we embed the ItemList as its mainEntity so crawlers get
+   * both the page-level signal AND the enumerable list of tools. */
   const itemListLd = {
-    "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Hubly AI tools",
+    name: c.aiTools.itemListName,
     itemListOrder: "https://schema.org/ItemListOrderAscending",
     numberOfItems: TOOLS.length,
     itemListElement: TOOLS.map((tool, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      url: `${SITE_URL}/en/ai-tools/${tool.slug}`,
+      url: publicUrl(`/ai-tools/${tool.slug}`, locale),
       name: t(tool.nameKey),
       description: t(tool.descriptionKey),
     })),
+  };
+  const collectionPageLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: c.aiTools.collectionName,
+    url: publicUrl("/ai-tools", locale),
+    inLanguage: locale,
+    description: c.aiTools.collectionDescription,
+    isPartOf: { "@type": "WebSite", name: "Hubly", url: SITE_URL },
+    mainEntity: itemListLd,
   };
   const breadcrumbsLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Hubly", item: `${SITE_URL}/en` },
+      { "@type": "ListItem", position: 1, name: "Hubly", item: publicUrl("/", locale) },
       {
         "@type": "ListItem",
         position: 2,
-        name: "AI Tools",
-        item: `${SITE_URL}/en/ai-tools`,
+        name: c.youtubeTool.breadcrumbCatalog,
+        item: publicUrl("/ai-tools", locale),
       },
     ],
   };
@@ -207,7 +237,7 @@ export default async function AiToolsLanding() {
               <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
                 {t("tools_index.catalog.issue")}
               </span>
-              <span className="ml-auto inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
+              <span className="inline-flex w-full items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45 md:ml-auto md:w-auto">
                 <Sparkles className="h-3 w-3 text-[var(--acid)]" />
                 {t("tools_index.eyebrow")}
               </span>
@@ -610,7 +640,7 @@ export default async function AiToolsLanding() {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionPageLd) }}
       />
       <script
         type="application/ld+json"

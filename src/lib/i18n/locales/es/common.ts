@@ -3,12 +3,13 @@
  */
 export const common: Record<string, string> = {
   "brand.name": "Hubly",
-  "brand.tagline": "Resumidor de YouTube y Podcasts con IA",
+  "brand.tagline": "El hub de herramientas IA para makers",
 
   "nav.product": "Producto",
   "nav.tools": "Herramientas",
   "nav.pricing": "Precios",
   "nav.docs": "Documentación",
+  "nav.faqs": "FAQ",
   "nav.signin": "Iniciar sesión",
   "nav.cta": "Probar gratis",
   "nav.language": "Idioma",

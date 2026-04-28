@@ -4,7 +4,8 @@
  *
  * Usage:
  *   <LocaleLink href="/pricing"> … </LocaleLink>
- *   becomes /en/pricing or /es/pricing depending on context.
+ *   becomes /pricing for English (default, no prefix) or /es/pricing
+ *   for Spanish, depending on the active locale.
  *
  * `href` may already include a locale prefix; the helper detects that
  * and leaves it alone. External URLs (anything starting with http,

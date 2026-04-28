@@ -100,6 +100,8 @@ export const home: Record<string, string> = {
   "cta.title.c": "knowing.",
   "cta.body":
     "Drop a YouTube URL. Get a structured, multilingual summary in seconds. Free for the first two hours — no credit card.",
+  "cta.button": "Start free",
+  "cta.button_logged": "Open dashboard",
 
   /* Usage strip on the home page */
   "usage_strip.signed_in_as": "Signed in as",

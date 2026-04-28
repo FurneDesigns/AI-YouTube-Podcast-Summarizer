@@ -22,15 +22,24 @@ export function stripLocale(pathname: string): {
 }
 
 /**
- * Compose a localized path. Always returns a leading slash, the locale
- * segment, then the path. `path` may begin with `/` or not.
+ * Compose a public path for a given locale.
+ *
+ * English (DEFAULT_LOCALE) lives at bare paths: `/`, `/pricing`,
+ * `/ai-tools`. Non-default locales prepend the locale segment:
+ * `/es`, `/es/pricing`. This keeps the public URL surface minimal
+ * for the default locale (good for crawlers) while still routing
+ * Spanish under its own canonical prefix.
  *
  *   localePath("/pricing", "es") → "/es/pricing"
- *   localePath("dashboard", "en") → "/en/dashboard"
- *   localePath("/", "en")        → "/en"
+ *   localePath("dashboard", "en") → "/dashboard"
+ *   localePath("/", "en")         → "/"
+ *   localePath("/", "es")         → "/es"
  */
 export function localePath(path: string, locale: Locale = DEFAULT_LOCALE): string {
   const clean = path.startsWith("/") ? path : `/${path}`;
+  if (locale === DEFAULT_LOCALE) {
+    return clean;
+  }
   if (clean === "/") return `/${locale}`;
   return `/${locale}${clean}`;
 }

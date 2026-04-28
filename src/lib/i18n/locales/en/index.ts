@@ -13,6 +13,7 @@ import { product } from "./product";
 import { docs } from "./docs";
 import { legal } from "./legal";
 import { tools } from "./tools";
+import { faqs } from "./faqs";
 
 export const en: Record<string, string> = {
   ...common,
@@ -26,4 +27,5 @@ export const en: Record<string, string> = {
   ...docs,
   ...legal,
   ...tools,
+  ...faqs,
 };
