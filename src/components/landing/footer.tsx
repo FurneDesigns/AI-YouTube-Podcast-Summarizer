@@ -42,6 +42,7 @@ export function Footer() {
             <Link href="/" className="inline-flex items-center">
               <span className="display text-[26px] italic leading-none">
                 {t("brand.name")}
+                <span className="font-bold not-italic text-[var(--acid)]">.</span>
               </span>
             </Link>
             <p className="mt-3 max-w-sm text-sm text-foreground/55">

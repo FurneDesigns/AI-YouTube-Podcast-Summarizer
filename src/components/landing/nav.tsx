@@ -51,6 +51,7 @@ export function Nav({ account }: NavProps = {}) {
           <Link href="/" className="flex items-center gap-2 pr-2 tracking-tight">
             <span className="display text-[22px] italic leading-none">
               {t("brand.name")}
+              <span className="font-bold not-italic text-[var(--acid)]">.</span>
             </span>
             <span className="ml-1 hidden font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40 md:inline">
               ◦ Beta
