@@ -20,6 +20,7 @@ import { notFound } from "next/navigation";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { CursorTracker } from "@/components/ui/cursor-tracker";
 import { LocaleProvider } from "@/lib/i18n/provider";
+import { LinkDedupProvider } from "@/components/i18n/link-dedup";
 import {
   RTL_LOCALES,
   SUPPORTED_LOCALES,
@@ -30,13 +31,29 @@ import { getSeoCopy } from "@/lib/seo/strings";
 import { alternatesFor, publicUrl, SITE_URL } from "@/lib/seo/urls";
 import "../globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// `display: "swap"` lets the browser paint with a fallback font
+// immediately and swap to the web font once it's loaded — turns a
+// "blocked by font" delay into a barely-perceptible re-layout. Geist
+// Sans is preloaded because it carries the LCP text; the mono and
+// serif faces are scoped to small accents and don't need to block.
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+  display: "swap",
+});
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+});
 const instrumentSerif = Instrument_Serif({
   variable: "--font-display",
   subsets: ["latin"],
   weight: "400",
   style: ["normal", "italic"],
+  display: "swap",
+  preload: false,
 });
 
 /** BCP-47 locale codes used by Open Graph metadata. */
@@ -152,7 +169,9 @@ export default async function LocaleLayout({
       >
         <CursorTracker />
         <LocaleProvider locale={locale}>
-          <div className="relative flex flex-1 flex-col">{children}</div>
+          <LinkDedupProvider>
+            <div className="relative flex flex-1 flex-col">{children}</div>
+          </LinkDedupProvider>
         </LocaleProvider>
       </body>
     </html>
