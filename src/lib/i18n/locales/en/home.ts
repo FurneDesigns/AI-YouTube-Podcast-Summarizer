@@ -22,7 +22,7 @@ export const home: Record<string, string> = {
   /* Sample chips */
   "samples.try": "Try a sample",
   "samples.podcast.label": "Podcast",
-  "samples.podcast.title": "Lex × Andrej Karpathy",
+  "samples.podcast.title": "Best Life Advice",
   "samples.tutorial.label": "Tutorial",
   "samples.tutorial.title": "Build with Next.js",
   "samples.interview.label": "Interview",

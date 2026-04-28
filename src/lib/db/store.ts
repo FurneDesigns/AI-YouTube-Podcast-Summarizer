@@ -17,6 +17,7 @@ import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, gte } from "drizzle-orm";
 import { getDb, schema } from "./client";
 import { fsStore } from "./store-fs";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 import type {
   Project,
   SavedSummary,
@@ -66,7 +67,7 @@ export async function createUser(input: {
 }): Promise<User> {
   const db = getDb();
   if (!db) return fsStore.createUser(input);
-  const locale = input.locale === "es" ? "es" : "en";
+  const locale = isLocale(input.locale) ? input.locale : DEFAULT_LOCALE;
   const user: User = {
     id: newId(),
     email: input.email.trim().toLowerCase(),

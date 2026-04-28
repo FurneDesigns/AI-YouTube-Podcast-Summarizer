@@ -20,7 +20,12 @@ import { notFound } from "next/navigation";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { CursorTracker } from "@/components/ui/cursor-tracker";
 import { LocaleProvider } from "@/lib/i18n/provider";
-import { isLocale, type Locale } from "@/lib/i18n/locales";
+import {
+  RTL_LOCALES,
+  SUPPORTED_LOCALES,
+  isLocale,
+  type Locale,
+} from "@/lib/i18n/locales";
 import { getSeoCopy } from "@/lib/seo/strings";
 import { alternatesFor, publicUrl } from "@/lib/seo/urls";
 import "../globals.css";
@@ -36,6 +41,22 @@ const instrumentSerif = Instrument_Serif({
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
 
+/** BCP-47 locale codes used by Open Graph metadata. */
+const OG_LOCALE: Record<Locale, string> = {
+  en: "en_US",
+  es: "es_ES",
+  fr: "fr_FR",
+  de: "de_DE",
+  it: "it_IT",
+  pt: "pt_PT",
+  nl: "nl_NL",
+  ja: "ja_JP",
+  zh: "zh_CN",
+  ko: "ko_KR",
+  ar: "ar_AR",
+  ru: "ru_RU",
+};
+
 export async function generateMetadata({
   params,
 }: {
@@ -44,7 +65,10 @@ export async function generateMetadata({
   const { locale: localeParam } = await params;
   const locale: Locale = isLocale(localeParam) ? localeParam : "en";
   const c = getSeoCopy(locale);
-  const ogLocale = locale === "es" ? "es_ES" : "en_US";
+  const ogLocale = OG_LOCALE[locale];
+  const alternateLocales = SUPPORTED_LOCALES.filter((l) => l !== locale).map(
+    (l) => OG_LOCALE[l]
+  );
   return {
     metadataBase: new URL(SITE_URL),
     title: {
@@ -78,7 +102,7 @@ export async function generateMetadata({
       url: publicUrl("/", locale),
       siteName: "Hubly",
       locale: ogLocale,
-      alternateLocale: locale === "es" ? ["en_US"] : ["es_ES"],
+      alternateLocale: alternateLocales,
       images: [
         {
           url: `${SITE_URL}/og.png`,
@@ -118,6 +142,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
+      dir={RTL_LOCALES.has(locale) ? "rtl" : "ltr"}
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full antialiased`}
     >
       {/* suppressHydrationWarning: some browser extensions (ColorZilla, Grammarly,

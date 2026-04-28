@@ -21,6 +21,7 @@ import type {
   UsageRecord,
   User,
 } from "@/types/account";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 
 interface AnonUsageRow {
   ip: string;
@@ -108,7 +109,7 @@ export const fsStore = {
         email: input.email.trim().toLowerCase(),
         passwordHash: input.passwordHash,
         name: input.name.trim(),
-        locale: input.locale === "es" ? "es" : "en",
+        locale: isLocale(input.locale) ? input.locale : DEFAULT_LOCALE,
         createdAt: Date.now(),
         emailVerifiedAt: null,
       };

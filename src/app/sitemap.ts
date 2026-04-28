@@ -2,31 +2,39 @@
  * sitemap.xml
  *
  * Lists primary public routes for search engines. English (the default
- * locale) is emitted at bare paths (`/`, `/pricing`, …) and Spanish
- * under `/es`. The legacy `/en/...` URLs are 301-redirected by
- * middleware so they don't appear here.
+ * locale) is emitted at bare paths (`/`, `/pricing`, …) and every
+ * other supported locale under its `/code` prefix. The legacy
+ * `/en/...` URLs are 301-redirected by middleware so they don't
+ * appear here.
  *
  * Output: MetadataRoute.Sitemap.
  */
 import type { MetadataRoute } from "next";
 import { TOOLS } from "@/lib/tools/registry";
+import {
+  DEFAULT_LOCALE,
+  SUPPORTED_LOCALES,
+  type Locale,
+} from "@/lib/i18n/locales";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://hubly.app";
 
-/** Compose the public URL for a (locale, path). English uses bare paths. */
-function publicUrl(locale: "en" | "es", path: string): string {
-  if (locale === "en") {
+/** Compose the public URL for a (locale, path). The default locale
+ *  uses bare paths; everything else is prefixed by the locale code. */
+function publicUrl(locale: Locale, path: string): string {
+  if (locale === DEFAULT_LOCALE) {
     return path === "/" ? SITE_URL : `${SITE_URL}${path}`;
   }
-  return path === "/" ? `${SITE_URL}/es` : `${SITE_URL}/es${path}`;
+  return path === "/"
+    ? `${SITE_URL}/${locale}`
+    : `${SITE_URL}/${locale}${path}`;
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const entries: MetadataRoute.Sitemap = [];
-  const LOCALES = ["en", "es"] as const;
 
-  for (const locale of LOCALES) {
+  for (const locale of SUPPORTED_LOCALES) {
     entries.push(
       {
         url: publicUrl(locale, "/"),

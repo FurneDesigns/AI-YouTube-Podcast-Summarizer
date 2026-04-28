@@ -9,14 +9,18 @@
  * Inputs: path, locale.
  * Outputs: prefixed path string.
  */
-import { DEFAULT_LOCALE, type Locale } from "./locales";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from "./locales";
+
+const LOCALE_PREFIX_RE = new RegExp(
+  `^/(${SUPPORTED_LOCALES.join("|")})(/.*)?$`
+);
 
 /** Strip a leading locale segment from a pathname (or null when missing). */
 export function stripLocale(pathname: string): {
   locale: Locale | null;
   rest: string;
 } {
-  const m = pathname.match(/^\/(en|es)(\/.*)?$/);
+  const m = pathname.match(LOCALE_PREFIX_RE);
   if (!m) return { locale: null, rest: pathname };
   return { locale: m[1] as Locale, rest: m[2] ?? "/" };
 }
@@ -28,7 +32,7 @@ export function stripLocale(pathname: string): {
  * `/ai-tools`. Non-default locales prepend the locale segment:
  * `/es`, `/es/pricing`. This keeps the public URL surface minimal
  * for the default locale (good for crawlers) while still routing
- * Spanish under its own canonical prefix.
+ * other languages under their own canonical prefix.
  *
  *   localePath("/pricing", "es") → "/es/pricing"
  *   localePath("dashboard", "en") → "/dashboard"

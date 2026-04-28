@@ -26,7 +26,20 @@ interface Props {
   className?: string;
 }
 
-const FLAG: Record<Locale, string> = { en: "EN", es: "ES" };
+const FLAG: Record<Locale, string> = {
+  en: "EN",
+  es: "ES",
+  fr: "FR",
+  de: "DE",
+  it: "IT",
+  pt: "PT",
+  nl: "NL",
+  ja: "JA",
+  zh: "ZH",
+  ko: "KO",
+  ar: "AR",
+  ru: "RU",
+};
 
 export function LanguageSelector({ variant = "nav", className }: Props) {
   const t = useT();
@@ -97,7 +110,7 @@ export function LanguageSelector({ variant = "nav", className }: Props) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-full z-50 mt-2 w-48 origin-top-right overflow-hidden rounded-2xl border border-white/10 bg-[var(--ink-1)]/95 backdrop-blur-xl shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7)]"
+            className="absolute right-0 top-full z-50 mt-2 w-48 max-h-[60vh] origin-top-right overflow-y-auto overflow-x-hidden rounded-2xl border border-white/10 bg-[var(--ink-1)]/95 backdrop-blur-xl shadow-[0_20px_60px_-20px_rgba(0,0,0,0.7)]"
           >
             <p className="border-b border-white/8 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.22em] text-foreground/45">
               {t("nav.language")}

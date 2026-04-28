@@ -43,7 +43,11 @@ import { HubFaq } from "@/components/hub/hub-faq";
 import { TOOLS } from "@/lib/tools/registry";
 import { getServerT } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
-import { isLocale, type Locale } from "@/lib/i18n/locales";
+import {
+  SUPPORTED_LOCALES,
+  isLocale,
+  type Locale,
+} from "@/lib/i18n/locales";
 import { getSeoCopy } from "@/lib/seo/strings";
 import { alternatesFor, publicUrl } from "@/lib/seo/urls";
 
@@ -94,7 +98,7 @@ export default async function HubHomePage({
     "@type": "WebSite",
     name: "Hubly",
     url: SITE,
-    inLanguage: ["en", "es"],
+    inLanguage: [...SUPPORTED_LOCALES],
     potentialAction: {
       "@type": "SearchAction",
       target: `${aiToolsUrl}?q={search_term_string}`,

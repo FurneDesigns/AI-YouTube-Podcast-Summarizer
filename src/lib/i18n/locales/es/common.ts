@@ -64,6 +64,16 @@ export const common: Record<string, string> = {
 
   "language.en": "Inglés",
   "language.es": "Español",
+  "language.fr": "Francés",
+  "language.de": "Alemán",
+  "language.it": "Italiano",
+  "language.pt": "Portugués",
+  "language.nl": "Neerlandés",
+  "language.ja": "Japonés",
+  "language.zh": "Chino (simplificado)",
+  "language.ko": "Coreano",
+  "language.ar": "Árabe",
+  "language.ru": "Ruso",
   "language.preference": "Idioma de preferencia",
   "language.preference.help":
     "Se usa para la interfaz y como idioma por defecto de los resúmenes con IA.",

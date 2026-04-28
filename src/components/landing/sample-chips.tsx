@@ -19,7 +19,7 @@ const SAMPLES = [
     icon: Headphones,
     labelKey: "samples.podcast.label",
     titleKey: "samples.podcast.title",
-    url: "https://www.youtube.com/watch?v=7AGhrjoiBhc",
+    url: "https://www.youtube.com/watch?v=mAL03fAQZQk",
   },
   {
     icon: GraduationCap,

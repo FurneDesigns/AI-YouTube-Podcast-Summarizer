@@ -9,10 +9,17 @@
  * Outputs: typed strings table.
  */
 
+/** Locales we actually translate transactional emails into. Other
+ *  supported UI locales fall back to English copy at send-time so we
+ *  never block a payment/lifecycle email on missing translations. */
 export type EmailLocale = "en" | "es";
 
+const EMAIL_LOCALES: readonly EmailLocale[] = ["en", "es"];
+
 export function pickEmailLocale(input: string | null | undefined): EmailLocale {
-  return input === "es" ? "es" : "en";
+  return input && (EMAIL_LOCALES as readonly string[]).includes(input)
+    ? (input as EmailLocale)
+    : "en";
 }
 
 interface BaseTexts {

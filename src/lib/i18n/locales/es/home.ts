@@ -18,7 +18,7 @@ export const home: Record<string, string> = {
 
   "samples.try": "Prueba un ejemplo",
   "samples.podcast.label": "Podcast",
-  "samples.podcast.title": "Lex × Andrej Karpathy",
+  "samples.podcast.title": "Best Life Advice",
   "samples.tutorial.label": "Tutorial",
   "samples.tutorial.title": "Construye con Next.js",
   "samples.interview.label": "Entrevista",

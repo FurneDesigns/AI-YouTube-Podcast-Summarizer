@@ -27,6 +27,7 @@ import {
   sendSignupAdminNotification,
 } from "@/lib/email/send";
 import { buildVerificationUrl } from "@/lib/auth/verification";
+import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/locales";
 
 const signInSchema = z.object({
   email: z.string().email(),
@@ -82,7 +83,8 @@ export async function signUpAction(
     email: String(formData.get("email") ?? ""),
     password: String(formData.get("password") ?? ""),
   };
-  const locale = String(formData.get("locale") ?? "en") === "es" ? "es" : "en";
+  const localeRaw = String(formData.get("locale") ?? "");
+  const locale = isLocale(localeRaw) ? localeRaw : DEFAULT_LOCALE;
   if (!raw.name || !raw.email || !raw.password) {
     return { errorKey: "auth.error.required" };
   }

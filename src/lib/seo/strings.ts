@@ -8,7 +8,7 @@
  * Inputs: locale.
  * Outputs: typed strings.
  */
-import type { Locale } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/locales";
 
 export interface SeoCopy {
   /** Hubly brand-level. */
@@ -250,8 +250,12 @@ const es: SeoCopy = {
   },
 };
 
-const COPY: Record<Locale, SeoCopy> = { en, es };
+/** SEO metadata is only translated for `en` and `es` today. Every
+ *  other supported locale falls back to the default-locale copy at
+ *  render time — the page still ships valid metadata while we work on
+ *  the localized SEO surface. */
+const COPY: Partial<Record<Locale, SeoCopy>> = { en, es };
 
 export function getSeoCopy(locale: Locale): SeoCopy {
-  return COPY[locale];
+  return COPY[locale] ?? COPY[DEFAULT_LOCALE]!;
 }

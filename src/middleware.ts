@@ -1,16 +1,19 @@
 /**
  * URL locale middleware
  *
- * The site uses bare paths for English (the default locale) and the
- * /es prefix for Spanish. Internally, every page lives under
- * [locale]/, so this middleware bridges the two:
+ * The site uses bare paths for English (the default locale) and a
+ * /<code> prefix for every other supported locale. Internally, every
+ * page lives under [locale]/, so this middleware bridges the two:
  *
- *  1. /en/...     → 301 redirect to the bare path (consolidate SEO,
- *                   hide the default-locale prefix from crawlers).
- *  2. /es/...     → forward as-is, x-locale=es.
- *  3. anything else → silent rewrite to /en/... so [locale]/page.tsx
- *                   matches; the user-visible URL stays bare,
- *                   x-locale=en.
+ *  1. /en/...           → 301 redirect to the bare path (consolidate
+ *                         SEO, hide the default-locale prefix from
+ *                         crawlers).
+ *  2. /<other>/...      → forward as-is, x-locale=<other>.
+ *  3. anything else     → silent rewrite to /<preferred>/... so
+ *                         [locale]/page.tsx matches; for English the
+ *                         user-visible URL stays bare; for other
+ *                         preferred locales we redirect to that
+ *                         locale's prefix.
  *
  * API routes, static assets, file requests with extensions and the
  * SEO endpoints are excluded via the matcher.
@@ -22,35 +25,55 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   DEFAULT_LOCALE,
   LOCALE_COOKIE,
+  SUPPORTED_LOCALES,
   isLocale,
+  type Locale,
 } from "@/lib/i18n/locales";
 
-function pickLocaleFromAccept(header: string | null): "en" | "es" {
+function pickLocaleFromAccept(header: string | null): Locale {
   if (!header) return DEFAULT_LOCALE;
-  const first = header.split(",")[0]?.trim().toLowerCase() ?? "";
-  if (first.startsWith("es")) return "es";
-  return "en";
+  // Accept-Language is comma-separated, ordered by preference. Walk
+  // each entry and return the first one that maps to a supported
+  // locale (matching just the primary subtag).
+  const parts = header.split(",");
+  for (const raw of parts) {
+    const tag = raw.trim().toLowerCase().split(";")[0]?.trim() ?? "";
+    if (!tag) continue;
+    const primary = tag.split("-")[0] ?? tag;
+    if ((SUPPORTED_LOCALES as readonly string[]).includes(primary)) {
+      return primary as Locale;
+    }
+  }
+  return DEFAULT_LOCALE;
 }
+
+const NON_DEFAULT_LOCALES = SUPPORTED_LOCALES.filter(
+  (l) => l !== DEFAULT_LOCALE
+);
+const PREFIX_RE = new RegExp(
+  `^/(${SUPPORTED_LOCALES.join("|")})(/.*)?$`
+);
 
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
-  // 1. /en/... → 301 to the bare path. The default locale should not
-  //    appear in the URL so search engines see one canonical English URL.
-  const enMatch = pathname.match(/^\/en(\/.*)?$/);
-  if (enMatch) {
-    const url = request.nextUrl.clone();
-    url.pathname = enMatch[1] && enMatch[1] !== "" ? enMatch[1] : "/";
-    return NextResponse.redirect(url, 301);
-  }
+  const match = pathname.match(PREFIX_RE);
+  if (match) {
+    const matched = match[1] as Locale;
+    // 1. /en/... → 301 to the bare path. The default locale should
+    //    not appear in the URL so search engines see one canonical
+    //    English URL.
+    if (matched === DEFAULT_LOCALE) {
+      const url = request.nextUrl.clone();
+      url.pathname = match[2] && match[2] !== "" ? match[2] : "/";
+      return NextResponse.redirect(url, 301);
+    }
 
-  // 2. /es/... → render as-is, set x-locale=es.
-  const esMatch = pathname.match(/^\/es(\/.*)?$/);
-  if (esMatch) {
+    // 2. /<other>/... → render as-is, set x-locale=<other>.
     const headers = new Headers(request.headers);
-    headers.set("x-locale", "es");
+    headers.set("x-locale", matched);
     const res = NextResponse.next({ request: { headers } });
-    res.cookies.set(LOCALE_COOKIE, "es", {
+    res.cookies.set(LOCALE_COOKIE, matched, {
       path: "/",
       maxAge: 60 * 60 * 24 * 365,
       sameSite: "lax",
@@ -59,31 +82,33 @@ export function middleware(request: NextRequest) {
   }
 
   // 3. Anything else (including the home /) → silent rewrite to
-  //    /en/<path> so the [locale] folder picks it up. The browser URL
-  //    stays bare. Locale resolution still respects cookie /
-  //    Accept-Language but only Spanish-preferring users get
-  //    redirected to /es; English (the default) is served from the
-  //    bare path.
+  //    /<preferred>/<path>. Preference order: cookie, Accept-Language,
+  //    default. English is served from the bare path (silent rewrite
+  //    so the URL stays clean); other locales redirect to their
+  //    prefix so the canonical URL reflects the chosen language.
   const cookieLocale = request.cookies.get(LOCALE_COOKIE)?.value;
-  const preferred =
+  const preferred: Locale =
     cookieLocale && isLocale(cookieLocale)
       ? cookieLocale
       : pickLocaleFromAccept(request.headers.get("accept-language"));
 
-  if (preferred === "es") {
+  if (
+    preferred !== DEFAULT_LOCALE &&
+    (NON_DEFAULT_LOCALES as readonly string[]).includes(preferred)
+  ) {
     const url = request.nextUrl.clone();
-    url.pathname = `/es${pathname === "/" ? "" : pathname}`;
+    url.pathname = `/${preferred}${pathname === "/" ? "" : pathname}`;
     return NextResponse.redirect(url);
   }
 
   const url = request.nextUrl.clone();
-  url.pathname = `/en${pathname === "/" ? "" : pathname}`;
+  url.pathname = `/${DEFAULT_LOCALE}${pathname === "/" ? "" : pathname}`;
   // Preserve the original search so server components can still read it.
   url.search = search;
   const headers = new Headers(request.headers);
-  headers.set("x-locale", "en");
+  headers.set("x-locale", DEFAULT_LOCALE);
   const res = NextResponse.rewrite(url, { request: { headers } });
-  res.cookies.set(LOCALE_COOKIE, "en", {
+  res.cookies.set(LOCALE_COOKIE, DEFAULT_LOCALE, {
     path: "/",
     maxAge: 60 * 60 * 24 * 365,
     sameSite: "lax",

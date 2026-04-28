@@ -1,0 +1,80 @@
+/**
+ * DE — common strings.
+ */
+export const common: Record<string, string> = {
+  "brand.name": "Hubly",
+  "brand.tagline": "Der KI-Tool-Hub für Macher",
+
+  "nav.product": "Produkt",
+  "nav.tools": "KI-Tools",
+  "nav.pricing": "Preise",
+  "nav.docs": "Dokumentation",
+  "nav.faqs": "FAQ",
+  "nav.signin": "Anmelden",
+  "nav.cta": "Kostenlos testen",
+  "nav.language": "Sprache",
+
+  "footer.copyright": "© 2026 Hubly. Gemacht für neugierige Köpfe.",
+  "footer.links.privacy": "Datenschutz",
+  "footer.links.terms": "AGB",
+  "footer.links.contact": "Kontakt",
+  "footer.col.tools": "KI-Tools",
+  "footer.col.product": "Hub",
+  "footer.col.company": "Rechtliches",
+  "footer.col.resources": "Ressourcen",
+  "footer.note": "◦ Mit Serif & Verlauf gestaltet",
+
+  "action.copy": "Kopieren",
+  "action.copied": "Kopiert!",
+  "action.download": "Herunterladen",
+  "action.regenerate": "Neu erzeugen",
+  "action.share": "Teilen",
+  "action.new": "Neue Zusammenfassung",
+  "action.cancel": "Abbrechen",
+  "action.save": "Speichern",
+  "action.confirm": "Bestätigen",
+  "action.delete": "Löschen",
+  "action.archive": "Archivieren",
+  "action.restore": "Aus dem Archiv wiederherstellen",
+  "action.dismiss": "Schließen",
+  "action.back": "Zurück",
+  "action.close": "Schließen",
+  "action.continue": "Weiter",
+  "action.open": "Öffnen",
+  "action.opening": "Wird geöffnet…",
+  "action.sending": "Wird gesendet…",
+  "action.saving": "Wird gespeichert…",
+
+  "error.invalid_url": "Das sieht nicht nach einer gültigen YouTube-URL aus.",
+  "error.no_transcript":
+    "Wir konnten kein Transkript für dieses Video finden. Probier ein anderes mit aktivierten Untertiteln.",
+  "error.ai_failure": "Die KI hatte ein Problem. Bitte versuch es erneut.",
+  "error.generic": "Etwas ist schiefgelaufen. Bitte versuch es erneut.",
+  "error.email_not_verified":
+    "Bestätige zuerst deine E-Mail — wir haben dir einen Magic-Link geschickt.",
+  "error.dismiss": "Schließen",
+  "error.required": "Pflichtfeld",
+
+  "loading.analyzing": "URL wird analysiert…",
+  "loading.fetching": "Transkript wird abgerufen…",
+  "loading.summarizing": "Zusammenfassung wird erstellt…",
+  "loading.finishing": "Letzter Schliff…",
+
+  "marquee.label": "Genutzt von neugierigen Köpfen bei",
+
+  "language.en": "Englisch",
+  "language.es": "Spanisch",
+  "language.fr": "Französisch",
+  "language.de": "Deutsch",
+  "language.it": "Italienisch",
+  "language.pt": "Portugiesisch",
+  "language.nl": "Niederländisch",
+  "language.ja": "Japanisch",
+  "language.zh": "Chinesisch (vereinfacht)",
+  "language.ko": "Koreanisch",
+  "language.ar": "Arabisch",
+  "language.ru": "Russisch",
+  "language.preference": "Sprachpräferenz",
+  "language.preference.help":
+    "Wird für die Oberfläche und als Standardsprache für KI-Zusammenfassungen verwendet.",
+};

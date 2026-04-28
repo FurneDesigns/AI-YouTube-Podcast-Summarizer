@@ -75,6 +75,16 @@ export const common: Record<string, string> = {
   /* Language selector */
   "language.en": "English",
   "language.es": "Spanish",
+  "language.fr": "French",
+  "language.de": "German",
+  "language.it": "Italian",
+  "language.pt": "Portuguese",
+  "language.nl": "Dutch",
+  "language.ja": "Japanese",
+  "language.zh": "Chinese (Simplified)",
+  "language.ko": "Korean",
+  "language.ar": "Arabic",
+  "language.ru": "Russian",
   "language.preference": "Language preference",
   "language.preference.help":
     "Used for UI copy and as the default language for AI summaries.",
