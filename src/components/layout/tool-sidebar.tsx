@@ -40,12 +40,24 @@ interface Props {
   mode?: Mode;
   activeSlug?: string;
   onSelect?: (slug: string) => void;
+  /** When true AND `mode === "link"`, every tool tile routes into the
+   *  user's workspace at `/dashboard?tool=<slug>` instead of the
+   *  marketing landing `/ai-tools/<slug>`. The signed-in user has
+   *  more value inside the dashboard (history, save-to-project,
+   *  translations) than on the marketing page. Pass from a server
+   *  parent based on `getCurrentUser()`. */
+  signedIn?: boolean;
 }
 
 const COLLAPSED_WIDTH = 52;
 const EXPANDED_WIDTH = 288;
 
-export function ToolSidebar({ mode = "link", activeSlug, onSelect }: Props) {
+export function ToolSidebar({
+  mode = "link",
+  activeSlug,
+  onSelect,
+  signedIn = false,
+}: Props) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const [mobileSheet, setMobileSheet] = useState(false);
@@ -88,6 +100,13 @@ export function ToolSidebar({ mode = "link", activeSlug, onSelect }: Props) {
     if (mode === "select") onSelect?.(slug);
     // Keep the rail open after select → user sees the highlight move.
   };
+
+  /** Marketing-page tool href. Signed-in users go straight to the
+   *  workspace; visitors land on the marketing landing. Single source
+   *  of truth — used by the desktop rail, mobile bottom nav and
+   *  mobile sheet to keep them in sync. */
+  const toolHref = (slug: string) =>
+    signedIn ? `/dashboard?tool=${slug}` : `/ai-tools/${slug}`;
 
   return (
     <>
@@ -327,7 +346,7 @@ export function ToolSidebar({ mode = "link", activeSlug, onSelect }: Props) {
               <li key={tool.id}>
                 {mode === "link" ? (
                   <Link
-                    href={`/ai-tools/${tool.slug}`}
+                    href={toolHref(tool.slug)}
                     aria-label={ariaLabel}
                     title={open ? undefined : ariaLabel}
                     className="block"
@@ -390,7 +409,7 @@ export function ToolSidebar({ mode = "link", activeSlug, onSelect }: Props) {
                 <li key={tool.id} className="min-w-0">
                   {mode === "link" ? (
                     <Link
-                      href={`/ai-tools/${tool.slug}`}
+                      href={toolHref(tool.slug)}
                       aria-label={ariaLabel}
                       title={ariaLabel}
                       className="block"
@@ -537,7 +556,7 @@ export function ToolSidebar({ mode = "link", activeSlug, onSelect }: Props) {
                     <li key={tool.id}>
                       {mode === "link" ? (
                         <Link
-                          href={`/ai-tools/${tool.slug}`}
+                          href={toolHref(tool.slug)}
                           onClick={() => setMobileSheet(false)}
                           className="block"
                         >

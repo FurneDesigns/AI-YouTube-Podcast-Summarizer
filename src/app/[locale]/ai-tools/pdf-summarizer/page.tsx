@@ -11,7 +11,7 @@
 import type { Metadata } from "next";
 import { NavServer } from "@/components/landing/nav-server";
 import { stubToolMetadata } from "@/components/hub/tool-stub-metadata";
-import { ToolSidebar } from "@/components/layout/tool-sidebar";
+import { ToolSidebarServer } from "@/components/layout/tool-sidebar-server";
 import { Footer } from "@/components/landing/footer";
 import { ToolStubBody } from "@/components/hub/tool-stub-page";
 import { ToolPageLd } from "@/components/hub/tool-page-ld";
@@ -27,7 +27,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   return (
     <main id="top" className="relative">
       <NavServer />
-      <ToolSidebar mode="link" activeSlug={SLUG} />
+      <ToolSidebarServer activeSlug={SLUG} />
       <div className={SIDEBAR_OFFSET_CLASS}>
         <ToolStubBody slug={SLUG} />
       </div>

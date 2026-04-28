@@ -21,7 +21,7 @@
  */
 import { NavServer } from "@/components/landing/nav-server";
 import { Footer } from "@/components/landing/footer";
-import { ToolSidebar } from "@/components/layout/tool-sidebar";
+import { ToolSidebarServer } from "@/components/layout/tool-sidebar-server";
 import { cn } from "@/lib/utils";
 
 interface PageShellProps {
@@ -46,7 +46,7 @@ export function PageShell({
   return (
     <main id="top" className="relative">
       <NavServer />
-      {sidebar && <ToolSidebar mode="link" activeSlug={activeSlug} />}
+      {sidebar && <ToolSidebarServer activeSlug={activeSlug} />}
       <div className={cn(offset && SIDEBAR_OFFSET_CLASS)}>{children}</div>
       <Footer />
     </main>

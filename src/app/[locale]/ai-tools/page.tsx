@@ -34,7 +34,7 @@ import {
 import { LocaleLink as Link } from "@/components/i18n/locale-link";
 import { Button } from "@/components/ui/button";
 import { NavServer } from "@/components/landing/nav-server";
-import { ToolSidebar } from "@/components/layout/tool-sidebar";
+import { ToolSidebarServer } from "@/components/layout/tool-sidebar-server";
 import { Footer } from "@/components/landing/footer";
 import { SIDEBAR_OFFSET_CLASS } from "@/components/page/shell";
 import { HubToolJumpNav } from "@/components/hub/hub-tool-jump-nav";
@@ -234,7 +234,7 @@ export default async function AiToolsLanding({
   return (
     <main id="top" className="relative">
       <NavServer />
-      <ToolSidebar mode="link" />
+      <ToolSidebarServer />
       <div className={SIDEBAR_OFFSET_CLASS}>
         {/* ── 1. Catalog masthead ─────────────────────────── */}
         <section className="relative px-4 pt-10 pb-10 md:pt-14 md:pb-14">

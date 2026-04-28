@@ -28,7 +28,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { LocaleLink as Link } from "@/components/i18n/locale-link";
 import { Button } from "@/components/ui/button";
 import { NavServer } from "@/components/landing/nav-server";
-import { ToolSidebar } from "@/components/layout/tool-sidebar";
+import { ToolSidebarServer } from "@/components/layout/tool-sidebar-server";
 import { TrustMarquee } from "@/components/landing/trust-marquee";
 import { HubSpec } from "@/components/landing/hub-spec";
 import { SIDEBAR_OFFSET_CLASS } from "@/components/page/shell";
@@ -182,7 +182,7 @@ export default async function HubHomePage({
   return (
     <main id="top" className="relative">
       <NavServer />
-      <ToolSidebar mode="link" />
+      <ToolSidebarServer />
 
       <div className={SIDEBAR_OFFSET_CLASS}>
         {/* ── 1. Hero ─────────────────────────────────────── */}

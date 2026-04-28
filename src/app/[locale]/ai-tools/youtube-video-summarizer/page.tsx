@@ -20,7 +20,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { LocaleLink } from "@/components/i18n/locale-link";
 import { Button } from "@/components/ui/button";
 import { NavServer } from "@/components/landing/nav-server";
-import { ToolSidebar } from "@/components/layout/tool-sidebar";
+import { ToolSidebarServer } from "@/components/layout/tool-sidebar-server";
 import { Hero } from "@/components/landing/hero";
 import { SummarizerSection } from "@/components/landing/summarizer-section";
 import { StartAttention } from "@/components/account/start-attention";
@@ -133,7 +133,7 @@ export default async function YoutubeSummarizerPage({
   return (
     <main id="top" className="relative">
       <NavServer />
-      <ToolSidebar mode="link" activeSlug="youtube-video-summarizer" />
+      <ToolSidebarServer activeSlug="youtube-video-summarizer" />
       <div className={SIDEBAR_OFFSET_CLASS}>
         <Hero signedIn={Boolean(user)} />
         {/* Anonymous: usage strip is null + paste-URL marketing input.
