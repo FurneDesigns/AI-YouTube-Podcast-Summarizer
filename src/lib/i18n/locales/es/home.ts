@@ -33,6 +33,38 @@ export const home: Record<string, string> = {
   "stats.rating.label": "Valoración media",
   "stats.rating.value": "4.9",
 
+  /* Hub spec (home-only). */
+  "section.spec.eyebrow": "Cómo funciona el hub",
+  "section.spec.number": "01",
+  "section.spec.title.a": "Un solo workspace.",
+  "section.spec.title.b": "Tres medidores.",
+  "section.spec.title.c": "Sin pelearse por el bote.",
+  "section.spec.subtitle":
+    "La mayoría de bundles de IA mete todas las herramientas en un único pool de créditos — y un podcast se come tu presupuesto de ensayo. Hubly separa el uso en tres medidores ortogonales: minutos de vídeo, tokens de texto, imágenes generadas. Eliges el plan una vez y cada herramienta cuenta contra el medidor correcto.",
+  "section.spec.note": "Una suscripción. Tres medidores. Diez herramientas. Doce idiomas.",
+
+  "spec.meter.video.label": "Medidor de vídeo",
+  "spec.meter.video.unit": "minutos",
+  "spec.meter.video.tools": "YouTube · podcasts · transcripciones",
+  "spec.meter.video.copy": "Consume proporcional a la duración de la fuente. Una entrevista de 30 min cuesta lo mismo que una clase de 30 min — el único parámetro es el runtime.",
+
+  "spec.meter.tokens.label": "Medidor de texto",
+  "spec.meter.tokens.unit": "tokens",
+  "spec.meter.tokens.tools": "PDF · notas · esquemas · investigación · escritura",
+  "spec.meter.tokens.copy": "Cuenta tokens de entrada + salida. Un brief de 4 páginas y un dossier de 40 páginas tiran del mismo bote — proporcional al texto realmente movido.",
+
+  "spec.meter.images.label": "Medidor de medios",
+  "spec.meter.images.unit": "imágenes",
+  "spec.meter.images.tools": "Generación · edición · upscale",
+  "spec.meter.images.copy": "Cuenta cada activo generado. Itera libremente hasta dar con la buena — sin recargo por prompt mientras estés dentro del plan.",
+
+  "spec.tools.label": "Herramientas activas o en cola",
+  "spec.langs.label": "Idiomas de salida desde el día uno",
+  "spec.langs.value": "12",
+  "spec.tools.value": "10",
+  "spec.plans.label": "Planes, todos con todas las herramientas",
+  "spec.plans.value": "4",
+
   "section.compression.eyebrow": "Compresión",
   "section.compression.number": "01",
   "section.compression.title.a": "De",

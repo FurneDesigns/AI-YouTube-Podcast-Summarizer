@@ -29,7 +29,7 @@ import { Button } from "@/components/ui/button";
 import { NavServer } from "@/components/landing/nav-server";
 import { ToolSidebar } from "@/components/layout/tool-sidebar";
 import { TrustMarquee } from "@/components/landing/trust-marquee";
-import { CompressionViz } from "@/components/landing/compression-viz";
+import { HubSpec } from "@/components/landing/hub-spec";
 import { Testimonials } from "@/components/landing/testimonials";
 import { CtaBanner } from "@/components/landing/cta-banner";
 import { Footer } from "@/components/landing/footer";
@@ -268,8 +268,8 @@ export default async function HubHomePage({
         {/* ── 3. Tools by category ─────────────────────────── */}
         <HubCategories />
 
-        {/* ── 4. Compression value prop ────────────────────── */}
-        <CompressionViz />
+        {/* ── 4. Hub spec — three meters · ten tools · twelve langs ─ */}
+        <HubSpec />
 
         {/* ── 5. How it works ──────────────────────────────── */}
         <HubHowItWorks />

@@ -27,7 +27,7 @@ A separate Whisper fallback (`src/lib/youtube/transcript.ts`) downloads the audi
 
 ### Time spent
 
-Approximately **~10 hours**, end to end — including product/UX design, the i18n layer for 12 locales, the AI pipeline, auth + billing wiring, and the SEO + AI-discoverability surface.
+Approximately **~12 hours**, end to end — including product/UX design, the i18n layer for 12 locales, the AI pipeline, auth + billing wiring, and the SEO + AI-discoverability surface.
 
 ---
 

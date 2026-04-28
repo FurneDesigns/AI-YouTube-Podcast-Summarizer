@@ -50,10 +50,12 @@ export function Features() {
           }
         />
 
-        <div className="mt-12 grid gap-4 md:grid-cols-3 md:grid-rows-2 md:auto-rows-[18rem]">
-          {/* Large hero card — JSON output */}
+        <div className="mt-12 grid gap-4 md:grid-cols-3 md:grid-rows-2 md:auto-rows-min">
+          {/* Large hero card — JSON output. The min-h keeps the JSON
+              preview readable; the rest of the bento sizes to content
+              instead of getting padded out by a fixed row track. */}
           <FeatureCard
-            className="md:col-span-2 md:row-span-2"
+            className="md:col-span-2 md:row-span-2 md:min-h-[26rem]"
             spotlight
             big
           >

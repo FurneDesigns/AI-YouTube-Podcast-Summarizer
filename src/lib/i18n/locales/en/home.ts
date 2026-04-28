@@ -38,6 +38,40 @@ export const home: Record<string, string> = {
   "stats.rating.label": "Avg rating",
   "stats.rating.value": "4.9",
 
+  /* Hub spec — home-only signature section. Sells the multi-tool hub
+   * (three meters · ten tools · twelve languages) — distinct from
+   * CompressionViz, which lives on the YouTube tool page. */
+  "section.spec.eyebrow": "How the hub works",
+  "section.spec.number": "01",
+  "section.spec.title.a": "One workspace.",
+  "section.spec.title.b": "Three meters.",
+  "section.spec.title.c": "No bucket wars.",
+  "section.spec.subtitle":
+    "Most AI bundles cram every tool into a single credits pool — so a podcast eats your essay budget. Hubly splits usage across three orthogonal meters: video minutes, text tokens, generated images. Pick a plan once; every tool draws from the right meter.",
+  "section.spec.note": "One subscription. Three meters. Ten tools. Twelve languages.",
+
+  "spec.meter.video.label": "Video meter",
+  "spec.meter.video.unit": "minutes",
+  "spec.meter.video.tools": "YouTube · podcasts · transcripts",
+  "spec.meter.video.copy": "Burns proportionally to source duration. A 30-min interview costs the same as a 30-min lecture — runtime is the only knob.",
+
+  "spec.meter.tokens.label": "Text meter",
+  "spec.meter.tokens.unit": "tokens",
+  "spec.meter.tokens.tools": "PDF · notes · outlines · research · writing",
+  "spec.meter.tokens.copy": "Counts input + output tokens. A 4-page brief and a 40-page deck pull from the same bucket — proportional to the words actually moved.",
+
+  "spec.meter.images.label": "Media meter",
+  "spec.meter.images.unit": "images",
+  "spec.meter.images.tools": "Generation · editing · upscaling",
+  "spec.meter.images.copy": "Counts each generated asset. Iterate freely until you ship the keeper — no per-prompt surcharge once you're inside the plan.",
+
+  "spec.tools.label": "Tools live or shipping",
+  "spec.langs.label": "Output languages on day one",
+  "spec.langs.value": "12",
+  "spec.tools.value": "10",
+  "spec.plans.label": "Plans, all on every tool",
+  "spec.plans.value": "4",
+
   /* Compression visualization */
   "section.compression.eyebrow": "Compression",
   "section.compression.number": "01",
