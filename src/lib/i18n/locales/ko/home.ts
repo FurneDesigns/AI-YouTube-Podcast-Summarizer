@@ -36,6 +36,41 @@ export const home: Record<string, string> = {
   "stats.rating.label": "평균 평점",
   "stats.rating.value": "4.9",
 
+  /* Hub spec (home-only). */
+  "section.spec.eyebrow": "허브 작동 방식",
+  "section.spec.number": "01",
+  "section.spec.title.a": "하나의 워크스페이스.",
+  "section.spec.title.b": "세 개의 미터.",
+  "section.spec.title.c": "할당량 다툼 없음.",
+  "section.spec.subtitle":
+    "대부분의 AI 번들은 모든 도구를 하나의 크레딧 풀에 욱여넣어 — 팟캐스트 하나가 에세이 예산을 다 잡아먹습니다. Hubly는 사용량을 세 가지 직교 미터(동영상 분, 텍스트 토큰, 생성 이미지)로 나눕니다. 한 번만 플랜을 고르세요; 각 도구는 알맞은 미터에서 차감됩니다.",
+  "section.spec.note": "하나의 구독. 세 개의 미터. 열 개의 도구. 열두 개의 언어.",
+
+  "spec.meter.video.label": "동영상 미터",
+  "spec.meter.video.unit": "분",
+  "spec.meter.video.tools": "YouTube · 팟캐스트 · 트랜스크립트",
+  "spec.meter.video.copy": "소스 길이에 비례해 사용합니다. 30분짜리 인터뷰와 30분짜리 강의는 동일한 비용 — 러닝타임만이 유일한 변수입니다.",
+
+  "spec.meter.tokens.label": "텍스트 미터",
+  "spec.meter.tokens.unit": "토큰",
+  "spec.meter.tokens.tools": "PDF · 노트 · 개요 · 리서치 · 글쓰기",
+  "spec.meter.tokens.copy": "입력 + 출력 토큰을 계산합니다. 4페이지 브리프와 40페이지 덱이 같은 양동이에서 차감됩니다 — 실제 처리된 단어 양에 비례합니다.",
+
+  "spec.meter.images.label": "미디어 미터",
+  "spec.meter.images.unit": "이미지",
+  "spec.meter.images.tools": "생성 · 편집 · 업스케일",
+  "spec.meter.images.copy": "생성된 에셋마다 카운트. 플랜 내라면 프롬프트별 추가 요금 없이 마음에 드는 결과를 얻을 때까지 자유롭게 반복할 수 있습니다.",
+
+  "spec.tools.label": "운영 중 또는 출시 예정 도구",
+  "spec.langs.label": "첫날부터 지원되는 출력 언어",
+  "spec.langs.value": "12",
+  "spec.tools.value": "10",
+  "spec.plans.label": "모든 플랜이 모든 도구 사용 가능",
+  "spec.plans.value": "4",
+
+  "spec.cycle.auto": "플랜 자동 순환 중 · 점을 클릭하면 고정됩니다",
+  "spec.cycle.held": "고정됨 · 다른 플랜을 클릭하면 비교, 잠시 후 자동 재개",
+
   /* Compression visualization */
   "section.compression.eyebrow": "압축",
   "section.compression.number": "01",

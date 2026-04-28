@@ -36,6 +36,41 @@ export const home: Record<string, string> = {
   "stats.rating.label": "Ø Bewertung",
   "stats.rating.value": "4,9",
 
+  /* Hub spec (home-only). */
+  "section.spec.eyebrow": "So funktioniert der Hub",
+  "section.spec.number": "01",
+  "section.spec.title.a": "Ein Arbeitsbereich.",
+  "section.spec.title.b": "Drei Messer.",
+  "section.spec.title.c": "Keine Quotenkonkurrenz.",
+  "section.spec.subtitle":
+    "Die meisten KI-Bundles werfen alle Tools in einen einzigen Credits-Pool — ein Podcast frisst dann Ihr Essay-Budget. Hubly teilt die Nutzung auf drei orthogonale Messer auf: Videominuten, Text-Tokens, generierte Bilder. Plan einmal wählen; jedes Tool zieht vom richtigen Messer.",
+  "section.spec.note": "Ein Abo. Drei Messer. Zehn Tools. Zwölf Sprachen.",
+
+  "spec.meter.video.label": "Video-Messer",
+  "spec.meter.video.unit": "Minuten",
+  "spec.meter.video.tools": "YouTube · Podcasts · Transkripte",
+  "spec.meter.video.copy": "Verbrauch proportional zur Quellendauer. Ein 30-Min-Interview kostet genauso viel wie eine 30-Min-Vorlesung — die Laufzeit ist der einzige Stellknopf.",
+
+  "spec.meter.tokens.label": "Text-Messer",
+  "spec.meter.tokens.unit": "Tokens",
+  "spec.meter.tokens.tools": "PDF · Notizen · Outlines · Recherche · Schreiben",
+  "spec.meter.tokens.copy": "Zählt Input- + Output-Tokens. Ein 4-Seiten-Brief und ein 40-Seiten-Deck ziehen aus demselben Topf — proportional zum tatsächlich bewegten Text.",
+
+  "spec.meter.images.label": "Medien-Messer",
+  "spec.meter.images.unit": "Bilder",
+  "spec.meter.images.tools": "Generierung · Bearbeitung · Hochskalierung",
+  "spec.meter.images.copy": "Zählt jedes generierte Asset. Iterieren Sie frei bis zum besten Ergebnis — kein Aufschlag pro Prompt innerhalb des Plans.",
+
+  "spec.tools.label": "Tools live oder in Vorbereitung",
+  "spec.langs.label": "Ausgabesprachen vom ersten Tag",
+  "spec.langs.value": "12",
+  "spec.tools.value": "10",
+  "spec.plans.label": "Pläne, alle mit allen Tools",
+  "spec.plans.value": "4",
+
+  "spec.cycle.auto": "Pläne werden automatisch durchlaufen · auf einen Punkt klicken zum Halten",
+  "spec.cycle.held": "Gehalten · einen anderen Plan klicken zum Vergleichen, läuft in wenigen Sekunden weiter",
+
   /* Compression visualization */
   "section.compression.eyebrow": "Verdichtung",
   "section.compression.number": "01",

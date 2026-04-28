@@ -36,6 +36,41 @@ export const home: Record<string, string> = {
   "stats.rating.label": "Gem. beoordeling",
   "stats.rating.value": "4,9",
 
+  /* Hub spec (home-only). */
+  "section.spec.eyebrow": "Hoe de hub werkt",
+  "section.spec.number": "01",
+  "section.spec.title.a": "Eén workspace.",
+  "section.spec.title.b": "Drie meters.",
+  "section.spec.title.c": "Geen quotastrijd.",
+  "section.spec.subtitle":
+    "De meeste AI-bundels proppen alle tools in één credit-pool — een podcast eet zo je essay-budget op. Hubly splitst het gebruik over drie orthogonale meters: videominuten, teksttokens, gegenereerde afbeeldingen. Kies één keer een plan; elke tool put uit de juiste meter.",
+  "section.spec.note": "Eén abonnement. Drie meters. Tien tools. Twaalf talen.",
+
+  "spec.meter.video.label": "Videometer",
+  "spec.meter.video.unit": "minuten",
+  "spec.meter.video.tools": "YouTube · podcasts · transcripten",
+  "spec.meter.video.copy": "Verbruik in verhouding tot de bronlengte. Een interview van 30 min kost evenveel als een lezing van 30 min — looptijd is de enige knop.",
+
+  "spec.meter.tokens.label": "Tekstmeter",
+  "spec.meter.tokens.unit": "tokens",
+  "spec.meter.tokens.tools": "PDF · notities · outlines · research · schrijven",
+  "spec.meter.tokens.copy": "Telt input- + output-tokens. Een briefing van 4 pagina's en een deck van 40 pagina's putten uit dezelfde bucket — proportioneel met de werkelijk verplaatste tekst.",
+
+  "spec.meter.images.label": "Mediameter",
+  "spec.meter.images.unit": "afbeeldingen",
+  "spec.meter.images.tools": "Generatie · bewerking · upscaling",
+  "spec.meter.images.copy": "Telt elk gegenereerd asset. Itereer vrij tot je de juiste hebt — geen toeslag per prompt zolang je in je plan blijft.",
+
+  "spec.tools.label": "Tools actief of in aanbouw",
+  "spec.langs.label": "Outputtalen vanaf dag één",
+  "spec.langs.value": "12",
+  "spec.tools.value": "10",
+  "spec.plans.label": "Plannen, allemaal met alle tools",
+  "spec.plans.value": "4",
+
+  "spec.cycle.auto": "Plannen draaien automatisch · klik op een punt om vast te zetten",
+  "spec.cycle.held": "Vastgezet · klik een ander plan om te vergelijken, hervat over enkele seconden",
+
   /* Compression visualization */
   "section.compression.eyebrow": "Compressie",
   "section.compression.number": "01",

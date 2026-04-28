@@ -72,6 +72,10 @@ export const home: Record<string, string> = {
   "spec.plans.label": "Plans, all on every tool",
   "spec.plans.value": "4",
 
+  "spec.cycle.auto": "Auto-cycling plans · click any dot to hold",
+  "spec.cycle.held":
+    "Held · click any tier to compare, resumes in a few seconds",
+
   /* Compression visualization */
   "section.compression.eyebrow": "Compression",
   "section.compression.number": "01",

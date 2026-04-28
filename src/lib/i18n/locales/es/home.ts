@@ -65,6 +65,9 @@ export const home: Record<string, string> = {
   "spec.plans.label": "Planes, todos con todas las herramientas",
   "spec.plans.value": "4",
 
+  "spec.cycle.auto": "Auto-rotando planes · pulsa un punto para fijar",
+  "spec.cycle.held": "Fijado · pulsa otro plan para comparar, retoma en unos segundos",
+
   "section.compression.eyebrow": "Compresión",
   "section.compression.number": "01",
   "section.compression.title.a": "De",

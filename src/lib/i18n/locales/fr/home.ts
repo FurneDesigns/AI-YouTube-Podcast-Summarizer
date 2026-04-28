@@ -36,6 +36,41 @@ export const home: Record<string, string> = {
   "stats.rating.label": "Note moyenne",
   "stats.rating.value": "4,9",
 
+  /* Hub spec (home-only). */
+  "section.spec.eyebrow": "Comment fonctionne le hub",
+  "section.spec.number": "01",
+  "section.spec.title.a": "Un seul espace de travail.",
+  "section.spec.title.b": "Trois compteurs.",
+  "section.spec.title.c": "Sans guerre de quotas.",
+  "section.spec.subtitle":
+    "La plupart des bundles d'IA entassent tous les outils dans un seul pool de crédits — un podcast dévore alors votre budget pour les essais. Hubly répartit l'usage sur trois compteurs orthogonaux : minutes vidéo, tokens texte, images générées. Choisissez un plan une fois ; chaque outil prélève sur le bon compteur.",
+  "section.spec.note": "Un abonnement. Trois compteurs. Dix outils. Douze langues.",
+
+  "spec.meter.video.label": "Compteur vidéo",
+  "spec.meter.video.unit": "minutes",
+  "spec.meter.video.tools": "YouTube · podcasts · transcriptions",
+  "spec.meter.video.copy": "Consommation proportionnelle à la durée de la source. Une interview de 30 min coûte autant qu'une conférence de 30 min — la durée est le seul paramètre.",
+
+  "spec.meter.tokens.label": "Compteur texte",
+  "spec.meter.tokens.unit": "tokens",
+  "spec.meter.tokens.tools": "PDF · notes · plans · recherche · rédaction",
+  "spec.meter.tokens.copy": "Compte les tokens d'entrée + sortie. Un brief de 4 pages et un dossier de 40 pages tirent du même panier — proportionnel au texte réellement déplacé.",
+
+  "spec.meter.images.label": "Compteur média",
+  "spec.meter.images.unit": "images",
+  "spec.meter.images.tools": "Génération · édition · agrandissement",
+  "spec.meter.images.copy": "Compte chaque actif généré. Itérez librement jusqu'à trouver le bon — pas de surcoût par prompt tant que vous êtes dans le plan.",
+
+  "spec.tools.label": "Outils actifs ou en préparation",
+  "spec.langs.label": "Langues de sortie dès le premier jour",
+  "spec.langs.value": "12",
+  "spec.tools.value": "10",
+  "spec.plans.label": "Plans, tous avec tous les outils",
+  "spec.plans.value": "4",
+
+  "spec.cycle.auto": "Plans en rotation auto · cliquez sur un point pour fixer",
+  "spec.cycle.held": "Fixé · cliquez un autre plan pour comparer, reprend dans quelques secondes",
+
   /* Compression visualization */
   "section.compression.eyebrow": "Compression",
   "section.compression.number": "01",

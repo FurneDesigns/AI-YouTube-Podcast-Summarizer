@@ -36,6 +36,41 @@ export const home: Record<string, string> = {
   "stats.rating.label": "Avaliação média",
   "stats.rating.value": "4,9",
 
+  /* Hub spec (home-only). */
+  "section.spec.eyebrow": "Como funciona o hub",
+  "section.spec.number": "01",
+  "section.spec.title.a": "Um workspace.",
+  "section.spec.title.b": "Três medidores.",
+  "section.spec.title.c": "Sem guerras de quotas.",
+  "section.spec.subtitle":
+    "A maioria dos bundles de IA mete todas as ferramentas num único pool de créditos — um podcast acaba a comer o teu orçamento de ensaios. O Hubly divide o uso em três medidores ortogonais: minutos de vídeo, tokens de texto, imagens geradas. Escolhe o plano uma vez; cada ferramenta puxa do medidor certo.",
+  "section.spec.note": "Uma subscrição. Três medidores. Dez ferramentas. Doze idiomas.",
+
+  "spec.meter.video.label": "Medidor de vídeo",
+  "spec.meter.video.unit": "minutos",
+  "spec.meter.video.tools": "YouTube · podcasts · transcrições",
+  "spec.meter.video.copy": "Consumo proporcional à duração da fonte. Uma entrevista de 30 min custa o mesmo que uma aula de 30 min — a duração é o único parâmetro.",
+
+  "spec.meter.tokens.label": "Medidor de texto",
+  "spec.meter.tokens.unit": "tokens",
+  "spec.meter.tokens.tools": "PDF · notas · esquemas · investigação · escrita",
+  "spec.meter.tokens.copy": "Conta tokens de entrada + saída. Um brief de 4 páginas e um dossier de 40 páginas saem do mesmo bucket — proporcional ao texto efetivamente movido.",
+
+  "spec.meter.images.label": "Medidor de média",
+  "spec.meter.images.unit": "imagens",
+  "spec.meter.images.tools": "Geração · edição · upscaling",
+  "spec.meter.images.copy": "Conta cada ativo gerado. Itera livremente até encontrares o bom — sem sobretaxa por prompt enquanto estás no plano.",
+
+  "spec.tools.label": "Ferramentas ativas ou a chegar",
+  "spec.langs.label": "Idiomas de output desde o dia um",
+  "spec.langs.value": "12",
+  "spec.tools.value": "10",
+  "spec.plans.label": "Planos, todos com todas as ferramentas",
+  "spec.plans.value": "4",
+
+  "spec.cycle.auto": "Rotação automática de planos · clica num ponto para fixar",
+  "spec.cycle.held": "Fixado · clica noutro plano para comparar, retoma em alguns segundos",
+
   /* Compression visualization */
   "section.compression.eyebrow": "Compressão",
   "section.compression.number": "01",

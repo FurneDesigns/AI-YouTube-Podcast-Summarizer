@@ -36,6 +36,41 @@ export const home: Record<string, string> = {
   "stats.rating.label": "平均評価",
   "stats.rating.value": "4.9",
 
+  /* Hub spec (home-only). */
+  "section.spec.eyebrow": "ハブの仕組み",
+  "section.spec.number": "01",
+  "section.spec.title.a": "ひとつのワークスペース。",
+  "section.spec.title.b": "3つのメーター。",
+  "section.spec.title.c": "クレジット争いなし。",
+  "section.spec.subtitle":
+    "ほとんどの AI バンドルはすべてのツールを単一のクレジットプールに詰め込みます — するとポッドキャストがエッセイの予算を食い尽くしてしまいます。Hubly は使用量を3つの直交するメーター(動画分、テキストトークン、生成画像)に分けます。プランは1回だけ選び、各ツールは適切なメーターから消費します。",
+  "section.spec.note": "ひとつのサブスク。3つのメーター。10のツール。12の言語。",
+
+  "spec.meter.video.label": "動画メーター",
+  "spec.meter.video.unit": "分",
+  "spec.meter.video.tools": "YouTube · ポッドキャスト · 文字起こし",
+  "spec.meter.video.copy": "ソースの長さに比例して消費します。30分のインタビューと30分の講義は同じ消費 — 長さだけが唯一のつまみです。",
+
+  "spec.meter.tokens.label": "テキストメーター",
+  "spec.meter.tokens.unit": "トークン",
+  "spec.meter.tokens.tools": "PDF · ノート · アウトライン · リサーチ · 執筆",
+  "spec.meter.tokens.copy": "入力 + 出力のトークンを計上。4ページのブリーフと40ページのデックは同じバケットから — 実際に動かした言葉に比例します。",
+
+  "spec.meter.images.label": "メディアメーター",
+  "spec.meter.images.unit": "画像",
+  "spec.meter.images.tools": "生成 · 編集 · アップスケール",
+  "spec.meter.images.copy": "生成されるアセットを1つずつ計上。プラン内であればプロンプトごとの追加料金なしに、納得できるまで自由にイテレーションできます。",
+
+  "spec.tools.label": "稼働中または準備中のツール",
+  "spec.langs.label": "初日から使える出力言語",
+  "spec.langs.value": "12",
+  "spec.tools.value": "10",
+  "spec.plans.label": "プラン、すべてのツールに対応",
+  "spec.plans.value": "4",
+
+  "spec.cycle.auto": "プランを自動でローテーション中 · ドットをクリックして固定",
+  "spec.cycle.held": "固定中 · 別のプランをクリックして比較、数秒で再開します",
+
   /* Compression visualization */
   "section.compression.eyebrow": "圧縮",
   "section.compression.number": "01",

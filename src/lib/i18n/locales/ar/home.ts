@@ -36,6 +36,41 @@ export const home: Record<string, string> = {
   "stats.rating.label": "متوسط التقييم",
   "stats.rating.value": "4.9",
 
+  /* Hub spec (home-only). */
+  "section.spec.eyebrow": "كيف يعمل الهب",
+  "section.spec.number": "01",
+  "section.spec.title.a": "مساحة عمل واحدة.",
+  "section.spec.title.b": "ثلاثة عدّادات.",
+  "section.spec.title.c": "بدون صراع على الحصص.",
+  "section.spec.subtitle":
+    "معظم باقات الذكاء الاصطناعي تحشر جميع الأدوات في رصيد واحد — فيلتهم البودكاست ميزانية مقالاتك. يقسّم Hubly الاستخدام بين ثلاثة عدّادات متعامدة: دقائق الفيديو، توكنات النص، الصور المُنتَجة. اختر الخطة مرة واحدة؛ كل أداة تخصم من العدّاد المناسب.",
+  "section.spec.note": "اشتراك واحد. ثلاثة عدّادات. عشر أدوات. اثنا عشر لغة.",
+
+  "spec.meter.video.label": "عدّاد الفيديو",
+  "spec.meter.video.unit": "دقائق",
+  "spec.meter.video.tools": "YouTube · بودكاست · نصوص",
+  "spec.meter.video.copy": "الاستهلاك متناسب مع مدة المصدر. مقابلة 30 دقيقة تكلّف مثل محاضرة 30 دقيقة — المدة هي العامل الوحيد.",
+
+  "spec.meter.tokens.label": "عدّاد النص",
+  "spec.meter.tokens.unit": "توكن",
+  "spec.meter.tokens.tools": "PDF · ملاحظات · مخططات · بحث · كتابة",
+  "spec.meter.tokens.copy": "يحتسب التوكنات الواردة + الصادرة. ملخص من 4 صفحات وعرض من 40 صفحة يأخذان من نفس السطل — متناسبًا مع الكلمات المنقولة فعليًا.",
+
+  "spec.meter.images.label": "عدّاد الوسائط",
+  "spec.meter.images.unit": "صور",
+  "spec.meter.images.tools": "إنشاء · تحرير · تكبير",
+  "spec.meter.images.copy": "يحتسب كل أصل مُنتَج. كرّر بحرية حتى تجد النسخة المناسبة — بدون رسوم لكل برومت ما دمت ضمن الخطة.",
+
+  "spec.tools.label": "أدوات نشطة أو قادمة",
+  "spec.langs.label": "لغات الإخراج منذ اليوم الأول",
+  "spec.langs.value": "12",
+  "spec.tools.value": "10",
+  "spec.plans.label": "خطط، جميعها مع كل الأدوات",
+  "spec.plans.value": "4",
+
+  "spec.cycle.auto": "تدوير تلقائي للخطط · انقر على أي نقطة للتثبيت",
+  "spec.cycle.held": "مثبّت · انقر خطة أخرى للمقارنة، يستأنف بعد ثوانٍ",
+
   /* Compression visualization */
   "section.compression.eyebrow": "الضغط",
   "section.compression.number": "01",

@@ -240,9 +240,7 @@ export function HubSpec() {
         {/* Caption — explains the demo + current state. */}
         <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/40">
           ◦{" "}
-          {isPausedNow
-            ? "Held · click any tier to compare, resumes in a few seconds"
-            : "Auto-cycling plans · click any dot to hold"}
+          {isPausedNow ? t("spec.cycle.held") : t("spec.cycle.auto")}
         </p>
 
         <div ref={ref} className="mt-6 grid gap-3 md:grid-cols-3">

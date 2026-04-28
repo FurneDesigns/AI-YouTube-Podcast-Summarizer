@@ -36,6 +36,41 @@ export const home: Record<string, string> = {
   "stats.rating.label": "平均评分",
   "stats.rating.value": "4.9",
 
+  /* Hub spec (home-only). */
+  "section.spec.eyebrow": "Hub 工作原理",
+  "section.spec.number": "01",
+  "section.spec.title.a": "一个工作区。",
+  "section.spec.title.b": "三个计量器。",
+  "section.spec.title.c": "没有配额之争。",
+  "section.spec.subtitle":
+    "大多数 AI 套餐把所有工具塞进同一个积分池 — 一个播客就能吃掉你的论文预算。Hubly 把用量分成三个正交的计量器:视频分钟、文本 token、生成的图像。一次选好套餐;每个工具从对应的计量器扣除。",
+  "section.spec.note": "一份订阅。三个计量器。十个工具。十二种语言。",
+
+  "spec.meter.video.label": "视频计量器",
+  "spec.meter.video.unit": "分钟",
+  "spec.meter.video.tools": "YouTube · 播客 · 字幕",
+  "spec.meter.video.copy": "按来源时长成比例消耗。30 分钟的访谈和 30 分钟的讲座成本相同 — 时长是唯一的旋钮。",
+
+  "spec.meter.tokens.label": "文本计量器",
+  "spec.meter.tokens.unit": "tokens",
+  "spec.meter.tokens.tools": "PDF · 笔记 · 大纲 · 研究 · 写作",
+  "spec.meter.tokens.copy": "计入输入 + 输出 tokens。4 页的简报和 40 页的方案从同一个桶中扣除 — 与实际处理的字数成比例。",
+
+  "spec.meter.images.label": "媒体计量器",
+  "spec.meter.images.unit": "图像",
+  "spec.meter.images.tools": "生成 · 编辑 · 放大",
+  "spec.meter.images.copy": "对每个生成的资产计数。在套餐内可以自由迭代直到拿到满意的版本 — 每个 prompt 没有附加费用。",
+
+  "spec.tools.label": "已上线或筹备中的工具",
+  "spec.langs.label": "首日支持的输出语言",
+  "spec.langs.value": "12",
+  "spec.tools.value": "10",
+  "spec.plans.label": "所有套餐都包含所有工具",
+  "spec.plans.value": "4",
+
+  "spec.cycle.auto": "套餐自动轮播中 · 点击任一点暂停",
+  "spec.cycle.held": "已暂停 · 点击其他套餐对比,几秒后恢复",
+
   /* Compression visualization */
   "section.compression.eyebrow": "压缩",
   "section.compression.number": "01",

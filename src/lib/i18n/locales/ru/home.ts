@@ -36,6 +36,41 @@ export const home: Record<string, string> = {
   "stats.rating.label": "Средняя оценка",
   "stats.rating.value": "4,9",
 
+  /* Hub spec (home-only). */
+  "section.spec.eyebrow": "Как работает хаб",
+  "section.spec.number": "01",
+  "section.spec.title.a": "Одно рабочее пространство.",
+  "section.spec.title.b": "Три счётчика.",
+  "section.spec.title.c": "Без борьбы за квоты.",
+  "section.spec.subtitle":
+    "Большинство AI-бандлов сваливают все инструменты в один пул кредитов — и подкаст съедает ваш бюджет на эссе. Hubly разделяет потребление на три независимых счётчика: минуты видео, текстовые токены, сгенерированные изображения. Выбираете тариф один раз; каждый инструмент списывает с нужного счётчика.",
+  "section.spec.note": "Одна подписка. Три счётчика. Десять инструментов. Двенадцать языков.",
+
+  "spec.meter.video.label": "Видео-счётчик",
+  "spec.meter.video.unit": "минуты",
+  "spec.meter.video.tools": "YouTube · подкасты · расшифровки",
+  "spec.meter.video.copy": "Расход пропорционален длительности источника. Получасовое интервью стоит как получасовая лекция — длительность это единственный регулятор.",
+
+  "spec.meter.tokens.label": "Текст-счётчик",
+  "spec.meter.tokens.unit": "токены",
+  "spec.meter.tokens.tools": "PDF · заметки · планы · ресёрч · письмо",
+  "spec.meter.tokens.copy": "Считаем входные + выходные токены. Бриф на 4 страницы и колода на 40 берут из одного ведра — пропорционально реально перемещённым словам.",
+
+  "spec.meter.images.label": "Медиа-счётчик",
+  "spec.meter.images.unit": "изображения",
+  "spec.meter.images.tools": "Генерация · редактирование · апскейл",
+  "spec.meter.images.copy": "Считается каждый сгенерированный ассет. Итерируйте свободно до удачного варианта — без надбавки за запрос пока вы внутри тарифа.",
+
+  "spec.tools.label": "Активные или готовящиеся инструменты",
+  "spec.langs.label": "Языки вывода с первого дня",
+  "spec.langs.value": "12",
+  "spec.tools.value": "10",
+  "spec.plans.label": "Тарифы — все включают все инструменты",
+  "spec.plans.value": "4",
+
+  "spec.cycle.auto": "Автопереключение тарифов · нажмите любую точку, чтобы зафиксировать",
+  "spec.cycle.held": "Зафиксировано · нажмите другой тариф для сравнения, продолжится через несколько секунд",
+
   /* Compression visualization */
   "section.compression.eyebrow": "Сжатие",
   "section.compression.number": "01",

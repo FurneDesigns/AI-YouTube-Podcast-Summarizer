@@ -36,6 +36,41 @@ export const home: Record<string, string> = {
   "stats.rating.label": "Valutazione media",
   "stats.rating.value": "4,9",
 
+  /* Hub spec (home-only). */
+  "section.spec.eyebrow": "Come funziona l'hub",
+  "section.spec.number": "01",
+  "section.spec.title.a": "Un solo workspace.",
+  "section.spec.title.b": "Tre contatori.",
+  "section.spec.title.c": "Senza guerre di quote.",
+  "section.spec.subtitle":
+    "La maggior parte dei bundle IA stipa ogni strumento in un unico pool di crediti — così un podcast divora il tuo budget per gli essay. Hubly ripartisce l'utilizzo su tre contatori ortogonali: minuti video, token testo, immagini generate. Scegli un piano una volta; ogni strumento attinge dal contatore giusto.",
+  "section.spec.note": "Un abbonamento. Tre contatori. Dieci strumenti. Dodici lingue.",
+
+  "spec.meter.video.label": "Contatore video",
+  "spec.meter.video.unit": "minuti",
+  "spec.meter.video.tools": "YouTube · podcast · trascrizioni",
+  "spec.meter.video.copy": "Consumo proporzionale alla durata della sorgente. Un'intervista di 30 min costa quanto una lezione di 30 min — la durata è l'unica leva.",
+
+  "spec.meter.tokens.label": "Contatore testo",
+  "spec.meter.tokens.unit": "token",
+  "spec.meter.tokens.tools": "PDF · note · scalette · ricerca · scrittura",
+  "spec.meter.tokens.copy": "Conta i token in ingresso + uscita. Un brief di 4 pagine e un dossier di 40 pagine attingono dallo stesso bucket — proporzionale al testo realmente mosso.",
+
+  "spec.meter.images.label": "Contatore media",
+  "spec.meter.images.unit": "immagini",
+  "spec.meter.images.tools": "Generazione · editing · upscaling",
+  "spec.meter.images.copy": "Conta ogni asset generato. Itera liberamente finché trovi quello buono — nessun sovrapprezzo per prompt finché sei nel piano.",
+
+  "spec.tools.label": "Strumenti attivi o in arrivo",
+  "spec.langs.label": "Lingue di output dal primo giorno",
+  "spec.langs.value": "12",
+  "spec.tools.value": "10",
+  "spec.plans.label": "Piani, tutti con tutti gli strumenti",
+  "spec.plans.value": "4",
+
+  "spec.cycle.auto": "Rotazione automatica dei piani · clicca un punto per bloccare",
+  "spec.cycle.held": "Bloccato · clicca un altro piano per confrontare, riprende tra qualche secondo",
+
   /* Compression visualization */
   "section.compression.eyebrow": "Compressione",
   "section.compression.number": "01",
