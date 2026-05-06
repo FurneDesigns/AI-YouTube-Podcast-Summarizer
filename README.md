@@ -4,7 +4,7 @@ A production-oriented Next.js SaaS that turns long-form YouTube content (podcast
 
 This document is written as part of a technical interview submission. It covers what the product does, how the system is wired together, the trade-offs taken, and how to run it locally.
 
-> Live demo: https://www.lumefoodie.com
+> Live demo: [https://www.hubly.com](https://ai-you-tube-podcast-summarizer.vercel.app/)
 
 ---
 
