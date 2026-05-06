@@ -2,7 +2,7 @@
 
 A production-oriented Next.js SaaS that turns long-form YouTube content (podcasts, interviews, lectures, tutorials) into a structured editorial report: short summary, professional intro, time-stamped highlights, key concepts, definitions, conclusions, quotes, action items and FAQ — all generated, validated and persisted.
 
-This document is written as part of a technical interview submission. It covers what the product does, how the system is wired together, the trade-offs taken, and how to run it locally.
+It covers what the product does, how the system is wired together, the trade-offs taken, and how to run it locally.
 
 > Live demo: [https://www.hubly.com](https://ai-you-tube-podcast-summarizer.vercel.app/)
 
